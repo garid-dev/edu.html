@@ -1,0 +1,20 @@
+{
+  "name": "edupulse-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "EduPulse backend: Express + SQLite (node:sqlite). Serves the API and root frontend files.",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "cookie-parser": "1.4.7",
+    "express": "4.22.3",
+    "jsonwebtoken": "9.0.2"
+  }
+}

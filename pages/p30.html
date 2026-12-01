@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="../style.css">
+  <script>history.replaceState(null, '', '#p30');</script>
+  <script src="../script.js" defer></script>
+  <title>EduPulse - Нууц үг сэргээх</title>
+</head>
+<body>
+  <div id="ep-app"></div>
+  <div id="ep-toast" role="status" aria-live="polite"></div>
+  <header id="ep-site-header">
+    <a class="ep-brand" href="p01.html" aria-label="EduPulse нүүр хуудас">Edu<span>Pulse</span></a>
+    <nav aria-label="Үндсэн цэс">
+      <a href="p01.html" data-ep-nav="01">Нүүр</a>
+      <a href="p03.html" data-ep-nav="03">Сургалтууд</a>
+      <a href="p13.html" data-ep-nav="13">Үнэ</a>
+      <a href="p07.html" data-ep-nav="07">Миний сургалт</a>
+      <a href="p16.html" data-ep-nav="16">Нийгэмлэг</a>
+    </nav>
+    <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих"><option value="">Хуудас сонгох</option></select>
+    <button id="ep-theme-toggle" type="button" aria-label="Хар горим асаах" aria-pressed="false" title="Горим солих"><span class="material-symbols-outlined" aria-hidden="true">dark_mode</span></button>
+    <a class="ep-cart" href="p10.html" data-ep-nav="10" aria-label="Сагс" title="Сагс"><span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span><span class="ep-cart-badge is-empty" data-ep-cart-badge>0</span></a>
+    <button id="ep-account-btn" type="button" aria-label="Миний данс" title="Миний данс" aria-haspopup="menu" aria-expanded="false"><span class="material-symbols-outlined" aria-hidden="true">account_circle</span></button>
+    <a class="ep-login" href="p02.html">Нэвтрэх</a>
+  </header>
+  <template data-page-id="30" data-label="Нууц үг сэргээх" data-title="EduPulse - Нууц үг сэргээх" data-body-class="bg-surface font-body-md text-on-surface antialiased">
+    <main class="forgot-page">
+      <section class="forgot-shell" aria-labelledby="forgot-title">
+        <div class="forgot-heading">
+          <div class="forgot-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">lock_reset</span>
+          </div>
+          <div>
+            <p class="forgot-eyebrow">Дансны аюулгүй байдал</p>
+            <h1 id="forgot-title">Нууц үг сэргээх</h1>
+            <p>Бүртгэлтэй имэйл хаягаа оруулаад шинэ нууц үгээ тохируулна уу.</p>
+          </div>
+        </div>
+        <form id="forgot-password-form" class="forgot-form">
+          <div class="forgot-field">
+            <label for="forgot-email">Цахим шуудан (И-мэйл)</label>
+            <div class="forgot-input-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+              <input id="forgot-email" type="email" autocomplete="email" placeholder="student@example.mn" required>
+            </div>
+          </div>
+          <div class="forgot-field">
+            <label for="forgot-password">Шинэ нууц үг</label>
+            <div class="forgot-input-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+              <input id="forgot-password" type="password" minlength="8" autocomplete="new-password" placeholder="Жишээ: 8+ тэмдэгт" required>
+            </div>
+          </div>
+          <div class="forgot-field">
+            <label for="forgot-password-confirm">Нууц үг давтах</label>
+            <div class="forgot-input-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>
+              <input id="forgot-password-confirm" type="password" minlength="8" autocomplete="new-password" placeholder="Нууц үгээ дахин оруулна уу" required>
+            </div>
+          </div>
+          <div id="forgot-alert" class="forgot-alert hidden" role="alert" aria-live="polite"></div>
+          <button class="forgot-submit" type="submit">
+            <span>Нууц үг шинэчлэх</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+        <a class="forgot-back" href="p02.html">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          Нэвтрэх руу буцах
+        </a>
+      </section>
+    </main>
+  </template>
+</body>
+</html>

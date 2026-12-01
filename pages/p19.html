@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+<script>history.replaceState(null, '', '#p19');</script>
+<script src="../script.js" defer></script>
+<title>Хэрэглэгчийн тохиргоо (Account Settings) - EduPulse</title>
+</head>
+<body>
+<div id="ep-app"></div>
+<div id="ep-toast" role="status" aria-live="polite"></div>
+<header id="ep-site-header">
+  <a class="ep-brand" href="p01.html" aria-label="EduPulse нүүр хуудас">Edu<span>Pulse</span></a>
+  <nav aria-label="Үндсэн цэс">
+    <a href="p01.html" data-ep-nav="01">Нүүр</a>
+    <a href="p03.html" data-ep-nav="03">Сургалтууд</a>
+    <a href="p13.html" data-ep-nav="13">Үнэ</a>
+    <a href="p19.html" data-ep-nav="19"></a>
+    <a href="p07.html" data-ep-nav="07">Миний сургалт</a>
+    <a href="p16.html" data-ep-nav="16">Нийгэмлэг</a>
+    <a href="p23.html" data-ep-nav="23"></a>
+  </nav>
+  <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих">
+    <option value="">Хуудас сонгох</option>
+  </select>
+  <button id="ep-theme-toggle" type="button" aria-label="Хар горим асаах" aria-pressed="false" title="Горим солих">
+    <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+  </button>
+  <a class="ep-cart" href="p10.html" data-ep-nav="10" aria-label="Сагс" title="Сагс">
+    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+    <span class="ep-cart-badge is-empty" data-ep-cart-badge>0</span>
+  </a>
+  <button id="ep-account-btn" type="button" aria-label="Миний данс" title="Миний данс" aria-haspopup="menu" aria-expanded="false">
+    <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+  </button>
+  <a class="ep-login" href="p02.html">Нэвтрэх</a>
+</header>
+<template data-page-id="19" data-label="Account Settings" data-title="Хэрэглэгчийн тохиргоо (Account Settings) - EduPulse" data-body-class="bg-surface-container-lowest text-on-surface min-h-screen antialiased selection:bg-primary selection:text-surface-container-lowest font-body-md"><!-- Top Global Header (EduPulse Brand Standard) -->
+<header class="sticky top-0 z-50 border-b border-outline-variant/40 bg-surface/95 backdrop-blur-md px-6 lg:px-12 py-3.5 transition-all">
+<div class="max-w-7xl mx-auto flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="size-7 text-primary flex items-center justify-center">
+<svg class="w-full h-full" fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M42.1739 20.1739L27.8261 5.82609C29.1366 7.13663 28.3989 10.1876 26.2002 13.7654C24.8538 15.9564 22.9595 18.3449 20.6522 20.6522C18.3449 22.9595 15.9564 24.8538 13.7654 26.2002C10.1876 28.3989 7.13663 29.1366 5.82609 27.8261L20.1739 42.1739C21.4845 43.4845 24.5355 42.7467 28.1133 40.548C30.3042 39.2016 32.6927 37.3073 35 35C37.3073 32.6927 39.2016 30.3042 40.548 28.1133C42.7467 24.5355 43.4845 21.4845 42.1739 20.1739Z" fill="currentColor"></path>
+</svg>
+</div>
+<div class="flex flex-col">
+<span class="text-primary font-title-md tracking-tight font-bold leading-none">EduPulse</span>
+<span class="text-[10px] tracking-widest text-outline uppercase font-semibold mt-0.5">Сургалтын платформ</span>
+</div>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-medium" href="#">Хичээлүүд</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-medium" href="#">Даалгавар</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-medium" href="#">Сертификат</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-medium" href="#">Тусламж</a>
+</nav>
+<div class="flex items-center gap-3">
+<button class="relative p-2 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" title="Мэдэгдэл">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-2 right-2 size-1.5 bg-primary rounded-full"></span>
+</button>
+<button class="p-2 rounded text-primary bg-surface-container hover:bg-surface-container-high transition-colors" title="Тохиргоо">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+<div class="h-5 w-px bg-outline-variant/60 mx-1"></div>
+<div class="flex items-center gap-2.5 pl-1 cursor-pointer group">
+<div class="relative size-8 rounded-full overflow-hidden border border-outline-variant group-hover:border-primary transition-colors">
+<img class="w-full h-full object-cover grayscale" data-alt="Monochrome studio portrait photo of a modern young software engineer and learner in high contrast black and white lighting looking confident against a clean dark minimal studio backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHWPvyOMuI6aG4k_IRjVOxEbgAsKQfBYVDZRmpgt2uXvBt2g9YUH-9pBQiMZKoeU2GUFXW05oCfgWIIDykhbe1yq-zdrY0SaRe9Xw8dYaDIWAVo0yWHUxHDsBnJQkkYj0Ibvtf6MB3GvBtlCf0wHvemQwp8CVhfjjH0EpQYsCOvVBtMJROLefnUW9yksJwEBe7gbZGL-RTiI0Jw3Xstzf0ptH0CAb10nb8tNl7DVEFlc7MtEarnoUM"/>
+</div>
+<span class="hidden sm:inline text-xs font-semibold text-on-surface group-hover:text-primary transition-colors">Батболд Т.</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Page Header Breadcrumb & Title Area -->
+<div class="border-b border-outline-variant/20 bg-surface">
+<div class="max-w-7xl mx-auto px-6 lg:px-12 py-8">
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-2 text-xs font-medium text-outline">
+<a class="hover:text-primary transition-colors" href="#">Нүүр</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-semibold">Тохиргоо</span>
+</div>
+<div class="flex flex-wrap items-baseline justify-between gap-4 mt-1">
+<div>
+<h1 class="text-2xl sm:text-3xl font-headline-md font-bold tracking-tight text-primary">
+              Хэрэглэгчийн тохиргоо (Account Settings)
+            </h1>
+<p class="text-on-surface-variant text-sm font-normal mt-1.5 max-w-2xl">
+              Өөрийн хувийн мэдээлэл болон сургалтын тохиргоогоо удирдана уу. Сертификат дээр харагдах өгөгдлийг нягтална уу.
+            </p>
+</div>
+<div class="flex items-center gap-2 text-xs text-outline bg-surface-container-low px-3 py-1.5 rounded border border-outline-variant/30">
+<span class="size-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+<span>Сүүлд шинэчилсэн: Өнөөдөр 14:32</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Body Content: Two-Column Account Layout -->
+<main class="max-w-7xl mx-auto px-6 lg:px-12 py-10">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Column: Navigation Sidebar (Vertical Tabs) -->
+<aside class="lg:col-span-4 flex flex-col gap-6">
+<!-- Profile Snippet Card -->
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-5 shadow-sm">
+<div class="flex items-center gap-3.5 pb-4 border-b border-outline-variant/20">
+<div class="relative size-12 rounded-full overflow-hidden border-2 border-primary/20 shrink-0">
+<img class="w-full h-full object-cover grayscale" data-alt="Close up modern monochrome avatar photograph of a focused East Asian technology specialist in a dark minimal turtleneck portrait setting with dramatic split rim lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1Z6Vmx4oiTqAa48BRbyRcCLnmiQGwmZ0mCG_X2HZJay_TruCal1al5ucWKcK64_KzxP-v64ZksJ2if4ALt1_IS19760uv1iI-ibxgU2EJEQBaTiGJYDM2TTpamkmNswEq0ymo7pMKkO5AhXykQMRCZcCornkp6NCPouhrp0xwhuQjkm-C0Uq6yr8ParSFFtn1GbvKnp6DvmB8EeM5FlhfT8Lk8eFKWaIhoLoSGjnwHghQ60w1wbPS"/>
+</div>
+<div class="min-w-0">
+<h2 class="text-primary font-title-md font-semibold truncate text-base">Батболд Төмөр</h2>
+<p class="text-outline text-xs truncate">batbold@edupulse.mn</p>
+<span class="inline-flex items-center gap-1 text-[11px] font-medium text-primary bg-surface-container px-2 py-0.5 rounded mt-1 border border-outline-variant/40">
+                PRO Суралцагч
+              </span>
+</div>
+</div>
+<!-- Vertical Tabs Navigation -->
+<nav class="flex flex-col gap-1 mt-4">
+<!-- 1. Хувийн мэдээлэл (Active Tab) -->
+<button data-settings-section="profile" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded bg-primary text-surface-container-lowest font-medium transition-all group" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="text-sm font-semibold">Хувийн мэдээлэл</span>
+</div>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+<!-- 2. Аюулгүй байдал & Нууц үг -->
+<button data-settings-section="security" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors group" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-outline group-hover:text-primary transition-colors">lock</span>
+<span class="text-sm">Аюулгүй байдал & Нууц үг</span>
+</div>
+</button>
+<!-- 3. Төлбөрийн хэрэгсэл & Түүх -->
+<button data-settings-section="payments" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors group" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-outline group-hover:text-primary transition-colors">credit_card</span>
+<span class="text-sm">Төлбөрийн хэрэгсэл & Түүх</span>
+</div>
+</button>
+<!-- 4. Мэдэгдлийн тохиргоо -->
+<button data-settings-section="notifications" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors group" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-outline group-hover:text-primary transition-colors">notifications</span>
+<span class="text-sm">Мэдэгдлийн тохиргоо</span>
+</div>
+</button>
+<!-- 5. Суралцах зорилго & Сонголт -->
+<button data-settings-section="learning" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors group" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-outline group-hover:text-primary transition-colors">track_changes</span>
+<span class="text-sm">Суралцах зорилго & Сонголт</span>
+</div>
+</button>
+<!-- 6. Холбогдсон хаягууд -->
+<button data-settings-section="links" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors group" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-outline group-hover:text-primary transition-colors">link</span>
+<span class="text-sm">Холбогдсон хаягууд</span>
+</div>
+<span class="text-[11px] font-mono text-outline bg-surface-container-high px-1.5 py-0.5 rounded">3</span>
+</button>
+</nav>
+</div>
+<!-- Help & Logout Section -->
+<div class="bg-surface-container-low border border-outline-variant/30 rounded-xl p-4 flex flex-col gap-3">
+<a class="flex items-center gap-3 px-3 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container transition-colors rounded" href="#">
+<span class="material-symbols-outlined text-[20px]">help_center</span>
+<span>Тусламжийн төв</span>
+</a>
+<div class="h-px bg-outline-variant/20"></div>
+<button class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded border border-outline-variant/50 text-error hover:bg-error-container/20 hover:border-error/40 text-sm font-medium transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Системээс гарах</span>
+</button>
+</div>
+</aside>
+<!-- Right Column: Main Settings Panel -->
+<section class="lg:col-span-8 flex flex-col gap-8">
+<!-- Panel Card Container -->
+<div data-settings-panel="profile" class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-6 sm:p-8 shadow-sm">
+<!-- Panel Header -->
+<div class="pb-6 border-b border-outline-variant/20">
+<div class="flex items-center gap-2">
+<h2 class="text-xl sm:text-2xl font-headline-sm font-bold text-primary">Хувийн мэдээлэл</h2>
+<span class="px-2 py-0.5 text-[11px] font-semibold bg-surface-container-high text-on-surface-variant rounded border border-outline-variant/40">Идэвхтэй</span>
+</div>
+<p class="text-outline text-sm mt-1">
+              Платформ дээр харагдах профайл болон сертификат дээр бичигдэх албан ёсны нэр
+            </p>
+</div>
+<form class="mt-8 flex flex-col gap-8" id="profile-form" onsubmit="event.preventDefault();">
+<div data-profile-status class="hidden rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700"></div>
+<!-- Avatar Section -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 p-4 rounded-lg bg-surface-container/60 border border-outline-variant/20">
+<div class="flex items-center gap-4">
+<div class="relative group size-20 rounded-full overflow-hidden border-2 border-primary/30 shrink-0">
+<img class="w-full h-full object-cover grayscale" data-alt="Editorial quality black and white profile photo of an engineer in dark minimalist architectural room with subtle rim lighting and crisp geometry." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCt5XQOYssvIqszlP-IOwp5W_tXJC0cS6O8WSIc7ygQhQmtXQoRXhME1I6o3EE0qqP8BWk99oJ51tkqiYMu7B1UR129GfmPUxpA2kEhoQNUsK-jnuyZTkR_vboMmDeC11DzE4eJdy486ph12aYhSL0oLOKF5mXnFNpSifApgVT7sekRIQm3O60NDyX5iX-axKkYTx54Snt3qBJ0jTcIyI_uV3RmkgnA2Z8tEK5PmLC-lPF8MH47nGlv"/>
+<div class="absolute inset-0 bg-surface-container-lowest/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer">
+<span class="material-symbols-outlined text-primary text-xl">photo_camera</span>
+</div>
+</div>
+<div class="flex flex-col">
+<h3 class="text-sm font-semibold text-primary">Профайл зураг</h3>
+<p class="text-xs text-outline mt-0.5">PNG, JPG эсвэл WEBP (Хамгийн ихдээ 5MB, 400x400px)</p>
+<span class="text-[11px] text-outline-variant mt-1">Сертификат дээр таны профайл зураг сонголтоор харагдана</span>
+</div>
+</div>
+<div class="flex items-center gap-2.5 w-full sm:w-auto">
+<button class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-surface-container-highest hover:bg-surface-bright text-primary text-xs font-semibold border border-outline-variant/40 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">upload</span>
+<span>Зураг солих</span>
+</button>
+<button class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded text-outline hover:text-error hover:bg-surface-container transition-colors text-xs font-medium" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+<span>Устгах</span>
+</button>
+</div>
+</div>
+<!-- Basic Details Grid -->
+<div class="space-y-6">
+<h3 class="text-xs uppercase font-bold tracking-wider text-outline">Үндсэн мэдээлэл</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+<!-- Овог -->
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-medium text-on-surface-variant flex items-center justify-between">
+<span>Овог (Last Name)</span>
+<span class="text-[11px] text-outline">Сертификатад хэрэглэгдэнэ</span>
+</label>
+<input id="profile-lastname" class="w-full px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary text-on-surface text-sm transition-colors" type="text" value="Батболд"/>
+</div>
+<!-- Нэр -->
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-medium text-on-surface-variant flex items-center justify-between">
+<span>Нэр (First Name)</span>
+<span class="text-[11px] text-outline">Албан ёсны</span>
+</label>
+<input id="profile-firstname" class="w-full px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary text-on-surface text-sm transition-colors" type="text" value="Төмөр"/>
+</div>
+</div>
+<!-- Email with Verified Badge -->
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-medium text-on-surface-variant flex items-center justify-between">
+<span>И-мэйл хаяг (Email Address)</span>
+<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2 py-0.5 rounded">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                    Баталгаажсан
+                  </span>
+</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</div>
+<input id="profile-email" class="w-full pl-10 pr-24 py-2.5 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary text-on-surface text-sm transition-colors" type="email" value="batbold@edupulse.mn" readonly/>
+<button class="absolute inset-y-1.5 right-1.5 px-2.5 rounded text-xs font-medium text-outline hover:text-primary hover:bg-surface-container transition-colors" type="button">
+                    Солих
+                  </button>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+<!-- Phone Number -->
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-medium text-on-surface-variant">Утасны дугаар (Phone)</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-[18px]">call</span>
+</div>
+<input id="profile-phone" class="w-full pl-10 pr-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary text-on-surface text-sm transition-colors font-mono" type="tel" value="+976 9911-2233"/>
+</div>
+</div>
+<!-- Occupation -->
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-medium text-on-surface-variant">Мэргэжил / Одоогийн ажил</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+</div>
+<input id="profile-title" class="w-full pl-10 pr-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary text-on-surface text-sm transition-colors" type="text" value="Frontend Хөгжүүлэгч"/>
+</div>
+</div>
+</div>
+<!-- Bio -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="text-xs font-medium text-on-surface-variant">Өөрийн тухай товч танилцуулга (Bio)</label>
+<span class="text-[11px] text-outline font-mono">148 / 300</span>
+</div>
+<textarea id="profile-bio" class="w-full px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary text-on-surface text-sm transition-colors resize-none leading-relaxed" rows="3">React, TypeScript болон UI/UX чиглэлээр суралцаж буй бүтээлч фронтенд хөгжүүлэгч. EduPulse дээр системийн архитектур болон дэвшилтэт вэб сургалтуудыг дүүргэж байна.</textarea>
+</div>
+</div>
+<div class="h-px bg-outline-variant/20"></div>
+<!-- Social Links Section -->
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="text-xs uppercase font-bold tracking-wider text-outline">Олон нийтийн холбоосууд (Public Links)</h3>
+<p class="text-xs text-outline mt-0.5">Сертификат болон хувийн профайл хуудсанд олон нийтэд нээлттэй харагдана</p>
+</div>
+</div>
+<div class="space-y-3">
+<!-- GitHub -->
+<div class="flex items-center gap-3">
+<div class="size-9 rounded bg-surface-container-highest flex items-center justify-center text-primary shrink-0 border border-outline-variant/40">
+<svg class="size-4" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" fill-rule="evenodd"></path>
+</svg>
+</div>
+<div class="relative flex-1">
+<span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-mono text-outline select-none">github.com/</span>
+<input id="profile-github" class="w-full pl-24 pr-3.5 py-2 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary text-on-surface text-xs font-mono transition-colors" type="text" value="batbold-dev"/>
+</div>
+<span class="text-xs text-emerald-400 font-medium hidden sm:inline">Холбогдсон</span>
+</div>
+<!-- Portfolio Website -->
+<div class="flex items-center gap-3">
+<div class="size-9 rounded bg-surface-container-highest flex items-center justify-center text-primary shrink-0 border border-outline-variant/40">
+<span class="material-symbols-outlined text-[18px]">language</span>
+</div>
+<div class="relative flex-1">
+<span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-mono text-outline select-none">https://</span>
+<input id="profile-portfolio" class="w-full pl-20 pr-3.5 py-2 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary text-on-surface text-xs font-mono transition-colors" type="text" value="batbold.dev"/>
+</div>
+</div>
+<!-- LinkedIn -->
+<div class="flex items-center gap-3">
+<div class="size-9 rounded bg-surface-container-highest flex items-center justify-center text-primary shrink-0 border border-outline-variant/40">
+<svg class="size-4" fill="currentColor" viewbox="0 0 24 24">
+<path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path>
+</svg>
+</div>
+<div class="relative flex-1">
+<span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-mono text-outline select-none">linkedin.com/in/</span>
+<input id="profile-linkedin" class="w-full pl-32 pr-3.5 py-2 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary text-on-surface text-xs font-mono transition-colors" type="text" value="batbold-t"/>
+</div>
+<span class="text-xs text-emerald-400 font-medium hidden sm:inline">Холбогдсон</span>
+</div>
+</div>
+</div>
+<div class="h-px bg-outline-variant/20"></div>
+<!-- Preferences Section -->
+<div class="space-y-4">
+<h3 class="text-xs uppercase font-bold tracking-wider text-outline">Хувийн тохиргоо (Preferences)</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+<!-- System Language -->
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-medium text-on-surface-variant">Системийн хэл</label>
+<div class="relative">
+<select id="profile-language" class="w-full px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary focus:ring-1 focus:ring-primary text-on-surface text-sm appearance-none transition-colors pr-10 cursor-pointer">
+<option selected="" value="mn">Монгол хэл (MN)</option>
+<option value="en">English (US)</option>
+<option value="ja">日本語 (JA)</option>
+</select>
+<div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Theme: High Contrast Monochrome Selection -->
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-medium text-on-surface-variant">Гадаад харагдац (Theme)</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="flex items-center justify-center gap-2 px-3 py-2 rounded border-2 border-primary bg-surface-container text-primary text-xs font-semibold" type="button">
+<span class="material-symbols-outlined text-[16px]">dark_mode</span>
+<span>Хар горим</span>
+</button>
+<button class="flex items-center justify-center gap-2 px-3 py-2 rounded border border-outline-variant/40 bg-surface-container-lowest text-outline hover:text-on-surface text-xs font-medium opacity-60" type="button">
+<span class="material-symbols-outlined text-[16px]">light_mode</span>
+<span>Цагаан</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom CTAs: Action Toolbar -->
+<div class="pt-6 border-t border-outline-variant/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-2 text-xs text-outline w-full sm:w-auto">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>Мэдээлэл шифрлэгдэн хамгаалагдсан</span>
+</div>
+<div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+<button class="px-5 py-2.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container text-sm font-medium transition-colors" type="button">
+                  Болих
+                </button>
+<button class="px-6 py-2.5 rounded bg-primary text-surface-container-lowest hover:bg-primary-container text-sm font-bold tracking-tight shadow-md transition-all active:scale-[0.98]" type="submit">
+                  Өөрчлөлтийг хадгалах
+                </button>
+</div>
+</div>
+</form>
+</div>
+</section>
+</div>
+</main>
+<!-- Global Footer -->
+<footer class="border-t border-outline-variant/20 bg-surface-container-lowest py-8 mt-16 text-outline text-xs">
+<div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-2">
+<span class="font-bold text-on-surface">EduPulse</span>
+<span>© 2025 Бүх эрх хуулиар хамгаалагдсан.</span>
+</div>
+<div class="flex items-center gap-6">
+<a class="hover:text-primary transition-colors" href="#">Нууцлалын бодлого</a>
+<a class="hover:text-primary transition-colors" href="#">Үйлчилгээний нөхцөл</a>
+<a class="hover:text-primary transition-colors" href="#">Холбоо барих</a>
+</div>
+</div>
+</footer></template>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+<script>history.replaceState(null, '', '#p08');</script>
+<script src="../script.js" defer></script>
+<title>EduPulse DevLab - Даалгавар илгээх &amp; Код шалгагч</title>
+</head>
+<body>
+<div id="ep-app"></div>
+<div id="ep-toast" role="status" aria-live="polite"></div>
+<header id="ep-site-header">
+  <a class="ep-brand" href="p01.html" aria-label="EduPulse нүүр хуудас">Edu<span>Pulse</span></a>
+  <nav aria-label="Үндсэн цэс">
+    <a href="p01.html" data-ep-nav="01">Нүүр</a>
+    <a href="p03.html" data-ep-nav="03">Сургалтууд</a>
+    <a href="p13.html" data-ep-nav="13">Үнэ</a>
+    <a href="p19.html" data-ep-nav="19"></a>
+    <a href="p07.html" data-ep-nav="07">Миний сургалт</a>
+    <a href="p16.html" data-ep-nav="16">Нийгэмлэг</a>
+    <a href="p23.html" data-ep-nav="23"></a>
+  </nav>
+  <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих">
+    <option value="">Хуудас сонгох</option>
+  </select>
+  <button id="ep-theme-toggle" type="button" aria-label="Хар горим асаах" aria-pressed="false" title="Горим солих">
+    <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+  </button>
+  <a class="ep-cart" href="p10.html" data-ep-nav="10" aria-label="Сагс" title="Сагс">
+    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+    <span class="ep-cart-badge is-empty" data-ep-cart-badge>0</span>
+  </a>
+  <button id="ep-account-btn" type="button" aria-label="Миний данс" title="Миний данс" aria-haspopup="menu" aria-expanded="false">
+    <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+  </button>
+  <a class="ep-login" href="p02.html">Нэвтрэх</a>
+</header>
+<template data-page-id="08" data-label="Code Assignment Review" data-title="EduPulse DevLab - Даалгавар илгээх &amp; Код шалгагч" data-body-class="bg-background text-on-surface antialiased min-h-screen selection:bg-tertiary selection:text-surface"><!-- Top Navigation Header (Shared Anchor Concept) -->
+<header class="sticky top-0 z-40 w-full border-b border-outline-variant bg-surface-container-lowest/90 backdrop-blur-md">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3">
+<div class="size-7 bg-primary text-surface flex items-center justify-center rounded">
+<svg class="size-4" fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M6 6H42L36 24L42 42H6L12 24L6 6Z" fill="currentColor"></path>
+</svg>
+</div>
+<span class="font-headline-sm text-lg font-bold tracking-tight text-primary">EduPulse <span class="text-secondary text-sm font-normal border border-outline-variant px-1.5 py-0.5 rounded">DevLab</span></span>
+</div>
+<nav class="hidden md:flex items-center gap-6 text-sm font-medium text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#">Хичээлүүд</a>
+<a class="text-primary font-semibold border-b border-primary pb-0.5" href="#">Даалгавар</a>
+<a class="hover:text-primary transition-colors" href="#">Sandbox</a>
+<a class="hover:text-primary transition-colors" href="#">Хэлэлцүүлэг</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden sm:flex items-center bg-surface-container-low border border-outline-variant rounded px-3 py-1.5 w-64 focus-within:border-primary transition-colors">
+<span class="material-symbols-outlined text-outline text-[18px] mr-2">search</span>
+<input class="bg-transparent border-0 text-xs text-on-surface placeholder:text-outline p-0 focus:ring-0 w-full font-body-sm" placeholder="Код эсвэл даалгавар хайх..." type="text"/>
+<kbd class="text-[10px] text-outline border border-outline-variant px-1 rounded bg-surface-container">⌘K</kbd>
+</div>
+<div class="flex items-center gap-2">
+<button class="size-9 flex items-center justify-center rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors" title="Мэдэгдэл">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button class="size-9 flex items-center justify-center rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors" title="Терминал">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</button>
+<button class="h-9 px-3.5 bg-primary text-surface text-xs font-semibold rounded hover:bg-primary-fixed-dim transition-colors flex items-center gap-2">
+<span class="size-2 rounded-full bg-surface animate-pulse"></span>
+            Профайл
+          </button>
+</div>
+</div>
+</div>
+</header>
+<!-- Breadcrumbs & Quick Context -->
+<div class="border-b border-outline-variant bg-surface-container-lowest">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+<nav class="flex items-center gap-2 text-xs text-outline font-mono flex-wrap">
+<a class="hover:text-primary transition-colors" href="#">Сургалтууд</a>
+<span>/</span>
+<a class="hover:text-primary transition-colors" href="#">Full-Stack Web &amp; AI</a>
+<span>/</span>
+<a class="hover:text-primary transition-colors" href="#">Модуль 04</a>
+<span>/</span>
+<span class="text-on-surface font-semibold bg-surface-container px-2 py-0.5 rounded border border-outline-variant">Даалгавар: Distributed Task Queue with Redis</span>
+</nav>
+</div>
+</div>
+<!-- Main Container -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<!-- Top Headline Banner -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between pb-6 mb-8 border-b border-outline-variant gap-4">
+<div class="space-y-2">
+<div class="flex items-center gap-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono uppercase tracking-wider bg-surface-container-high border border-outline text-secondary font-medium">
+<span class="size-1.5 rounded-full bg-primary animate-ping"></span> Active Assignment
+          </span>
+<span class="text-xs font-mono text-outline">Branch: main • Redis 7.2-alpine</span>
+</div>
+<h1 class="text-2xl sm:text-3xl lg:text-4xl font-headline-lg font-bold tracking-tight text-primary">
+          Distributed Task Queue Worker (PR #14)
+        </h1>
+<p class="text-sm text-outline flex items-center gap-2 font-body-sm">
+<span class="material-symbols-outlined text-outline text-[16px]">schedule</span>
+          Хугацаа: <strong class="text-primary font-medium">2 өдрийн дараа дуусна (2025.04.15 23:59)</strong> • Нийт оноо: 100
+        </p>
+</div>
+<!-- Quick Action Pill Group -->
+<div class="flex items-center gap-3 self-start lg:self-auto">
+<div class="text-right hidden sm:block">
+<p class="text-[11px] font-mono text-outline uppercase tracking-wider">Одоогийн төлөв</p>
+<p class="text-xs font-semibold text-primary">Илгээхэд бэлэн (Ready to Submit)</p>
+</div>
+<div class="h-8 w-px bg-outline-variant hidden sm:block"></div>
+<button class="px-4 py-2 bg-surface-container-high hover:bg-surface-bright border border-outline text-on-surface text-xs font-medium rounded flex items-center gap-2 transition-all" id="runTestsBtn">
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+          Автомат тест ажиллуулах
+        </button>
+</div>
+</div>
+<!-- 2-Column Split Workspace -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- LEFT / MAIN COLUMN (7 cols) -->
+<section class="lg:col-span-7 space-y-6">
+<!-- Task Specification & Requirements -->
+<article class="bg-surface-container-low border border-outline-variant rounded p-6 shadow-sm">
+<div class="flex items-center justify-between pb-4 border-b border-outline-variant mb-5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">assignment</span>
+<h2 class="font-title-md text-base font-semibold text-primary">Даалгаврын заавар ба тавигдах шалгуур</h2>
+</div>
+<span class="text-xs font-mono text-outline">v2.1 SPEC</span>
+</div>
+<div class="space-y-4 text-sm text-on-surface-variant leading-relaxed font-body-md">
+<p>
+              Энэхүү даалгавраар микросервис архитектурын хүнд ачааллыг даах, хүсэлтийг найдвартай асинхрон боловсруулах BullMQ дээр суурилсан дарааллын шийдлийг боловсруулна. Дараах 3 гол шалгуурыг бүрэн хангасан байх шаардлагатай:
+            </p>
+<ul class="space-y-3 font-body-sm my-4">
+<li class="flex items-start gap-3 p-3 bg-surface-container rounded border border-outline-variant">
+<span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-surface-container-high border border-outline text-primary">01</span>
+<div>
+<strong class="text-primary font-medium block">BullMQ болон Redis ашиглан concurrent 5 worker тохируулах</strong>
+<span class="text-xs text-outline">Ирж буй даалгавруудыг сааталгүй параллель боловсруулах тохиргоог worker instance дээр concurrency: 5 гэж тусгана.</span>
+</div>
+</li>
+<li class="flex items-start gap-3 p-3 bg-surface-container rounded border border-outline-variant">
+<span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-surface-container-high border border-outline text-primary">02</span>
+<div>
+<strong class="text-primary font-medium block">Failed job retry backoff exponential алгоритм хэрэгжүүлэх</strong>
+<span class="text-xs text-outline">Алдаа гарсан тохиолдолд анхны завсарлага 1000ms ба давталт бүрт 2^n экспоненциал хурдаар өсөн дээд тал нь 5 удаа retry хийнэ.</span>
+</div>
+</li>
+<li class="flex items-start gap-3 p-3 bg-surface-container rounded border border-outline-variant">
+<span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-surface-container-high border border-outline text-primary">03</span>
+<div>
+<strong class="text-primary font-medium block">Unit test 85%+ coverage хангах</strong>
+<span class="text-xs text-outline">Jest эсвэл Vitest ашиглан mock Redis орчинд бүх edge case, network timeout, job failure сценарийг шалгасан байна.</span>
+</div>
+</li>
+</ul>
+</div>
+<!-- Code Spec snippet -->
+<div class="mt-6">
+<div class="flex items-center justify-between text-xs font-mono text-outline bg-surface-container-high px-4 py-2 border-t border-x border-outline-variant rounded-t">
+<span class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-[15px]">code</span>
+                worker.config.ts (Example Spec)
+              </span>
+<button class="hover:text-primary transition-colors flex items-center gap-1 text-[11px]" onclick="navigator.clipboard.writeText('export const queueWorkerConfig = { ... }')">
+<span class="material-symbols-outlined text-[13px]">content_copy</span> Copy
+              </button>
+</div>
+<pre class="bg-surface-container-lowest p-4 rounded-b border border-outline-variant overflow-x-auto text-xs text-on-surface font-mono leading-relaxed selection:bg-surface-container-high"><code><span class="text-outline">// Redis Connection &amp; Worker Configuration</span>
+<span class="text-primary font-semibold">import</span> { Worker, QueueScheduler } <span class="text-primary font-semibold">from</span> <span class="text-secondary">'bullmq'</span>;
+<span class="text-primary font-semibold">import</span> { redisConnection } <span class="text-primary font-semibold">from</span> <span class="text-secondary">'./connection'</span>;
+
+<span class="text-primary font-semibold">export const</span> queueWorker = <span class="text-primary font-semibold">new</span> Worker(
+  <span class="text-secondary">'video-transcoding'</span>,
+  <span class="text-primary font-semibold">async</span> (job) =&gt; {
+    <span class="text-outline">// Task process logic</span>
+    <span class="text-primary font-semibold">return</span> executeJobWithBackoff(job.data);
+  },
+  {
+    connection: redisConnection,
+    concurrency: <span class="text-primary">5</span>,
+    limiter: {
+      max: <span class="text-primary">100</span>,
+      duration: <span class="text-primary">5000</span>
+    },
+    settings: {
+      backoffStrategies: {
+        exponentialRetry: (attemptsMade) =&gt; Math.pow(<span class="text-primary">2</span>, attemptsMade) * <span class="text-primary">1000</span>
+      }
+    }
+  }
+);</code></pre>
+</div>
+</article>
+<!-- Submission Forms Section -->
+<article class="bg-surface-container-low border border-outline-variant rounded p-6 shadow-sm">
+<div class="flex items-center justify-between pb-4 border-b border-outline-variant mb-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">cloud_upload</span>
+<h2 class="font-title-md text-base font-semibold text-primary">Даалгавар илгээх талбар</h2>
+</div>
+<span class="text-xs text-outline font-mono">Шууд холбох ба файл хуулах</span>
+</div>
+<form class="space-y-6" id="submissionForm" onsubmit="event.preventDefault(); submitAssignment();">
+<!-- GitHub PR Input -->
+<div class="space-y-2">
+<label class="block text-xs font-semibold text-on-surface uppercase tracking-wider font-mono" for="pr-url">
+                1. GitHub Pull Request (PR) URL
+              </label>
+<div class="relative flex items-center">
+<span class="absolute left-3.5 text-outline flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-[18px]">alt_route</span>
+</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant focus:border-primary focus:ring-0 text-sm text-primary pl-10 pr-24 py-2.5 rounded font-mono placeholder:text-outline transition-colors" id="pr-url" placeholder="https://github.com/organization/distributed-queue/pull/14" required="" type="url" value="https://github.com/edupulse-cohort/task-queue-worker/pull/14"/>
+<button class="absolute right-2 px-2.5 py-1 text-[11px] font-mono bg-surface-container-high border border-outline rounded text-on-surface hover:text-primary transition-colors" type="button">
+                  Verify PR
+                </button>
+</div>
+<p class="text-[11px] text-outline">Нийтийн (Public) эсвэл EduPulse байгууллагад хандах эрхтэй repository байх ёстой.</p>
+</div>
+<!-- Upload Dropzone -->
+<div class="space-y-2">
+<label class="block text-xs font-semibold text-on-surface uppercase tracking-wider font-mono">
+                2. Нөөц файл эсвэл Git Patch оруулах
+              </label>
+<div class="border-2 border-dashed border-outline-variant hover:border-primary bg-surface-container-lowest rounded p-6 text-center transition-colors cursor-pointer group" id="dropzone" onclick="document.getElementById('file-upload').click();">
+<input accept=".zip,.patch,.tar.gz,.ts,.js" class="hidden" id="file-upload" type="file"/>
+<div class="flex flex-col items-center justify-center space-y-2">
+<div class="size-10 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center text-outline group-hover:text-primary group-hover:border-primary transition-all">
+<span class="material-symbols-outlined text-[24px]">folder_zip</span>
+</div>
+<div class="text-xs text-on-surface">
+<span class="font-semibold text-primary underline underline-offset-2">Энд дарж файл сонгох</span> эсвэл чирж оруулна уу
+                  </div>
+<p class="text-[11px] text-outline font-mono">Дэмжигдэх формат: .zip, .patch, .tar.gz (Дээд хэмжээ 25MB)</p>
+</div>
+</div>
+<div class="flex items-center justify-between text-xs font-mono text-outline px-1">
+<span>Илгээгдсэн файл: <strong class="text-primary font-normal">worker-v14-patch.patch</strong> (48.2 KB)</span>
+<button class="text-error hover:underline text-[11px]" type="button">Устгах</button>
+</div>
+</div>
+<!-- Paste Code Quick Tab -->
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<label class="text-xs font-semibold text-on-surface uppercase tracking-wider font-mono" for="code-snippet">
+                  3. Түргэн кодын өөрчлөлт (Шууд бичих/paste)
+                </label>
+<span class="text-[11px] text-outline font-mono">Нэмэлт тайлбар эсвэл diff</span>
+</div>
+<textarea class="w-full bg-surface-container-lowest border border-outline-variant focus:border-primary focus:ring-0 text-xs text-on-surface font-mono p-3 rounded leading-relaxed resize-y placeholder:text-outline" id="code-snippet" placeholder="// Exponential backoff болон worker логикын гол өөрчлөлтийг энд paste хийж болно..." rows="4"></textarea>
+</div>
+<!-- Action Buttons -->
+<div class="pt-4 border-t border-outline-variant flex flex-col sm:flex-row items-center justify-between gap-3">
+<button class="w-full sm:w-auto px-5 py-2.5 bg-surface-container-high hover:bg-surface-bright border border-outline text-on-surface text-xs font-semibold rounded flex items-center justify-center gap-2 transition-all" id="testRunnerBtn" onclick="runSandboxTests()" type="button">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+                Автомат тест ажиллуулах
+              </button>
+<button class="w-full sm:w-auto px-6 py-2.5 bg-primary hover:bg-primary-fixed-dim text-surface text-xs font-bold rounded flex items-center justify-center gap-2 shadow-sm transition-all" id="submitMentorBtn" type="submit">
+<span class="material-symbols-outlined text-[18px]">send</span>
+                Багшид хянуулахаар илгээх
+              </button>
+</div>
+</form>
+</article>
+</section>
+<!-- RIGHT COLUMN: Automated Test Runner & Rubric (5 cols) -->
+<aside class="lg:col-span-5 space-y-6">
+<!-- Score & Status Card -->
+<div class="bg-surface-container-low border border-outline-variant rounded p-6 shadow-sm">
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<span class="text-xs font-mono uppercase tracking-wider text-outline">Шалгалтын нийт оноо</span>
+<span class="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-surface-container-high border border-outline text-primary font-semibold">
+<span class="size-1.5 rounded-full bg-primary"></span> ТЭНЦСЭН (PASSED)
+            </span>
+</div>
+<div class="mt-4 flex items-baseline justify-between">
+<div class="flex items-baseline gap-2">
+<span class="text-4xl sm:text-5xl font-extrabold font-headline-lg text-primary tracking-tight">95</span>
+<span class="text-lg text-outline font-headline-sm">/ 100</span>
+</div>
+<div class="text-right">
+<span class="text-xs font-mono text-primary font-semibold block">+95% Босго давсан</span>
+<span class="text-[11px] text-outline">Босго оноо: 80</span>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="w-full bg-surface-container-high h-2 rounded overflow-hidden mt-4 border border-outline-variant">
+<div class="bg-primary h-full rounded transition-all duration-1000" style="width: 95%;"></div>
+</div>
+<p class="text-[11px] text-outline font-body-sm mt-2">Хамгийн сүүлийн тест ажилласан хугацаа: Өнөөдөр 14:32:09</p>
+</div>
+<!-- CI/CD Test Results -->
+<div class="bg-surface-container-low border border-outline-variant rounded p-6 shadow-sm space-y-4">
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<h3 class="text-sm font-semibold text-primary font-title-md">CI/CD Автомат шалгалтын үр дүн</h3>
+</div>
+<span class="text-[11px] font-mono text-outline">Sandbox v4.1</span>
+</div>
+<!-- Test items -->
+<div class="space-y-3 font-mono text-xs">
+<!-- Item 1 -->
+<div class="p-3 bg-surface-container rounded border border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<div>
+<span class="text-primary font-medium block">Unit Tests</span>
+<span class="text-[10px] text-outline">Redis Worker mock cases</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-bold text-primary block">12/12 PASS</span>
+<span class="text-[10px] text-outline">Coverage 92%</span>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="p-3 bg-surface-container rounded border border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<div>
+<span class="text-primary font-medium block">Concurrency Stress Test</span>
+<span class="text-[10px] text-outline">Simulated 500 tasks queue</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-bold text-primary block">500 req/sec</span>
+<span class="text-[10px] text-outline">Latency &lt; 14ms</span>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="p-3 bg-surface-container rounded border border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<div>
+<span class="text-primary font-medium block">Memory Leak Audit</span>
+<span class="text-[10px] text-outline">Heap snapshot analyzer</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-bold text-primary block">0 Leaks</span>
+<span class="text-[10px] text-outline">Delta +0.4MB</span>
+</div>
+</div>
+<!-- Item 4 -->
+<div class="p-3 bg-surface-container rounded border border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<div>
+<span class="text-primary font-medium block">Code Style &amp; Linter</span>
+<span class="text-[10px] text-outline">ESLint + Prettier config</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-bold text-primary block">0 Warnings</span>
+<span class="text-[10px] text-outline">Strict TS clean</span>
+</div>
+</div>
+</div>
+<!-- Console Output Box -->
+<div class="mt-4 pt-4 border-t border-outline-variant">
+<div class="flex items-center justify-between text-[11px] font-mono text-outline mb-2">
+<span class="flex items-center gap-1.5">
+<span class="size-2 rounded-full bg-primary"></span>
+                Runner Terminal Output
+              </span>
+<span class="text-[10px]" id="terminalTime">ажиллуулаагүй</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant p-3 rounded font-mono text-[11px] text-on-surface-variant max-h-36 overflow-y-auto space-y-1" id="terminalConsole">
+<p class="text-outline">Код ажиллуулах sandbox service холбогдоогүй.</p>
+<p class="text-on-surface">Тестийн үр дүн энд хараахан байхгүй.</p>
+</div>
+</div>
+</div>
+<!-- Mentor Notes / Review SLA Notice -->
+<div class="bg-surface-container-low border border-outline-variant rounded p-5 space-y-3">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-[22px] mt-0.5">verified_user</span>
+<div class="space-y-1">
+<h4 class="text-xs font-semibold text-primary uppercase font-mono tracking-wider">Багшийн санамж &amp; Хяналт</h4>
+<p class="text-xs text-on-surface-variant font-body-sm leading-relaxed">
+                PR илгээсний дараа ментор <strong>24 цагийн дотор</strong> кодын review хийж коммент үлдээнэ. Автомат шалгалтаар 80-аас дээш оноо авсан тохиолдолд эцсийн үнэлгээ баталгаажна.
+              </p>
+</div>
+</div>
+<div class="p-3 bg-surface-container rounded border border-outline-variant flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<div class="size-6 rounded bg-surface-bright flex items-center justify-center font-mono text-[11px] text-primary font-bold">M</div>
+<span class="text-on-surface">Харри Х. (Senior Backend Mentor)</span>
+</div>
+<span class="text-[10px] font-mono text-outline">Онлайн</span>
+</div>
+</div>
+</aside>
+</div>
+<!-- Submission Modal Notification (Hidden by default, triggered on action) -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none" id="successToast">
+<div class="bg-surface-container-high border border-primary text-on-surface p-4 rounded shadow-2xl flex items-center gap-3 font-mono text-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>
+<div>
+<strong class="text-primary block font-sans text-sm">Даалгавар амжилттай илгээгдлээ!</strong>
+<span class="text-outline">PR #14 менторын дараалалд шилжлээ. Хариу 24 цагт ирнэ.</span>
+</div>
+<button class="ml-4 text-outline hover:text-primary" onclick="hideToast()">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Minimal Footer -->
+<footer class="mt-16 border-t border-outline-variant py-8 bg-surface-container-lowest text-xs text-outline font-mono">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+<div>© 2025 EduPulse Platform • Code Submission &amp; Sandbox Engine</div>
+<div class="flex items-center gap-6">
+<a class="hover:text-primary transition-colors" href="#">API Docs</a>
+<a class="hover:text-primary transition-colors" href="#">Test Runner CLI</a>
+<a class="hover:text-primary transition-colors" href="#">Тусламж</a>
+</div>
+</div>
+</footer></template>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Нууцлалын бодлого | EduPulse</title>
+  <!-- Бичвэрийн Inter фонт болон цэсний дүрсийг fonts хавтсаас ачаална. -->
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="site-header.css">
+  <link rel="stylesheet" href="certificate.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="vote.css">
+  <script src="vote.js" defer></script>
+  <script src="site-header.js" defer></script>
+</head>
+<body>
+  <header id="ep-site-header">
+    <a class="ep-brand" href="../p01.html" aria-label="EduPulse нүүр хуудас">Edu<span>Pulse</span></a>
+    <nav aria-label="Үндсэн цэс">
+      <a href="../p01.html">Нүүр</a>
+      <a href="../p03.html">Сургалтууд</a>
+      <a href="../p13.html">Үнэ</a>
+      <a href="../p19.html">Тохиргоо</a>
+      <a href="../p07.html">Миний сургалт</a>
+      <a href="../p16.html">Нийгэмлэг</a>
+      <a href="../p23.html">Тусламж</a>
+    </nav>
+    <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих" hidden>
+      <optgroup label="Lab 5">
+        <option value="p26.html">Үйлчилгээний нөхцөл</option>
+        <option value="p27.html" selected>Нууцлалын бодлого</option>
+        <option value="p28.html">Холбоо барих</option>
+        <option value="index.html">Жишээ сертификат</option>
+        <option value="p30.html">Нууц үг сэргээх</option>
+      </optgroup>
+      <optgroup label="EduPulse">
+        <option value="../p01.html">Нүүр</option>
+        <option value="../p02.html">Нэвтрэх, бүртгүүлэх</option>
+        <option value="../p03.html">Сургалтын каталог</option>
+        <option value="../p04.html">Сургалтын дэлгэрэнгүй</option>
+        <option value="../p05.html">Хичээлийн материал</option>
+        <option value="../p07.html">Миний сургалт</option>
+        <option value="../p08.html">Даалгавар, код шалгах</option>
+        <option value="../p09.html">Оюутны профайл</option>
+        <option value="../p10.html">Сагс</option>
+        <option value="../p11.html">Захиалгын амжилт</option>
+        <option value="../p12.html">Сургалтын аналитик</option>
+        <option value="../p13.html">Үнийн багц</option>
+        <option value="../p14.html">Төлбөр, нэхэмжлэх</option>
+        <option value="../p15.html">Сургалт үүсгэх</option>
+        <option value="../p16.html">Оюутны нийгэмлэг</option>
+        <option value="../p17.html">Багшийн самбар</option>
+        <option value="../p18.html">Сорил</option>
+        <option value="../p19.html">Хэрэглэгчийн тохиргоо</option>
+        <option value="../p20.html">Багшийн профайл</option>
+        <option value="../p21.html">Төслийн сан</option>
+        <option value="../p22.html">Хичээл үзэх</option>
+        <option value="../p23.html">Тусламж</option>
+        <option value="../p24.html">Мэдэгдэл</option>
+        <option value="../p25.html">Бидний тухай</option>
+      </optgroup>
+    </select>
+    <noscript>
+      <details class="lab-pages"><summary>Хуудсууд</summary><div>
+        <a href="p26.html">Үйлчилгээний нөхцөл</a>
+        <a href="p27.html">Нууцлалын бодлого</a>
+        <a href="p28.html">Холбоо барих</a>
+        <a href="index.html">Жишээ сертификат</a>
+        <a href="p30.html">Нууц үг сэргээх</a>
+        <a href="../index.html">EduPulse хуудсууд</a>
+      </div></details>
+    </noscript>
+    <button id="ep-theme-toggle" type="button" aria-label="Хар горим асаах" aria-pressed="false" hidden>
+      <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+    </button>
+    <a class="ep-cart" href="../p10.html" aria-label="Сагс" title="Сагс">
+      <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+      <span class="ep-cart-badge is-empty">0</span>
+    </a>
+    <button id="ep-account-btn" type="button" aria-label="Миний данс" popovertarget="ep-account-menu">
+      <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+    </button>
+    <div id="ep-account-menu" popover>
+      <a href="../p09.html">Нийтийн профайл</a>
+      <a href="../p07.html">Миний сургалт</a>
+      <a href="../p12.html">Суралцах аналитик</a>
+      <a href="../p14.html">Төлбөр, нэхэмжлэх</a>
+      <a href="../p19.html">Тохиргоо</a>
+      <a href="../p17.html">Багшийн самбар</a>
+      <a href="../p24.html">Мэдэгдэл, чат</a>
+      <a href="../p23.html">Тусламж</a>
+    </div>
+    <a class="ep-login" href="../p02.html">Нэвтрэх</a>
+  </header>
+
+<main class="terms-page">
+  <div class="terms-page-heading">
+    <div><p class="terms-eyebrow">EDUPULSE • МЭДЭЭЛЛИЙН ХАМГААЛАЛТ</p><h1>Нууцлалын бодлого</h1><p class="terms-intro">Таны мэдээллийг хэрхэн ашиглаж, хадгалдгийг ойлгомжтой тайлбарлав.</p></div>
+    <a class="terms-back-link" href="../p01.html"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Нүүр хуудас руу буцах</a>
+  </div>
+  <div class="terms-layout">
+    <aside class="document-aside">
+      <section class="vote" aria-labelledby="vote-question">
+        <h2 id="vote-question">Нууцлалын аль сэдвийг эхэлж үзэх вэ?</h2>
+        <div class="vote-options">
+          <button class="vote-option" type="button" aria-label="Мэдээллийн хэрэглээ сонголтод санал нэмэх">
+            <img src="images/data.png" width="64" height="64" alt="">
+            <strong>Мэдээллийн хэрэглээ</strong>
+            <span>Ямар мэдээллийг юунд ашигладгийг мэдэх.</span>
+          </button>
+          <button class="vote-option" type="button" aria-label="Хэрэглэгчийн эрх сонголтод санал нэмэх">
+            <img src="images/rights.png" width="64" height="64" alt="">
+            <strong>Хэрэглэгчийн эрх</strong>
+            <span>Өгөгдлөө хянах эрхтэйгээ танилцах.</span>
+          </button>
+        </div>
+        <div class="vote-meter" aria-hidden="true"><span></span><span></span></div>
+        <div class="vote-results" aria-live="polite" aria-atomic="true">
+          <div>Мэдээллийн хэрэглээ <b class="vote-value">0 санал · 50%</b></div>
+          <div>Хэрэглэгчийн эрх <b class="vote-value">0 санал · 50%</b></div>
+          <div>Нийт санал <b class="vote-total">0</b></div>
+        </div>
+        <button class="vote-reset" type="button">Дахин эхлүүлэх</button>
+        <p class="vote-note">Санал зөвхөн энэ хуудсанд түр хадгалагдана. Дахин ачаалахад тэглэгдэнэ.</p>
+      </section>
+    <nav class="terms-sidebar" aria-label="Нууцлалын бодлогын бүлгүүд">
+      <h2>Агуулга</h2>
+      <a data-terms-nav href="#privacy-data">Цуглуулах мэдээлэл</a>
+      <a data-terms-nav href="#privacy-use">Мэдээллийн хэрэглээ</a>
+      <a data-terms-nav href="#privacy-storage">Хадгалалт ба гуравдагч тал</a>
+      <a data-terms-nav href="#privacy-rights">Таны эрх</a>
+      <a data-terms-nav href="#privacy-contact">Холбоо барих</a>
+    </nav>
+    </aside>
+    <article class="terms-content">
+      <section id="privacy-data">
+        <h2>1. Цуглуулах мэдээлэл</h2>
+        <ol>
+          <li>Одоогийн EduPulse хувилбар нь танилцуулгын зориулалттай вэб интерфейс. Бүртгэл, төлбөр, сургалтын гүйлгээг серверт боловсруулах холболт энэ хувилбарт байхгүй.</li>
+          <li>Сагсны сонголт болон дэлгэцийн горим зэрэг тохиргоо таны хөтчийн localStorage-д хадгалагдана. Нууц үг, картын дугаар зэрэг эмзэг мэдээллийг энэ интерфейст бүү оруулна уу.</li>
+        </ol>
+      </section>
+      <section id="privacy-use">
+        <h2>2. Мэдээллийг хэрхэн ашиглах вэ</h2>
+        <ol>
+          <li>Хөтөчид хадгалсан тохиргоог сагс болон дэлгэцийн горимыг сэргээхэд ашиглана.</li>
+          <li>Бодит бүртгэл, аналитик эсвэл төлбөрийн боловсруулалт идэвхжээгүй тул энэ хувилбар тэдгээр зорилгоор мэдээлэл дамжуулахгүй.</li>
+        </ol>
+      </section>
+      <section id="privacy-storage">
+        <h2>3. Хадгалалт ба гуравдагч тал</h2>
+        <ol>
+          <li>Хөтчийн localStorage-д хадгалсан тохиргоог хөтчийн тохиргооноос устгаж болно.</li>
+          <li>Зарим фонт болон зураг гадаад эх сурвалжаас ачаалагддаг тул таны хөтөч тухайн эх сурвалжтай холбогдоно. Тэдгээр үйлчилгээний өөрийн нууцлалын нөхцөл үйлчилнэ.</li>
+          <li>Холбоо барих маягт имэйл програмыг нээж, мэдээллийг зөвхөн та илгээхийг баталгаажуулсны дараа гадагш дамжуулна. Сошиал холбоосууд гаднын үйлчилгээ рүү шилжүүлнэ.</li>
+          <li>Үйлчилгээ бүрэн нэвтрэх үед өгөгдөл хүлээн авагч, хадгалах хугацаа болон хамгаалалтын арга хэмжээг бодит ажиллагаанд нийцүүлэн шинэчилнэ.</li>
+        </ol>
+      </section>
+      <section id="privacy-rights">
+        <h2>4. Таны эрх</h2>
+        <ol>
+          <li>Та хөтөчдөө хадгалсан сагс, тохиргоогоо устгах, ашиглахаа зогсоох боломжтой.</li>
+          <li>Бодит үйлчилгээ нэвтэрсний дараа мэдээлэлтэйгээ танилцах, засуулах эсвэл устгуулах хүсэлтийг холбоо барих хуудсаар илгээнэ.</li>
+        </ol>
+      </section>
+      <section id="privacy-contact">
+        <h2>5. Холбоо барих</h2>
+        <p>Нууцлалын талаар асуух зүйл байвал <a href="p28.html">Холбоо барих</a> хуудсаар хандана уу.</p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-sm">Сүүлд шинэчилсэн: 2026 оны 11-р сарын 17.</p>
+      </section>
+    </article>
+  </div>
+</main>
+</body>
+</html>

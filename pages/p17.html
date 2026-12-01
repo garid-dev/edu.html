@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+<script>history.replaceState(null, '', '#p17');</script>
+<script src="../script.js" defer></script>
+<title>EduPulse - Instructor Dashboard</title>
+</head>
+<body>
+<div id="ep-app"></div>
+<div id="ep-toast" role="status" aria-live="polite"></div>
+<header id="ep-site-header">
+  <a class="ep-brand" href="p01.html" aria-label="EduPulse нүүр хуудас">Edu<span>Pulse</span></a>
+  <nav aria-label="Үндсэн цэс">
+    <a href="p01.html" data-ep-nav="01">Нүүр</a>
+    <a href="p03.html" data-ep-nav="03">Сургалтууд</a>
+    <a href="p13.html" data-ep-nav="13">Үнэ</a>
+    <a href="p19.html" data-ep-nav="19"></a>
+    <a href="p07.html" data-ep-nav="07">Миний сургалт</a>
+    <a href="p16.html" data-ep-nav="16">Нийгэмлэг</a>
+    <a href="p23.html" data-ep-nav="23"></a>
+  </nav>
+  <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих">
+    <option value="">Хуудас сонгох</option>
+  </select>
+  <button id="ep-theme-toggle" type="button" aria-label="Хар горим асаах" aria-pressed="false" title="Горим солих">
+    <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+  </button>
+  <a class="ep-cart" href="p10.html" data-ep-nav="10" aria-label="Сагс" title="Сагс">
+    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+    <span class="ep-cart-badge is-empty" data-ep-cart-badge>0</span>
+  </a>
+  <button id="ep-account-btn" type="button" aria-label="Миний данс" title="Миний данс" aria-haspopup="menu" aria-expanded="false">
+    <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+  </button>
+  <a class="ep-login" href="p02.html">Нэвтрэх</a>
+</header>
+<template data-page-id="17" data-label="Instructor Dashboard" data-title="EduPulse - Instructor Dashboard" data-body-class="bg-background font-body-md text-on-surface antialiased selection:bg-white selection:text-black">
+<aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low border-r border-outline-variant/60 z-50 flex flex-col justify-between p-space-md shadow-2xl"><div class="space-y-space-lg"><div class="flex items-center gap-space-sm px-space-xs"><div class="h-8 w-8 rounded-lg bg-white flex items-center justify-center text-black font-bold font-headline-sm text-[16px] shadow-sm">EP</div><span class="font-headline-sm text-headline-sm font-bold tracking-tight text-white">EduPulse</span></div><nav class="flex flex-col gap-1.5" data-active-classes="bg-white text-black font-bold shadow-md"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-white transition-all font-label-lg text-label-lg" data-path="sambar" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span>Самбар</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-white transition-all font-label-lg text-label-lg" data-path="minii-surgalt" href="#"><span class="material-symbols-outlined text-[20px]">auto_stories</span>Миний сургалт</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-white transition-all font-label-lg text-label-lg" data-path="hicheel-uzeh" href="#"><span class="material-symbols-outlined text-[20px]">play_lesson</span>Хичээл үзэх</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-white transition-all font-label-lg text-label-lg" data-path="daalgavar" href="#"><span class="material-symbols-outlined text-[20px]">assignment</span>Даалгаврууд</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-white transition-all font-label-lg text-label-lg" data-path="amjilt-sertefikat" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span>Амжилт &amp; Сертификат</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-white transition-all font-label-lg text-label-lg" data-path="tohirgoo" href="#"><span class="material-symbols-outlined text-[20px]">settings</span>Тохиргоо</a></nav></div><div class="p-space-sm bg-surface-container rounded-xl border border-outline-variant/50 flex items-center justify-between"><div class="flex items-center gap-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover grayscale contrast-125 ring-1 ring-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8cNPpjyEN-Z0-vxGmSnKAeU5rvBUcUCib2Y6wLm0WsndFfKT8jZHgifBtl1LUfFSiJRFfddHPrnOsKnVzpAK6Sq9-9DB60yoq_BlilfDdzmy1wGH7a8n3CX9gYd5OSNO6LLzVdVEitS_pbZWaEIuAmaXUfHBA1ig8_WsjszrndtukBOkcK_6Vy6tuqyH-5V9cVajaQ8ViXXNGoHxNVyoLawsUOFQ0BFNKV4-n6XzJPJgsaoRieDeQ"/><div class="flex flex-col"><span class="font-label-md text-label-md font-bold text-white truncate w-24">Суралцагч</span><span class="font-label-sm text-label-sm text-neutral-400 font-semibold tracking-wide">PRO гишүүн</span></div></div><button aria-label="Гарах" class="text-neutral-400 hover:text-white transition-colors p-1" type="button"><span class="material-symbols-outlined text-[20px]">logout</span></button></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/80 backdrop-blur-xl border-b border-outline-variant/60 z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><a class="font-label-md text-label-md text-on-surface-variant hover:text-white transition-colors flex items-center gap-1.5" data-path="nuur" href="#"><span class="material-symbols-outlined text-[16px]">arrow_back</span>Нүүр хуудас руу</a><div class="hidden md:flex items-center bg-surface-container border border-outline-variant/60 rounded-lg px-space-sm py-1.5 focus-within:border-neutral-400 transition-all"><span class="material-symbols-outlined text-neutral-400 text-[18px] mr-1.5">search</span><input class="bg-transparent font-body-sm text-body-sm text-white placeholder:text-neutral-500 focus:outline-none w-48 lg:w-64" placeholder="Самбараас хайх..." type="text"/></div></div><div class="flex items-center gap-space-sm"><div class="flex items-center gap-1.5 bg-surface-container border border-outline-variant/70 px-space-sm py-1 rounded-full text-white"><span class="material-symbols-outlined text-[18px] text-neutral-200">local_fire_department</span><span class="font-label-md text-label-md font-bold">7 хоног</span></div><button aria-label="Мэдэгдэл" class="relative p-2 rounded-full hover:bg-surface-container text-neutral-400 hover:text-white transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 bg-white rounded-full ring-2 ring-surface"></span></button><img alt="Profile" class="w-8 h-8 rounded-full object-cover grayscale contrast-125 ring-1 ring-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8cNPpjyEN-Z0-vxGmSnKAeU5rvBUcUCib2Y6wLm0WsndFfKT8jZHgifBtl1LUfFSiJRFfddHPrnOsKnVzpAK6Sq9-9DB60yoq_BlilfDdzmy1wGH7a8n3CX9gYd5OSNO6LLzVdVEitS_pbZWaEIuAmaXUfHBA1ig8_WsjszrndtukBOkcK_6Vy6tuqyH-5V9cVajaQ8ViXXNGoHxNVyoLawsUOFQ0BFNKV4-n6XzJPJgsaoRieDeQ"/></div></header><main class="relative pt-16 bg-background min-h-[calc(100vh-64px)] w-full px-gutter py-space-lg"><div class="flex flex-col w-full gap-space-xl">
+<!-- Top Command & Headline Row -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="inline-block w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">ТАНХИМ • СИСТЕМИЙН СТАТУС БЭЛЭН</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Багшийн удирдлагын танхим</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Сургалтын явц, орлогын тайлан болон суралцагчдын өдөр тутмын идэвхжүүлэлт</p>
+</div>
+<div class="flex items-center gap-space-sm">
+<button data-study="report" class="flex items-center gap-1.5 px-space-md py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-all font-title-md text-title-md shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+        Тайлан татах
+      </button>
+<button data-study="new-course" class="flex items-center gap-1.5 px-space-md py-2.5 rounded-lg bg-primary text-on-primary hover:bg-surface-tint font-title-md text-title-md transition-all shadow-md" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+        Шинэ сургалт нэмэх
+      </button>
+</div>
+</section>
+<!-- 4 Primary KPI Stats Grid -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- KPI 1 -->
+<div class="p-space-lg rounded-xl bg-surface-container-low flex flex-col justify-between gap-space-md shadow-sm relative overflow-hidden group">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Нийт орлого</span>
+<span class="material-symbols-outlined text-primary text-[20px]">payments</span>
+</div>
+<div>
+<div class="font-display-hero text-headline-lg font-bold text-primary tracking-tight">14,850,000₮</div>
+<div class="flex items-center gap-1.5 mt-space-xs">
+<span class="inline-flex items-center text-[12px] font-semibold text-primary">
+<span class="material-symbols-outlined text-[16px] text-primary">trending_up</span> +18.4%
+          </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">өнгөрсөн сараас</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[78%] transition-all duration-500"></div>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="p-space-lg rounded-xl bg-surface-container-low flex flex-col justify-between gap-space-md shadow-sm relative overflow-hidden group">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Нийт суралцагчид</span>
+<span class="material-symbols-outlined text-primary text-[20px]">groups</span>
+</div>
+<div>
+<div class="font-display-hero text-headline-lg font-bold text-primary tracking-tight">3,420 <span class="font-title-md text-title-md font-normal text-on-surface-variant">сурагч</span></div>
+<div class="flex items-center gap-1.5 mt-space-xs">
+<span class="inline-flex items-center text-[12px] font-semibold text-primary">
+<span class="material-symbols-outlined text-[16px] text-primary">person_add</span> +124
+          </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">энэ долоо хоногт</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[64%] transition-all duration-500"></div>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="p-space-lg rounded-xl bg-surface-container-low flex flex-col justify-between gap-space-md shadow-sm relative overflow-hidden group">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Дундаж үнэлгээ</span>
+<span class="material-symbols-outlined text-primary text-[20px]">hotel_class</span>
+</div>
+<div>
+<div class="font-display-hero text-headline-lg font-bold text-primary tracking-tight flex items-baseline gap-1.5">
+          4.92 <span class="font-title-md text-title-md text-primary">/ 5.0</span>
+</div>
+<div class="flex items-center gap-1.5 mt-space-xs">
+<span class="inline-flex items-center text-[12px] font-semibold text-on-surface">
+            890 сэтгэгдэл
+          </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">• 98.4% эерэг</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[94%] transition-all duration-500"></div>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="p-space-lg rounded-xl bg-surface-container-low flex flex-col justify-between gap-space-md shadow-sm relative overflow-hidden group">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Хүлээгдэж буй Q&amp;A</span>
+<span class="material-symbols-outlined text-primary text-[20px]">forum</span>
+</div>
+<div>
+<div class="font-display-hero text-headline-lg font-bold text-primary tracking-tight">7 <span class="font-title-md text-title-md font-normal text-on-surface-variant">асуулт</span></div>
+<div class="flex items-center gap-1.5 mt-space-xs">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-surface-container-highest text-primary font-label-caps text-label-caps">
+            ЯАРАЛТАЙ
+          </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">2 цаг дотор хариулах</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[35%] transition-all duration-500"></div>
+</div>
+</div>
+</section>
+<!-- Main Split Architecture (2/3 vs 1/3) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column (8 of 12) -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg min-w-0">
+<!-- Analytics Vector Chart Card -->
+<section class="p-space-lg rounded-xl bg-surface-container-low flex flex-col gap-space-md shadow-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-space-sm">
+<div>
+<span class="font-label-caps text-label-caps text-on-surface-variant tracking-wider uppercase">САНХҮҮ &amp; ОРЦЫН СТАТИСТИК</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Орлогын тойм &amp; Суралцагчдын урсгал</h2>
+</div>
+<div class="flex items-center gap-space-xs bg-surface-container p-1 rounded-lg">
+<button class="px-space-sm py-1 rounded font-label-md text-label-md text-on-primary bg-primary shadow-sm" type="button">6 сар</button>
+<button class="px-space-sm py-1 rounded font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">1 жил</button>
+<button class="px-space-sm py-1 rounded font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">Бүгд</button>
+</div>
+</div>
+<!-- Custom Crisp Monochrome SVG Data Visualisation -->
+<div class="w-full relative pt-space-xs pb-space-sm">
+<div class="flex items-center justify-between text-on-surface-variant font-label-caps text-label-caps mb-2">
+<span>2.8M ₮</span>
+<div class="flex items-center gap-4">
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-primary rounded-full"></span> Орлого (₮)</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-1 bg-on-surface-variant rounded"></span> Бүртгэлийн индекс</span>
+</div>
+</div>
+<div class="w-full overflow-hidden">
+<svg class="w-full h-48 sm:h-56 overflow-visible" preserveaspectratio="none" viewbox="0 0 700 220">
+<defs>
+<lineargradient id="chartGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"></stop>
+<stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Subtle Horizontal Grid Lines -->
+<line stroke="#34343a" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="700" y1="30" y2="30"></line>
+<line stroke="#34343a" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="700" y1="85" y2="85"></line>
+<line stroke="#34343a" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="700" y1="140" y2="140"></line>
+<line stroke="#34343a" stroke-width="1" x1="0" x2="700" y1="195" y2="195"></line>
+<!-- Area Fill -->
+<polygon fill="url(#chartGradient)" points="30,195 30,150 140,115 250,135 360,70 480,92 590,40 670,52 670,195"></polygon>
+<!-- Main Solid Line -->
+<polyline fill="none" points="30,150 140,115 250,135 360,70 480,92 590,40 670,52" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></polyline>
+<!-- Secondary Enrollment Bars in Background -->
+<rect fill="#292a2f" height="65" rx="3" width="20" x="130" y="130"></rect>
+<rect fill="#292a2f" height="47" rx="3" width="20" x="240" y="148"></rect>
+<rect fill="#292a2f" height="105" rx="3" width="20" x="350" y="90"></rect>
+<rect fill="#292a2f" height="85" rx="3" width="20" x="470" y="110"></rect>
+<rect fill="#38393f" height="135" rx="3" width="20" x="580" y="60"></rect>
+<!-- High Contrast Data Markers -->
+<circle cx="360" cy="70" fill="#0d0e13" r="4" stroke="#ffffff" stroke-width="2.5"></circle>
+<circle cx="590" cy="40" fill="#ffffff" r="5"></circle>
+</svg>
+</div>
+<div class="grid grid-cols-6 text-center pt-space-xs font-label-md text-label-md text-on-surface-variant">
+<span>1-р сар</span>
+<span>2-р сар</span>
+<span>3-р сар</span>
+<span>4-р сар</span>
+<span>5-р сар</span>
+<span class="text-primary font-bold">6-р сар</span>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm pt-space-sm">
+<div class="p-space-sm rounded-lg bg-surface-container">
+<span class="font-label-caps text-label-caps text-on-surface-variant">ДУНДАЖ САРЫН ОРЛОГО</span>
+<div class="font-title-md text-title-md text-primary font-bold mt-1">2,475,000₮</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container">
+<span class="font-label-caps text-label-caps text-on-surface-variant">ХӨРВӨЛТИЙН ХУВЬ</span>
+<div class="font-title-md text-title-md text-primary font-bold mt-1">14.8% <span class="text-on-surface-variant text-body-sm font-normal">(Сайн)</span></div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container">
+<span class="font-label-caps text-label-caps text-on-surface-variant">БУЦААЛТЫН ТҮВШИН</span>
+<div class="font-title-md text-title-md text-primary font-bold mt-1">0.6% <span class="text-on-surface-variant text-body-sm font-normal">(&lt;1.0%)</span></div>
+</div>
+</div>
+</section>
+<!-- Active Courses Managed Table -->
+<section class="p-space-lg rounded-xl bg-surface-container-low flex flex-col gap-space-md shadow-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-space-xs">
+<div>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">СУРГАЛТЫН ЖАГСААЛТ</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Миний удирдан явуулж буй сургалтууд</h2>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant px-space-sm py-1 rounded bg-surface-container">НИЙТ 5 СУРГАЛТ</span>
+</div>
+</div>
+<!-- Table Container -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="text-on-surface-variant font-label-caps text-label-caps uppercase bg-surface-container">
+<th class="py-3 px-space-md rounded-l-lg">Сургалтын нэр</th>
+<th class="py-3 px-space-sm">Суралцагчид</th>
+<th class="py-3 px-space-sm">Үнэлгээ</th>
+<th class="py-3 px-space-sm">Орлого</th>
+<th class="py-3 px-space-sm">Төлөв</th>
+<th class="py-3 px-space-md text-right rounded-r-lg">Үйлдэл</th>
+</tr>
+</thead>
+<tbody data-study="teaching-rows" class="divide-y divide-surface-container">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm">
+<img class="w-10 h-10 rounded-lg object-cover bg-surface-container-highest" data-alt="A modern dark-themed software engineering code editor interface on an ultra-wide monitor, illuminated with ambient monochromatic studio light, clean minimalism" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4JInt_PivgG9uOVT5kd1L0bOuEC7CjNzl1vUu7Str5KVXSd6bPolrpH_nJr2qE1ZDmgF9XdfK5oMHcm9Zf5aKnLmZCwf25MF1bpcvgOoPZk0bSXGHzCTfvzcVEpxZI3dhoYChj_nXGBhrLe8qWG6AIzBwm5YkFZ2evbQAuqxk44zWKBDObLK5CPckzr_Cio0P1C24Pb7XMT0ZAE_DtPWFq8mMPLKArRtkIQ8XC9_MBtKcOEdUqJWj"/>
+<div>
+<div class="font-title-md text-title-md text-primary font-semibold">Бүрэн хэмжээний Python &amp; Data Science</div>
+<div class="text-on-surface-variant font-label-md text-label-md">32 модуль • 14 цаг видео</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm font-semibold text-primary">1,820</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[16px]">star</span>
+<span>4.95</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm font-semibold text-primary">8,200,000₮</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-highest text-primary font-label-caps text-label-caps">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                    Идэвхтэй
+                  </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button aria-label="Статистик харах" class="p-1.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">insights</span>
+</button>
+<button aria-label="Сургалт засах" class="p-1.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm">
+<img class="w-10 h-10 rounded-lg object-cover bg-surface-container-highest" data-alt="Monochromatic sleek architectural UI UX wireframe layouts and interface grids laid out neatly on a designer drafting table in moody contrast" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD99lIaSx5Zs39eHYb0_txusG1jdl2d7mIP0Do-psx01_MS-9MNbnPs_H-GnWfLimrQ8zluGXkFXofoT8DojBGwsG35YD4OLz1DIrpfRmTVxpzYgUTP2W0UJQ_0c30WjeaRckaIV5owxWU5uV-Mi5ABvPHXjcotIHraZOcr7ue_iMuoEG3sIZiej-K_f80339w_au8SAfXLqZP_rRy00Hhj5dZkEXkK57JOBfgv7MyfvmrsynEfN47l"/>
+<div>
+<div class="font-title-md text-title-md text-primary font-semibold">UX/UI Дизайн Системүүдийн Архитектур</div>
+<div class="text-on-surface-variant font-label-md text-label-md">18 модуль • 9 цаг видео</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm font-semibold text-primary">940</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[16px]">star</span>
+<span>4.88</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm font-semibold text-primary">4,150,000₮</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-highest text-primary font-label-caps text-label-caps">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                    Идэвхтэй
+                  </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button aria-label="Статистик харах" class="p-1.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">insights</span>
+</button>
+<button aria-label="Сургалт засах" class="p-1.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm">
+<img class="w-10 h-10 rounded-lg object-cover bg-surface-container-highest" data-alt="High tech server room racks with monochromatic fiber optics in pure black and white lighting, deep depth of field and high tech minimal style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC48IWycBq1geKTjcZRSEN9fEVqOJkWSqmIP6Z46k-GR2xHOXNg5AGbG4IB2TlIfTBVDzpa_-M7n4V3JjB8DPRz_He7d7mdWG7qTuAhaXcKmRLrgkbP-l1hTBIvMBfY9vD_mQwF_A94ge7LimGcDczdaplGy2mPVbH7fwQGArng7l1CH7HBIKNucnNE50KvrCyvykcOmrOifFGfBNTNIB_egAGBZXWfqNBYm5lG6nTaOOXYx1wBhBL3"/>
+<div>
+<div class="font-title-md text-title-md text-primary font-semibold">Next.js &amp; Fullstack Engineering Pro</div>
+<div class="text-on-surface-variant font-label-md text-label-md">24 модуль • 12 цаг видео</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm font-semibold text-primary">660</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[16px]">star</span>
+<span>4.94</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm font-semibold text-primary">2,500,000₮</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-highest text-primary font-label-caps text-label-caps">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                    Идэвхтэй
+                  </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button aria-label="Статистик харах" class="p-1.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">insights</span>
+</button>
+<button aria-label="Сургалт засах" class="p-1.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 (Draft) -->
+<tr class="hover:bg-surface-container transition-colors opacity-75">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">draft</span>
+</div>
+<div>
+<div class="font-title-md text-title-md text-primary font-semibold">AI Prompt Engineering &amp; Agent Workflows</div>
+<div class="text-on-surface-variant font-label-md text-label-md">11 модуль бэлтгэгдэж буй</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm font-semibold text-on-surface-variant">-</td>
+<td class="py-3.5 px-space-sm text-on-surface-variant">-</td>
+<td class="py-3.5 px-space-sm font-semibold text-on-surface-variant">0₮</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-caps text-label-caps">
+                    Ноорог
+                  </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button aria-label="Үргэлжлүүлэн засварлах" class="p-1.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<!-- Right Column (4 of 12) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg min-w-0">
+<!-- Student Q&A Module with Inline Quick Action -->
+<section class="p-space-lg rounded-xl bg-surface-container-low flex flex-col gap-space-md shadow-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div>
+<span class="font-label-caps text-label-caps text-on-surface-variant tracking-wider uppercase">ИДЭВХЖҮҮЛЭЛТ</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Сүүлийн асуултууд</h2>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-caps text-label-caps font-bold">7 ШИНЭ</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Question 1 -->
+<div class="p-space-sm rounded-lg bg-surface-container flex flex-col gap-space-xs transition-colors hover:bg-surface-container-high">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-bright text-primary flex items-center justify-center font-label-caps text-label-caps font-bold">БТ</div>
+<span class="font-title-md text-title-md text-primary font-semibold text-[14px]">Б. Тэмүүлэн</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant">25 мин өмнө</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">"Модуль 4 дээр Pandas DataFrame merge хийх үед memory limit алдаа заагаад байна, юуг анхаарах вэ?"</p>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Python &amp; Data Science</span>
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-label-md text-label-md hover:bg-surface-tint transition-all flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">reply</span>
+                Хариулах
+              </button>
+</div>
+</div>
+<!-- Question 2 -->
+<div class="p-space-sm rounded-lg bg-surface-container flex flex-col gap-space-xs transition-colors hover:bg-surface-container-high">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-bright text-primary flex items-center justify-center font-label-caps text-label-caps font-bold">ЭА</div>
+<span class="font-title-md text-title-md text-primary font-semibold text-[14px]">Э. Ариунболд</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant">1 цагийн өмнө</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">"Figma Auto Layout дээр hug vs fill contents харьцааг төслийн явцад хэрхэн зохицуулах вэ?"</p>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-caps text-label-caps text-on-surface-variant">UX/UI Дизайн</span>
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-label-md text-label-md hover:bg-surface-tint transition-all flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">reply</span>
+                Хариулах
+              </button>
+</div>
+</div>
+<!-- Question 3 -->
+<div class="p-space-sm rounded-lg bg-surface-container flex flex-col gap-space-xs transition-colors hover:bg-surface-container-high">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-bright text-primary flex items-center justify-center font-label-caps text-label-caps font-bold">МН</div>
+<span class="font-title-md text-title-md text-primary font-semibold text-[14px]">М. Номин</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant">3 цагийн өмнө</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">"Server Actions ашиглах үед revalidatePath() cache хэрхэн шинэчлэгдэж байгааг тодруулж өгнө үү."</p>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Next.js Pro</span>
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-label-md text-label-md hover:bg-surface-tint transition-all flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">reply</span>
+                Хариулах
+              </button>
+</div>
+</div>
+</div>
+<a class="w-full py-2 rounded-lg bg-surface-container text-center font-label-md text-label-md text-on-surface hover:text-primary transition-colors flex items-center justify-center gap-1" href="#">
+          Бүх 7 асуултыг нээх
+          <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</section>
+<!-- Recent Enrollments Stream -->
+<section class="p-space-lg rounded-xl bg-surface-container-low flex flex-col gap-space-md shadow-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div>
+<span class="font-label-caps text-label-caps text-on-surface-variant tracking-wider uppercase">ШИНЭ ХЭРЭГЛЭГЧИД</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Сүүлийн бүртгэлүүд</h2>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">notifications_active</span>
+</div>
+<div class="space-y-space-sm">
+<!-- Feed Item 1 -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center font-label-caps text-label-caps text-primary font-bold shrink-0">
+                ОБ
+              </div>
+<div class="truncate">
+<div class="font-title-md text-title-md text-primary font-medium text-[13px] truncate">О. Бат-Эрдэнэ</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Python &amp; Data Science</div>
+</div>
+</div>
+<div class="text-right shrink-0 ml-2">
+<div class="font-label-md text-label-md text-primary font-bold">+180,000₮</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">12 мин</div>
+</div>
+</div>
+<!-- Feed Item 2 -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center font-label-caps text-label-caps text-primary font-bold shrink-0">
+                СЦ
+              </div>
+<div class="truncate">
+<div class="font-title-md text-title-md text-primary font-semibold text-[13px] truncate">С. Цэцэгмаа</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">UX/UI Дизайн Систем</div>
+</div>
+</div>
+<div class="text-right shrink-0 ml-2">
+<div class="font-label-md text-label-md text-primary font-bold">+150,000₮</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">48 мин</div>
+</div>
+</div>
+<!-- Feed Item 3 -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center font-label-caps text-label-caps text-primary font-bold shrink-0">
+                ГХ
+              </div>
+<div class="truncate">
+<div class="font-title-md text-title-md text-primary font-semibold text-[13px] truncate">Г. Хатанболд</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Next.js Engineering</div>
+</div>
+</div>
+<div class="text-right shrink-0 ml-2">
+<div class="font-label-md text-label-md text-primary font-bold">+220,000₮</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">1 цаг</div>
+</div>
+</div>
+<!-- Feed Item 4 -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center font-label-caps text-label-caps text-primary font-bold shrink-0">
+                БХ
+              </div>
+<div class="truncate">
+<div class="font-title-md text-title-md text-primary font-semibold text-[13px] truncate">Б. Хонгорзул</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Python &amp; Data Science</div>
+</div>
+</div>
+<div class="text-right shrink-0 ml-2">
+<div class="font-label-md text-label-md text-primary font-bold">+180,000₮</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">2 цаг</div>
+</div>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+<span class="font-label-caps text-label-caps text-on-surface">АВТОМАТ ШИЛЖҮҮЛЭГ</span>
+</div>
+<span class="font-label-md text-label-md text-primary font-semibold">Идэвхтэй (Данс холбогдсон)</span>
+</div>
+</section>
+</div>
+</div>
+</div></main></div>
+</template>
+</body>
+</html>

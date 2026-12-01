@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Нууц үг сэргээх | EduPulse</title>
+  <!-- Бичвэрийн Inter фонт болон цэсний дүрсийг fonts хавтсаас ачаална. -->
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="site-header.css">
+  <link rel="stylesheet" href="certificate.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="vote.css">
+  <script src="vote.js" defer></script>
+  <script src="site-header.js" defer></script>
+  <link rel="stylesheet" href="forgot.css">
+  <script src="reset.js" defer></script>
+</head>
+<body>
+  <header id="ep-site-header">
+    <a class="ep-brand" href="../p01.html" aria-label="EduPulse нүүр хуудас">Edu<span>Pulse</span></a>
+    <nav aria-label="Үндсэн цэс">
+      <a href="../p01.html">Нүүр</a>
+      <a href="../p03.html">Сургалтууд</a>
+      <a href="../p13.html">Үнэ</a>
+      <a href="../p19.html">Тохиргоо</a>
+      <a href="../p07.html">Миний сургалт</a>
+      <a href="../p16.html">Нийгэмлэг</a>
+      <a href="../p23.html">Тусламж</a>
+    </nav>
+    <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих" hidden>
+      <optgroup label="Lab 5">
+        <option value="p26.html">Үйлчилгээний нөхцөл</option>
+        <option value="p27.html">Нууцлалын бодлого</option>
+        <option value="p28.html">Холбоо барих</option>
+        <option value="index.html">Жишээ сертификат</option>
+        <option value="p30.html" selected>Нууц үг сэргээх</option>
+      </optgroup>
+      <optgroup label="EduPulse">
+        <option value="../p01.html">Нүүр</option>
+        <option value="../p02.html">Нэвтрэх, бүртгүүлэх</option>
+        <option value="../p03.html">Сургалтын каталог</option>
+        <option value="../p04.html">Сургалтын дэлгэрэнгүй</option>
+        <option value="../p05.html">Хичээлийн материал</option>
+        <option value="../p07.html">Миний сургалт</option>
+        <option value="../p08.html">Даалгавар, код шалгах</option>
+        <option value="../p09.html">Оюутны профайл</option>
+        <option value="../p10.html">Сагс</option>
+        <option value="../p11.html">Захиалгын амжилт</option>
+        <option value="../p12.html">Сургалтын аналитик</option>
+        <option value="../p13.html">Үнийн багц</option>
+        <option value="../p14.html">Төлбөр, нэхэмжлэх</option>
+        <option value="../p15.html">Сургалт үүсгэх</option>
+        <option value="../p16.html">Оюутны нийгэмлэг</option>
+        <option value="../p17.html">Багшийн самбар</option>
+        <option value="../p18.html">Сорил</option>
+        <option value="../p19.html">Хэрэглэгчийн тохиргоо</option>
+        <option value="../p20.html">Багшийн профайл</option>
+        <option value="../p21.html">Төслийн сан</option>
+        <option value="../p22.html">Хичээл үзэх</option>
+        <option value="../p23.html">Тусламж</option>
+        <option value="../p24.html">Мэдэгдэл</option>
+        <option value="../p25.html">Бидний тухай</option>
+      </optgroup>
+    </select>
+    <noscript>
+      <details class="lab-pages"><summary>Хуудсууд</summary><div>
+        <a href="p26.html">Үйлчилгээний нөхцөл</a>
+        <a href="p27.html">Нууцлалын бодлого</a>
+        <a href="p28.html">Холбоо барих</a>
+        <a href="index.html">Жишээ сертификат</a>
+        <a href="p30.html">Нууц үг сэргээх</a>
+        <a href="../index.html">EduPulse хуудсууд</a>
+      </div></details>
+    </noscript>
+    <button id="ep-theme-toggle" type="button" aria-label="Хар горим асаах" aria-pressed="false" hidden>
+      <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+    </button>
+    <a class="ep-cart" href="../p10.html" aria-label="Сагс" title="Сагс">
+      <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+      <span class="ep-cart-badge is-empty">0</span>
+    </a>
+    <button id="ep-account-btn" type="button" aria-label="Миний данс" popovertarget="ep-account-menu">
+      <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+    </button>
+    <div id="ep-account-menu" popover>
+      <a href="../p09.html">Нийтийн профайл</a>
+      <a href="../p07.html">Миний сургалт</a>
+      <a href="../p12.html">Суралцах аналитик</a>
+      <a href="../p14.html">Төлбөр, нэхэмжлэх</a>
+      <a href="../p19.html">Тохиргоо</a>
+      <a href="../p17.html">Багшийн самбар</a>
+      <a href="../p24.html">Мэдэгдэл, чат</a>
+      <a href="../p23.html">Тусламж</a>
+    </div>
+    <a class="ep-login" href="../p02.html">Нэвтрэх</a>
+  </header>
+
+<main class="forgot-page">
+      <section class="forgot-shell" aria-labelledby="forgot-title">
+        <div class="forgot-heading">
+          <div class="forgot-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">lock_reset</span>
+          </div>
+          <div>
+            <p class="forgot-eyebrow">Дансны аюулгүй байдал</p>
+            <h1 id="forgot-title">Нууц үг сэргээх</h1>
+            <p>Энд сэргээх маягтын талбаруудыг шалгаж болно. Дансны нууц үгээ солих бол <a href="../p30.html">EduPulse-д нээнэ үү</a>.</p>
+          </div>
+        </div>
+      <section class="vote" aria-labelledby="vote-question">
+        <h2 id="vote-question">Сэргээх кодоо яаж авахыг илүүд үзэх вэ?</h2>
+        <div class="vote-options">
+          <button class="vote-option" type="button" aria-label="Имэйлээр сонголтод санал нэмэх">
+            <img src="images/inbox.png" width="64" height="64" alt="">
+            <strong>Имэйлээр</strong>
+            <span>Кодыг цахим шуудангаасаа харах.</span>
+          </button>
+          <button class="vote-option" type="button" aria-label="Мессежээр сонголтод санал нэмэх">
+            <img src="images/phone.png" width="64" height="64" alt="">
+            <strong>Мессежээр</strong>
+            <span>Кодыг утасныхаа зурвасаас харах.</span>
+          </button>
+        </div>
+        <div class="vote-meter" aria-hidden="true"><span></span><span></span></div>
+        <div class="vote-results" aria-live="polite" aria-atomic="true">
+          <div>Имэйлээр <b class="vote-value">0 санал · 50%</b></div>
+          <div>Мессежээр <b class="vote-value">0 санал · 50%</b></div>
+          <div>Нийт санал <b class="vote-total">0</b></div>
+        </div>
+        <button class="vote-reset" type="button">Дахин эхлүүлэх</button>
+        <p class="vote-note">Санал зөвхөн энэ хуудсанд түр хадгалагдана. Дахин ачаалахад тэглэгдэнэ.</p>
+      </section>
+        <form method="dialog" id="forgot-password-form" class="forgot-form">
+          <div class="forgot-field">
+            <label for="forgot-email">Цахим шуудан (И-мэйл)</label>
+            <div class="forgot-input-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+              <input id="forgot-email" type="email" autocomplete="email" placeholder="student@example.mn" required>
+            </div>
+          </div>
+          <div class="forgot-field">
+            <label for="forgot-password">Шинэ нууц үг</label>
+            <div class="forgot-input-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+              <input id="forgot-password" type="password" minlength="8" autocomplete="new-password" placeholder="Жишээ: 8+ тэмдэгт" required>
+            </div>
+          </div>
+          <div class="forgot-field">
+            <label for="forgot-password-confirm">Нууц үг давтах</label>
+            <div class="forgot-input-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>
+              <input id="forgot-password-confirm" type="password" minlength="8" autocomplete="new-password" placeholder="Нууц үгээ дахин оруулна уу" required>
+            </div>
+          </div>
+          <div id="forgot-alert" class="forgot-alert" hidden role="alert" aria-live="polite"></div>
+          <button class="forgot-submit" type="submit" hidden>
+            <span>Оруулсан мэдээллийг шалгах</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+        <a class="forgot-back" href="../p02.html">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          Нэвтрэх руу буцах
+        </a>
+      </section>
+    </main>
+</body>
+</html>

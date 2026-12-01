@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+<script>history.replaceState(null, '', '#p27');</script>
+<script src="../script.js" defer></script>
+<title>EduPulse - Нууцлалын бодлого</title>
+</head>
+<body>
+<div id="ep-app"></div>
+<div id="ep-toast" role="status" aria-live="polite"></div>
+<header id="ep-site-header">
+  <a class="ep-brand" href="p01.html" aria-label="EduPulse нүүр хуудас">Edu<span>Pulse</span></a>
+  <nav aria-label="Үндсэн цэс">
+    <a href="p01.html" data-ep-nav="01">Нүүр</a>
+    <a href="p03.html" data-ep-nav="03">Сургалтууд</a>
+    <a href="p13.html" data-ep-nav="13">Үнэ</a>
+    <a href="p19.html" data-ep-nav="19"></a>
+    <a href="p07.html" data-ep-nav="07">Миний сургалт</a>
+    <a href="p16.html" data-ep-nav="16">Нийгэмлэг</a>
+    <a href="p23.html" data-ep-nav="23"></a>
+  </nav>
+  <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих">
+    <option value="">Хуудас сонгох</option>
+  </select>
+  <button id="ep-theme-toggle" type="button" aria-label="Хар горим асаах" aria-pressed="false" title="Горим солих">
+    <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+  </button>
+  <a class="ep-cart" href="p10.html" data-ep-nav="10" aria-label="Сагс" title="Сагс">
+    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+    <span class="ep-cart-badge is-empty" data-ep-cart-badge>0</span>
+  </a>
+  <button id="ep-account-btn" type="button" aria-label="Миний данс" title="Миний данс" aria-haspopup="menu" aria-expanded="false">
+    <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+  </button>
+  <a class="ep-login" href="p02.html">Нэвтрэх</a>
+</header>
+<template data-page-id="27" data-label="Нууцлалын бодлого" data-title="EduPulse - Нууцлалын бодлого" data-body-class="bg-surface font-body-md text-on-surface antialiased"><main class="terms-page">
+  <div class="terms-page-heading">
+    <div><p class="terms-eyebrow">EDUPULSE • МЭДЭЭЛЛИЙН ХАМГААЛАЛТ</p><h1>Нууцлалын бодлого</h1><p class="terms-intro">Таны мэдээллийг хэрхэн ашиглаж, хадгалдгийг ойлгомжтой тайлбарлав.</p></div>
+    <a class="terms-back-link" href="p01.html"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Нүүр хуудас руу буцах</a>
+  </div>
+  <div class="terms-layout">
+    <nav class="terms-sidebar" aria-label="Нууцлалын бодлогын бүлгүүд">
+      <h2>Агуулга</h2>
+      <a data-terms-nav href="#privacy-data">Цуглуулах мэдээлэл</a>
+      <a data-terms-nav href="#privacy-use">Мэдээллийн хэрэглээ</a>
+      <a data-terms-nav href="#privacy-storage">Хадгалалт ба гуравдагч тал</a>
+      <a data-terms-nav href="#privacy-rights">Таны эрх</a>
+      <a data-terms-nav href="#privacy-contact">Холбоо барих</a>
+    </nav>
+    <article class="terms-content">
+      <section id="privacy-data">
+        <h2>1. Цуглуулах мэдээлэл</h2>
+        <ol>
+          <li>Одоогийн EduPulse хувилбар нь танилцуулгын зориулалттай вэб интерфейс. Бүртгэл, төлбөр, сургалтын гүйлгээг серверт боловсруулах холболт энэ хувилбарт байхгүй.</li>
+          <li>Сагсны сонголт болон дэлгэцийн горим зэрэг тохиргоо таны хөтчийн localStorage-д хадгалагдана. Нууц үг, картын дугаар зэрэг эмзэг мэдээллийг энэ интерфейст бүү оруулна уу.</li>
+        </ol>
+      </section>
+      <section id="privacy-use">
+        <h2>2. Мэдээллийг хэрхэн ашиглах вэ</h2>
+        <ol>
+          <li>Хөтөчид хадгалсан тохиргоог сагс болон дэлгэцийн горимыг сэргээхэд ашиглана.</li>
+          <li>Бодит бүртгэл, аналитик эсвэл төлбөрийн боловсруулалт идэвхжээгүй тул энэ хувилбар тэдгээр зорилгоор мэдээлэл дамжуулахгүй.</li>
+        </ol>
+      </section>
+      <section id="privacy-storage">
+        <h2>3. Хадгалалт ба гуравдагч тал</h2>
+        <ol>
+          <li>Хөтчийн localStorage-д хадгалсан тохиргоог хөтчийн тохиргооноос устгаж болно.</li>
+          <li>Зарим фонт болон зураг гадаад эх сурвалжаас ачаалагддаг тул таны хөтөч тухайн эх сурвалжтай холбогдоно. Тэдгээр үйлчилгээний өөрийн нууцлалын нөхцөл үйлчилнэ.</li>
+          <li>Холбоо барих маягт имэйл програмыг нээж, мэдээллийг зөвхөн та илгээхийг баталгаажуулсны дараа гадагш дамжуулна. Сошиал холбоосууд гаднын үйлчилгээ рүү шилжүүлнэ.</li>
+          <li>Үйлчилгээ бүрэн нэвтрэх үед өгөгдөл хүлээн авагч, хадгалах хугацаа болон хамгаалалтын арга хэмжээг бодит ажиллагаанд нийцүүлэн шинэчилнэ.</li>
+        </ol>
+      </section>
+      <section id="privacy-rights">
+        <h2>4. Таны эрх</h2>
+        <ol>
+          <li>Та хөтөчдөө хадгалсан сагс, тохиргоогоо устгах, ашиглахаа зогсоох боломжтой.</li>
+          <li>Бодит үйлчилгээ нэвтэрсний дараа мэдээлэлтэйгээ танилцах, засуулах эсвэл устгуулах хүсэлтийг холбоо барих хуудсаар илгээнэ.</li>
+        </ol>
+      </section>
+      <section id="privacy-contact">
+        <h2>5. Холбоо барих</h2>
+        <p>Нууцлалын талаар асуух зүйл байвал <a href="p28.html">Холбоо барих</a> хуудсаар хандана уу.</p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-sm">Сүүлд шинэчилсэн: 2026 оны 11-р сарын 17.</p>
+      </section>
+    </article>
+  </div>
+</main></template>
+</body>
+</html>

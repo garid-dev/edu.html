@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+<script>history.replaceState(null, '', '#p09');</script>
+<script src="../script.js" defer></script>
+<title>Т. Бямба-Эрдэнэ | EduPulse Public Student Portfolio</title>
+</head>
+<body>
+<div id="ep-app"></div>
+<div id="ep-toast" role="status" aria-live="polite"></div>
+<header id="ep-site-header">
+  <a class="ep-brand" href="p01.html" aria-label="EduPulse нүүр хуудас">Edu<span>Pulse</span></a>
+  <nav aria-label="Үндсэн цэс">
+    <a href="p01.html" data-ep-nav="01">Нүүр</a>
+    <a href="p03.html" data-ep-nav="03">Сургалтууд</a>
+    <a href="p13.html" data-ep-nav="13">Үнэ</a>
+    <a href="p19.html" data-ep-nav="19"></a>
+    <a href="p07.html" data-ep-nav="07">Миний сургалт</a>
+    <a href="p16.html" data-ep-nav="16">Нийгэмлэг</a>
+    <a href="p23.html" data-ep-nav="23"></a>
+  </nav>
+  <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих">
+    <option value="">Хуудас сонгох</option>
+  </select>
+  <button id="ep-theme-toggle" type="button" aria-label="Хар горим асаах" aria-pressed="false" title="Горим солих">
+    <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+  </button>
+  <a class="ep-cart" href="p10.html" data-ep-nav="10" aria-label="Сагс" title="Сагс">
+    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+    <span class="ep-cart-badge is-empty" data-ep-cart-badge>0</span>
+  </a>
+  <button id="ep-account-btn" type="button" aria-label="Миний данс" title="Миний данс" aria-haspopup="menu" aria-expanded="false">
+    <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+  </button>
+  <a class="ep-login" href="p02.html">Нэвтрэх</a>
+</header>
+<template data-page-id="09" data-label="Student Profile" data-title="Т. Бямба-Эрдэнэ | EduPulse Public Student Portfolio" data-body-class="bg-[#1a1a1a] text-on-surface antialiased selection:bg-white selection:text-black"><!-- TOP NAVBAR IMMUTABLE SHARED ANCHOR -->
+<div class="relative flex h-auto w-full flex-col bg-[#1a1a1a] dark group/design-root overflow-x-hidden" style='font-family: "Plus Jakarta Sans", "Noto Sans", sans-serif;'>
+<div class="layout-container flex h-full grow flex-col">
+<div class="px-4 md:px-12 lg:px-40 flex flex-1 justify-center py-5">
+<div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-[#363636] px-4 md:px-10 py-3">
+<div class="flex items-center gap-4 text-white">
+<div class="size-4">
+<svg fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_6_543)">
+<path d="M42.1739 20.1739L27.8261 5.82609C29.1366 7.13663 28.3989 10.1876 26.2002 13.7654C24.8538 15.9564 22.9595 18.3449 20.6522 20.6522C18.3449 22.9595 15.9564 24.8538 13.7654 26.2002C10.1876 28.3989 7.13663 29.1366 5.82609 27.8261L20.1739 42.1739C21.4845 43.4845 24.5355 42.7467 28.1133 40.548C30.3042 39.2016 32.6927 37.3073 35 35C37.3073 32.6927 39.2016 30.3042 40.548 28.1133C42.7467 24.5355 43.4845 21.4845 42.1739 20.1739Z" fill="currentColor"></path>
+<path clip-rule="evenodd" d="M7.24189 26.4066C7.31369 26.4411 7.64204 26.5637 8.52504 26.3738C9.59462 26.1438 11.0343 25.5311 12.7183 24.4963C14.7583 23.2426 17.0256 21.4503 19.238 19.238C21.4503 17.0256 23.2426 14.7583 24.4963 12.7183C25.5311 11.0343 26.1438 9.59463 26.3738 8.52504C26.5637 7.64204 26.4411 7.31369 26.4066 7.24189C26.345 7.21246 26.143 7.14535 25.6664 7.1918C24.9745 7.25925 23.9954 7.5498 22.7699 8.14278C20.3369 9.32007 17.3369 11.4915 14.4142 14.4142C11.4915 17.3369 9.32007 20.3369 8.14278 22.7699C7.5498 23.9954 7.25925 24.9745 7.1918 25.6664C7.14534 26.143 7.21246 26.345 7.24189 26.4066ZM29.9001 10.7285C29.4519 12.0322 28.7617 13.4172 27.9042 14.8126C26.465 17.1544 24.4686 19.6641 22.0664 22.0664C19.6641 24.4686 17.1544 26.465 14.8126 27.9042C13.4172 28.7617 12.0322 29.4519 10.7285 29.9001L21.5754 40.747C21.6001 40.7606 21.8995 40.931 22.8729 40.7217C23.9424 40.4916 25.3821 39.879 27.0661 38.8441C29.1062 37.5904 31.3734 35.7982 33.5858 33.5858C35.7982 31.3734 37.5904 29.1062 38.8441 27.0661C39.879 25.3821 40.4916 23.9425 40.7216 22.8729C40.931 21.8995 40.7606 21.6001 40.747 21.5754L29.9001 10.7285ZM29.2403 4.41187L43.5881 18.7597C44.9757 20.1473 44.9743 22.1235 44.6322 23.7139C44.2714 25.3919 43.4158 27.2666 42.252 29.1604C40.8128 31.5022 38.8165 34.012 36.4142 36.4142C34.012 38.8165 31.5022 40.8128 29.1604 42.252C27.2666 43.4158 25.3919 44.2714 23.7139 44.6322C22.1235 44.9743 20.1473 44.9757 18.7597 43.5881L4.41187 29.2403C3.29027 28.1187 3.08209 26.5973 3.21067 25.2783C3.34099 23.9415 3.8369 22.4852 4.54214 21.0277C5.96129 18.0948 8.43335 14.7382 11.5858 11.5858C14.7382 8.43335 18.0948 5.9613 21.0277 4.54214C22.4852 3.8369 23.9415 3.34099 25.2783 3.21067C26.5973 3.08209 28.1187 3.29028 29.2403 4.41187Z" fill="currentColor" fill-rule="evenodd"></path>
+</g>
+<defs>
+<clippath id="clip0_6_543"><rect fill="white" height="48" width="48"></rect></clippath>
+</defs>
+</svg>
+</div>
+<h2 class="text-white text-lg font-bold leading-tight tracking-[-0.015em]">EduPulse Portfolio</h2>
+</div>
+<div class="flex flex-1 justify-end gap-8">
+<div class="flex items-center gap-9">
+<a class="text-white text-sm font-medium leading-normal" href="#projects">Төслүүд</a>
+<a class="text-white text-sm font-medium leading-normal" href="#credentials">Сертификат</a>
+<a class="text-white text-sm font-medium leading-normal" href="#skills">Ур чадвар</a>
+<a class="text-white text-sm font-medium leading-normal" href="#recommendations">Тодорхойлолт</a>
+</div>
+<div class="flex gap-2">
+<button class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded h-10 px-4 bg-white text-[#1a1a1a] text-sm font-bold leading-normal tracking-[0.015em]">
+<span class="truncate">CV татах (.PDF)</span>
+</button>
+<button class="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded h-10 bg-[#363636] text-white gap-2 text-sm font-bold leading-normal tracking-[0.015em] min-w-0 px-2.5" title="Share profile">
+<div class="text-white" data-icon="ShareNetwork" data-size="20px" data-weight="regular">
+<svg fill="currentColor" height="20px" viewbox="0 0 256 256" width="20px" xmlns="http://www.w3.org/2000/svg">
+<path d="M176,160a39.89,39.89,0,0,0-28.62,12.09l-46.1-29.63a39.8,39.8,0,0,0,0-28.92l46.1-29.63a40,40,0,1,0-8.66-13.45l-46.1,29.63a40,40,0,1,0,0,55.82l46.1,29.63A40,40,0,1,0,176,160Zm0-128a24,24,0,1,1-24,24A24,24,0,0,1,176,32ZM64,152a24,24,0,1,1,24-24A24,24,0,0,1,64,152Zm112,72a24,24,0,1,1,24-24A24,24,0,0,1,176,224Z"></path>
+</svg>
+</div>
+</button>
+<button class="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded h-10 bg-[#363636] text-white gap-2 text-sm font-bold leading-normal tracking-[0.015em] min-w-0 px-2.5" title="Personal website">
+<div class="text-white" data-icon="Globe" data-size="20px" data-weight="regular">
+<svg fill="currentColor" height="20px" viewbox="0 0 256 256" width="20px" xmlns="http://www.w3.org/2000/svg">
+<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM101.63,168h52.74C149,186.34,140,202.87,128,215.89,116,202.87,107,186.34,101.63,168ZM98,152a145.72,145.72,0,0,1,0-48h60a145.72,145.72,0,0,1,0,48ZM40,128a87.61,87.61,0,0,1,3.33-24H81.79a161.79,161.79,0,0,0,0,48H43.33A87.61,87.61,0,0,1,40,128ZM154.37,88H101.63C107,69.66,116,53.13,128,40.11,140,53.13,149,69.66,154.37,88Zm19.84,16h38.46a88.15,88.15,0,0,1,0,48H174.21a161.79,161.79,0,0,0,0-48Zm32.16-16H170.94a142.39,142.39,0,0,0-20.26-45A88.37,88.37,0,0,1,206.37,88ZM105.32,43A142.39,142.39,0,0,0,85.06,88H49.63A88.37,88.37,0,0,1,105.32,43ZM49.63,168H85.06a142.39,142.39,0,0,0,20.26,45A88.37,88.37,0,0,1,49.63,168Zm101.05,45a142.39,142.39,0,0,0,20.26-45h35.43A88.37,88.37,0,0,1,150.68,213Z"></path>
+</svg>
+</div>
+</button>
+</div>
+</div>
+</header>
+<div class="mx-4 mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-outline-variant/50 bg-[#222222] p-4" role="status">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary" aria-hidden="true">person_off</span>
+<div>
+<p id="public-profile-status-name" class="text-white text-sm font-semibold">Таны профайл: Unknown</p>
+<p id="public-profile-status-help" class="text-on-surface-variant text-xs mt-1">Та нэвтрээгүй тул профайл хадгалах боломжгүй.</p>
+</div>
+</div>
+<button id="public-profile-save" class="flex items-center justify-center gap-2 rounded bg-[#363636] px-4 py-2 text-sm font-semibold text-white hover:bg-[#444444] transition-colors" data-ep-auth-required="profile-save" type="button">
+<span class="material-symbols-outlined text-base" aria-hidden="true">bookmark_add</span>
+Профайл хадгалах
+</button>
+</div>
+<!-- PROFILE HERO CONTAINER -->
+<div class="flex p-4 @container border-b border-surface-container-high/60">
+<div class="flex w-full flex-col gap-5 @[520px]:flex-row @[520px]:justify-between @[520px]:items-start">
+<div class="flex flex-col sm:flex-row gap-5 items-start">
+<div class="relative">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full min-h-28 w-28 border border-outline-variant ring-2 ring-white/10" data-alt="A refined black and white studio portrait of an ambitious young Mongolian software engineer in a minimal black turtleneck looking forward thoughtfully. High contrast artistic monochromatic studio lighting with subtle rim light against a matte charcoal dark backdrop. Clean sophisticated modern dark tech aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAXzAGIsHE_Tp3s0XyeN3BLXSeznu0TLXBBqfHAQFmcHIHZzT2MJvrSu0isW7iXHA7sOCZgFYXHXNRI46nkGihgQDDfEr08uP7AWPcL1JwjFi19a43PqCNDhgGvEEKAQJh1UhV95d5MLg8xdQKr3-KJ8UVncJgGRD8XRRE5O9_g0SXOy4CyPdQEmtJlnapNlP5io-AhYtwEURVJ4qS_JdJN0tkwwJm4Jvg89nnUOpE')">
+</div>
+<div class="absolute bottom-1 right-1 bg-surface-container-high border border-outline-variant rounded-full p-1" title="EduPulse Verified">
+<span class="material-symbols-outlined text-white text-base">verified</span>
+</div>
+</div>
+<div class="flex flex-col justify-center gap-1 max-w-xl">
+<div class="flex items-center gap-2">
+<h1 id="public-profile-name" class="text-white text-[24px] font-bold leading-tight tracking-[-0.015em] font-headline-sm">Т. Бямба-Эрдэнэ</h1>
+<span class="bg-surface-container-high text-xs font-medium text-white px-2 py-0.5 rounded border border-outline-variant">Fellow</span>
+</div>
+<p id="public-profile-role" class="text-secondary text-sm font-medium leading-normal flex items-center gap-1.5">
+<span>Full-Stack Engineer Fellow @ EduPulse</span>
+<span class="text-outline">•</span>
+<span class="text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">location_on</span>
+                    Улаанбаатар
+                  </span>
+</p>
+<p id="public-profile-bio" class="text-on-surface-variant text-sm font-normal leading-relaxed mt-1">
+                  EduPulse платформын Full-Stack Web болон Distributed Systems хөтөлбөрийг амжилттай төгссөн. React, Node.js, Go, болон Cloud Native архитектураар мэргэшсэн залуу инженер.
+                </p>
+<!-- Quick External Social Links -->
+<div class="flex items-center gap-4 mt-2 text-xs text-on-surface-variant font-mono">
+<a id="public-profile-github" class="hover:text-white flex items-center gap-1 transition-colors" href="https://github.com/byamba-dev" target="_blank">
+<span class="material-symbols-outlined text-sm">code</span> github.com/byamba-dev
+                  </a>
+<a id="public-profile-linkedin" class="hover:text-white flex items-center gap-1 transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">link</span> linkedin.com/in/byamba-t
+                  </a>
+<a id="public-profile-portfolio" class="hover:text-white flex items-center gap-1 transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">terminal</span> byamba.dev
+                  </a>
+</div>
+</div>
+</div>
+<div class="flex w-full max-w-[480px] gap-3 @[480px]:w-auto pt-2">
+<a class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded h-10 px-4 bg-[#363636] hover:bg-[#444444] text-white text-sm font-bold leading-normal tracking-[0.015em] flex-1 @[480px]:flex-auto transition-colors" href="https://github.com/byamba-dev" target="_blank">
+<span class="truncate">GitHub Профайл</span>
+</a>
+<button class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded h-10 px-4 bg-white hover:bg-surface-bright text-[#1a1a1a] text-sm font-bold leading-normal tracking-[0.015em] flex-1 @[480px]:flex-auto transition-colors">
+<span class="truncate">Холбогдох</span>
+</button>
+</div>
+</div>
+</div>
+<!-- BADGES ROW -->
+<div class="flex gap-3 p-4 flex-wrap border-b border-surface-container-high/40">
+<div class="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded bg-[#363636] pl-2.5 pr-4 border border-outline-variant/40">
+<div class="text-white" data-icon="SealCheck" data-size="20px" data-weight="regular">
+<svg fill="currentColor" height="20px" viewbox="0 0 256 256" width="20px" xmlns="http://www.w3.org/2000/svg">
+<path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Z"></path>
+</svg>
+</div>
+<p class="text-white text-xs uppercase tracking-wider font-semibold">Verified Graduate</p>
+</div>
+<div class="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded bg-[#363636] pl-2.5 pr-4 border border-outline-variant/40">
+<div class="text-white" data-icon="Trophy" data-size="20px" data-weight="regular">
+<svg fill="currentColor" height="20px" viewbox="0 0 256 256" width="20px" xmlns="http://www.w3.org/2000/svg">
+<path d="M232,64H208V56a16,16,0,0,0-16-16H64A16,16,0,0,0,48,56v8H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8Zm144-8.9c0,35.52-28.49,64.64-63.51,64.9H128a64,64,0,0,1-64-64V56H192ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z"></path>
+</svg>
+</div>
+<p class="text-white text-xs uppercase tracking-wider font-semibold">Top 5% Solver</p>
+</div>
+<div class="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded bg-[#363636] pl-2.5 pr-4 border border-outline-variant/40">
+<div class="text-white" data-icon="GitBranch" data-size="20px" data-weight="regular">
+<svg fill="currentColor" height="20px" viewbox="0 0 256 256" width="20px" xmlns="http://www.w3.org/2000/svg">
+<path d="M224,64a32,32,0,1,0-40,31v9a16,16,0,0,1-16,16H96a31.71,31.71,0,0,0-16,4.31V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0v-9a16,16,0,0,1,16-16h72a32,32,0,0,0,32-32V95A32.06,32.06,0,0,0,224,64ZM56,64A16,16,0,1,1,72,80,16,16,0,0,1,56,64ZM88,192a16,16,0,1,1-16-16A16,16,0,0,1,88,192ZM192,80a16,16,0,1,1,16-16A16,16,0,0,1,192,80Z"></path>
+</svg>
+</div>
+<p class="text-white text-xs uppercase tracking-wider font-semibold">Open Source Contributor</p>
+</div>
+</div>
+<!-- STATS ROW -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 px-4 py-4 border-b border-surface-container-high/40">
+<div class="flex flex-col gap-1 rounded bg-[#222222] border border-[#383838] p-4 items-start">
+<p class="text-white tracking-tight text-3xl font-bold font-title-md">16</p>
+<p class="text-[#adadad] text-xs font-medium uppercase tracking-wide">Сургалт дүүргэсэн</p>
+</div>
+<div class="flex flex-col gap-1 rounded bg-[#222222] border border-[#383838] p-4 items-start">
+<p class="text-white tracking-tight text-3xl font-bold font-title-md">8</p>
+<p class="text-[#adadad] text-xs font-medium uppercase tracking-wide">Төсөл нийтэлсэн</p>
+</div>
+<div class="flex flex-col gap-1 rounded bg-[#222222] border border-[#383838] p-4 items-start">
+<p class="text-white tracking-tight text-3xl font-bold font-title-md">420+</p>
+<p class="text-[#adadad] text-xs font-medium uppercase tracking-wide">Бодлого шийдсэн</p>
+</div>
+<div class="flex flex-col gap-1 rounded bg-[#222222] border border-[#383838] p-4 items-start">
+<p class="text-white tracking-tight text-3xl font-bold font-title-md">₮1.8M</p>
+<p class="text-[#adadad] text-xs font-medium uppercase tracking-wide">Hackathon шагнал</p>
+</div>
+</div>
+<!-- MAIN CONTENT SECTIONS -->
+<main class="flex flex-col gap-10 py-6">
+<!-- 1. FEATURED PROJECTS -->
+<section class="px-4 flex flex-col gap-4" id="projects">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="text-white text-[22px] font-bold leading-tight tracking-[-0.015em]">Шилдэг бүтээсэн төслүүд (Featured Projects)</h2>
+<p class="text-on-surface-variant text-xs mt-0.5">Үйлдвэрлэлийн түвшний архитектур, оновчлол бүхий бодит төслүүд</p>
+</div>
+<span class="text-xs font-mono text-outline">3 төсөл харуулав</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Project 1: NomadQueue -->
+<div class="flex flex-col justify-between rounded bg-[#222222] border border-[#383838] p-5 hover:border-white/40 transition-colors group">
+<div>
+<div class="flex justify-between items-start mb-3">
+<span class="text-[11px] font-mono uppercase tracking-wider text-secondary bg-[#2d2d2d] px-2 py-0.5 rounded border border-outline-variant/30">Backend Core</span>
+<div class="flex items-center gap-1 text-white/80 text-xs font-mono bg-black/40 px-2 py-0.5 rounded">
+<span class="material-symbols-outlined text-sm">star</span>
+<span>142</span>
+</div>
+</div>
+<h3 class="text-white text-lg font-bold group-hover:text-primary transition-colors flex items-center gap-1.5">
+                    NomadQueue
+                    <span class="material-symbols-outlined text-sm opacity-0 group-hover:opacity-100 transition-opacity">arrow_outward</span>
+</h3>
+<p class="text-on-surface-variant text-xs mt-2 leading-relaxed">
+                    Distributed Job Scheduler in Go & Redis. Бодит цагийн ачаалал зохицуулах fault-tolerant дарааллын дэд бүтэц.
+                  </p>
+<div class="flex flex-wrap gap-1.5 mt-4">
+<span class="text-[11px] font-mono px-2 py-0.5 bg-[#2d2d2d] text-white rounded">Go</span>
+<span class="text-[11px] font-mono px-2 py-0.5 bg-[#2d2d2d] text-white rounded">Redis</span>
+<span class="text-[11px] font-mono px-2 py-0.5 bg-[#2d2d2d] text-white rounded">gRPC</span>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-5 border-t border-[#383838] mt-5">
+<a class="flex-1 text-center py-1.5 px-3 rounded bg-white text-black text-xs font-semibold hover:bg-surface-bright transition-colors" href="#">
+                    Live Demo
+                  </a>
+<a class="p-1.5 rounded bg-[#333333] hover:bg-[#444] text-white transition-colors" href="#" title="GitHub Source">
+<span class="material-symbols-outlined text-base">code</span>
+</a>
+</div>
+</div>
+<!-- Project 2: HealthPulse PWA -->
+<div class="flex flex-col justify-between rounded bg-[#222222] border border-[#383838] p-5 hover:border-white/40 transition-colors group">
+<div>
+<div class="flex justify-between items-start mb-3">
+<span class="text-[11px] font-mono uppercase tracking-wider text-secondary bg-[#2d2d2d] px-2 py-0.5 rounded border border-outline-variant/30">Web Application</span>
+<span class="text-[11px] font-mono text-[#888] bg-black/40 px-2 py-0.5 rounded">IndexedDB Sync</span>
+</div>
+<h3 class="text-white text-lg font-bold group-hover:text-primary transition-colors flex items-center gap-1.5">
+                    HealthPulse PWA
+                    <span class="material-symbols-outlined text-sm opacity-0 group-hover:opacity-100 transition-opacity">arrow_outward</span>
+</h3>
+<p class="text-on-surface-variant text-xs mt-2 leading-relaxed">
+                    Offline-first Medical Clinic Management system with encrypted sync using Next.js 15, Workbox and Tailwind CSS.
+                  </p>
+<div class="flex flex-wrap gap-1.5 mt-4">
+<span class="text-[11px] font-mono px-2 py-0.5 bg-[#2d2d2d] text-white rounded">Next.js 15</span>
+<span class="text-[11px] font-mono px-2 py-0.5 bg-[#2d2d2d] text-white rounded">TypeScript</span>
+<span class="text-[11px] font-mono px-2 py-0.5 bg-[#2d2d2d] text-white rounded">PWA</span>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-5 border-t border-[#383838] mt-5">
+<a class="flex-1 text-center py-1.5 px-3 rounded bg-white text-black text-xs font-semibold hover:bg-surface-bright transition-colors" href="#">
+                    Live Demo
+                  </a>
+<a class="p-1.5 rounded bg-[#333333] hover:bg-[#444] text-white transition-colors" href="#" title="GitHub Source">
+<span class="material-symbols-outlined text-base">code</span>
+</a>
+</div>
+</div>
+<!-- Project 3: MongolLLM Tokenizer -->
+<div class="flex flex-col justify-between rounded bg-[#222222] border border-[#383838] p-5 hover:border-white/40 transition-colors group">
+<div>
+<div class="flex justify-between items-start mb-3">
+<span class="text-[11px] font-mono uppercase tracking-wider text-secondary bg-[#2d2d2d] px-2 py-0.5 rounded border border-outline-variant/30">AI Systems</span>
+<span class="text-[11px] font-mono text-[#888] bg-black/40 px-2 py-0.5 rounded">Crates.io</span>
+</div>
+<h3 class="text-white text-lg font-bold group-hover:text-primary transition-colors flex items-center gap-1.5">
+                    MongolLLM Tokenizer
+                    <span class="material-symbols-outlined text-sm opacity-0 group-hover:opacity-100 transition-opacity">arrow_outward</span>
+</h3>
+<p class="text-on-surface-variant text-xs mt-2 leading-relaxed">
+                    Ultra-fast Cyrillic BPE Tokenizer implemented in Rust. Монгол хэлний том хэлний моделиудад зориулсан үг таслагч.
+                  </p>
+<div class="flex flex-wrap gap-1.5 mt-4">
+<span class="text-[11px] font-mono px-2 py-0.5 bg-[#2d2d2d] text-white rounded">Rust</span>
+<span class="text-[11px] font-mono px-2 py-0.5 bg-[#2d2d2d] text-white rounded">BPE</span>
+<span class="text-[11px] font-mono px-2 py-0.5 bg-[#2d2d2d] text-white rounded">WASM</span>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-5 border-t border-[#383838] mt-5">
+<a class="flex-1 text-center py-1.5 px-3 rounded bg-white text-black text-xs font-semibold hover:bg-surface-bright transition-colors" href="#">
+                    Docs & Demo
+                  </a>
+<a class="p-1.5 rounded bg-[#333333] hover:bg-[#444] text-white transition-colors" href="#" title="GitHub Source">
+<span class="material-symbols-outlined text-base">code</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. VERIFIED CREDENTIALS -->
+<section class="px-4 flex flex-col gap-4" id="credentials">
+<div>
+<h2 class="text-white text-[22px] font-bold leading-tight tracking-[-0.015em]">Баталгаажсан Сертификатууд (Verified Credentials)</h2>
+<p class="text-on-surface-variant text-xs mt-0.5">EduPulse платформ дээрх хамгаалагдсан төгсөлтийн бүртгэл</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Cert 1 -->
+<div class="flex items-start justify-between rounded bg-[#222222] border border-[#383838] p-5 gap-4">
+<div class="flex gap-4 items-start">
+<div class="p-2.5 rounded bg-[#2e2e2e] text-white border border-[#444] shrink-0">
+<span class="material-symbols-outlined text-2xl">workspace_premium</span>
+</div>
+<div>
+<h3 class="text-white text-base font-semibold leading-snug">EduPulse Full-Stack Web & AI Master Certificate</h3>
+<p class="text-on-surface-variant text-xs mt-1">Олгосон: EduPulse Engineering Council • 2024</p>
+<div class="flex items-center gap-2 mt-2">
+<span class="text-xs font-mono text-secondary bg-[#1a1a1a] px-2 py-0.5 rounded border border-[#333]">ID: #EP-98241</span>
+<span class="text-[11px] text-green-400 flex items-center gap-0.5 font-medium">
+<span class="material-symbols-outlined text-xs">check_circle</span>
+                        Verified
+                      </span>
+</div>
+</div>
+</div>
+<button class="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded bg-[#333333] hover:bg-white hover:text-black text-white text-xs font-semibold transition-colors">
+<span>Verify</span>
+<span class="material-symbols-outlined text-xs">open_in_new</span>
+</button>
+</div>
+<!-- Cert 2 -->
+<div class="flex items-start justify-between rounded bg-[#222222] border border-[#383838] p-5 gap-4">
+<div class="flex gap-4 items-start">
+<div class="p-2.5 rounded bg-[#2e2e2e] text-white border border-[#444] shrink-0">
+<span class="material-symbols-outlined text-2xl">cloud_done</span>
+</div>
+<div>
+<h3 class="text-white text-base font-semibold leading-snug">Distributed Systems & Cloud Microservices</h3>
+<p class="text-on-surface-variant text-xs mt-1">Олгосон: EduPulse Systems Track • 2024</p>
+<div class="flex items-center gap-2 mt-2">
+<span class="text-xs font-mono text-secondary bg-[#1a1a1a] px-2 py-0.5 rounded border border-[#333]">ID: #EP-77312</span>
+<span class="text-[11px] text-green-400 flex items-center gap-0.5 font-medium">
+<span class="material-symbols-outlined text-xs">check_circle</span>
+                        Verified
+                      </span>
+</div>
+</div>
+</div>
+<button class="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded bg-[#333333] hover:bg-white hover:text-black text-white text-xs font-semibold transition-colors">
+<span>Verify</span>
+<span class="material-symbols-outlined text-xs">open_in_new</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 3. SKILLS & TECH STACK -->
+<section class="px-4 flex flex-col gap-4" id="skills">
+<div>
+<h2 class="text-white text-[22px] font-bold leading-tight tracking-[-0.015em]">Эзэмшсэн ур чадварууд (Skills & Tech Stack)</h2>
+<p class="text-on-surface-variant text-xs mt-0.5">Кодын шалгалтаар баталгаажсан бодит технологиуд</p>
+</div>
+<div class="rounded bg-[#222222] border border-[#383838] p-5">
+<div class="flex flex-wrap gap-2.5">
+<span class="flex items-center gap-2 px-3.5 py-1.5 rounded bg-[#1e1e1e] border border-[#444] text-white text-xs font-medium hover:border-white transition-colors cursor-default">
+<span class="material-symbols-outlined text-sm text-secondary">terminal</span> TypeScript
+                </span>
+<span class="flex items-center gap-2 px-3.5 py-1.5 rounded bg-[#1e1e1e] border border-[#444] text-white text-xs font-medium hover:border-white transition-colors cursor-default">
+<span class="material-symbols-outlined text-sm text-secondary">layers</span> Next.js
+                </span>
+<span class="flex items-center gap-2 px-3.5 py-1.5 rounded bg-[#1e1e1e] border border-[#444] text-white text-xs font-medium hover:border-white transition-colors cursor-default">
+<span class="material-symbols-outlined text-sm text-secondary">memory</span> Go
+                </span>
+<span class="flex items-center gap-2 px-3.5 py-1.5 rounded bg-[#1e1e1e] border border-[#444] text-white text-xs font-medium hover:border-white transition-colors cursor-default">
+<span class="material-symbols-outlined text-sm text-secondary">database</span> PostgreSQL
+                </span>
+<span class="flex items-center gap-2 px-3.5 py-1.5 rounded bg-[#1e1e1e] border border-[#444] text-white text-xs font-medium hover:border-white transition-colors cursor-default">
+<span class="material-symbols-outlined text-sm text-secondary">bolt</span> Redis
+                </span>
+<span class="flex items-center gap-2 px-3.5 py-1.5 rounded bg-[#1e1e1e] border border-[#444] text-white text-xs font-medium hover:border-white transition-colors cursor-default">
+<span class="material-symbols-outlined text-sm text-secondary">deployed_code</span> Docker
+                </span>
+<span class="flex items-center gap-2 px-3.5 py-1.5 rounded bg-[#1e1e1e] border border-[#444] text-white text-xs font-medium hover:border-white transition-colors cursor-default">
+<span class="material-symbols-outlined text-sm text-secondary">hub</span> Kubernetes
+                </span>
+<span class="flex items-center gap-2 px-3.5 py-1.5 rounded bg-[#1e1e1e] border border-[#444] text-white text-xs font-medium hover:border-white transition-colors cursor-default">
+<span class="material-symbols-outlined text-sm text-secondary">schema</span> GraphQL
+                </span>
+<span class="flex items-center gap-2 px-3.5 py-1.5 rounded bg-[#1e1e1e] border border-[#444] text-white text-xs font-medium hover:border-white transition-colors cursor-default">
+<span class="material-symbols-outlined text-sm text-secondary">palette</span> Tailwind CSS
+                </span>
+</div>
+</div>
+</section>
+<!-- 4. RECOMMENDATIONS & ENDORSEMENTS -->
+<section class="px-4 flex flex-col gap-4" id="recommendations">
+<div>
+<h2 class="text-white text-[22px] font-bold leading-tight tracking-[-0.015em]">Багш, Менторуудын тодорхойлолт (Recommendations & Endorsements)</h2>
+<p class="text-on-surface-variant text-xs mt-0.5">Академик болон салбарын зөвлөхүүдийн үнэлгээ</p>
+</div>
+<div class="rounded bg-[#222222] border border-[#383838] p-6 relative overflow-hidden">
+<span class="material-symbols-outlined text-6xl text-white/5 absolute top-2 right-4 select-none">format_quote</span>
+<p class="text-white text-sm md:text-base italic leading-relaxed relative z-10 font-serif">
+                "Маш нямбай, бие даан судалгаа хийж асуудлыг анхны зарчмаас нь шийдэх өндөр чадвартай инженер. Түүний бичсэн код цэгцтэй, архитектур нь цар хүрээ даах чадамжтай байдаг."
+              </p>
+<div class="flex items-center gap-3.5 mt-5 pt-4 border-t border-[#383838] relative z-10">
+<div class="h-10 w-10 rounded-full bg-[#333333] border border-outline-variant flex items-center justify-center font-bold text-white text-sm">
+                  БТ
+                </div>
+<div>
+<h4 class="text-white text-sm font-bold">Б. Тэмүүлэн</h4>
+<p class="text-on-surface-variant text-xs">Google & Amazon экс-инженер, EduPulse Тэргүүлэх Багш</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- FOOTER -->
+<footer class="mt-8 border-t border-[#363636] px-4 py-8 flex flex-col sm:flex-row items-center justify-between text-xs text-on-surface-variant gap-4">
+<div class="flex items-center gap-2">
+<span class="text-white font-semibold">EduPulse</span>
+<span>© 2025. Бүх эрх хуулиар хамгаалагдсан.</span>
+</div>
+<div class="flex items-center gap-4">
+<a class="hover:text-white transition-colors" href="#">Нууцлалын бодлого</a>
+<a class="hover:text-white transition-colors" href="#">Үйлчилгээний нөхцөл</a>
+<a class="hover:text-white transition-colors" href="#">Баталгаажуулалтын лавлагаа</a>
+</div>
+</footer>
+</div>
+</div>
+</div>
+</div></template>
+</body>
+</html>

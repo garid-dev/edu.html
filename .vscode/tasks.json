@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "EduPulse: Server",
+      "type": "process",
+      "command": "node",
+      "args": ["--watch", "src/server.js"],
+      "isBackground": true,
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "edupulse"
+      }
+    }
+  ]
+}

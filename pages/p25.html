@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+<script>history.replaceState(null, '', '#p25');</script>
+<script src="../script.js" defer></script>
+<title>EduPulse - Бидний тухай</title>
+</head>
+<body>
+<div id="ep-app"></div>
+<div id="ep-toast" role="status" aria-live="polite"></div>
+<header id="ep-site-header">
+  <a class="ep-brand" href="p01.html" aria-label="EduPulse нүүр хуудас">Edu<span>Pulse</span></a>
+  <nav aria-label="Үндсэн цэс">
+    <a href="p01.html" data-ep-nav="01">Нүүр</a>
+    <a href="p03.html" data-ep-nav="03">Сургалтууд</a>
+    <a href="p13.html" data-ep-nav="13">Үнэ</a>
+    <a href="p19.html" data-ep-nav="19"></a>
+    <a href="p07.html" data-ep-nav="07">Миний сургалт</a>
+    <a href="p16.html" data-ep-nav="16">Нийгэмлэг</a>
+    <a href="p23.html" data-ep-nav="23"></a>
+  </nav>
+  <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих">
+    <option value="">Хуудас сонгох</option>
+  </select>
+  <button id="ep-theme-toggle" type="button" aria-label="Хар горим асаах" aria-pressed="false" title="Горим солих">
+    <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+  </button>
+  <a class="ep-cart" href="p10.html" data-ep-nav="10" aria-label="Сагс" title="Сагс">
+    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+    <span class="ep-cart-badge is-empty" data-ep-cart-badge>0</span>
+  </a>
+  <button id="ep-account-btn" type="button" aria-label="Миний данс" title="Миний данс" aria-haspopup="menu" aria-expanded="false">
+    <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+  </button>
+  <a class="ep-login" href="p02.html">Нэвтрэх</a>
+</header>
+<template data-page-id="25" data-label="Бидний тухай" data-title="EduPulse - Бидний тухай" data-body-class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary"><header class="fixed top-0 left-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 max-w-[1440px] mx-auto px-margin-sm lg:px-margin flex items-center justify-between"><div class="flex items-center gap-space-xl"><a class="flex items-center gap-space-sm group" data-path="nuur" href="#"><div class="w-7 h-7 bg-primary flex items-center justify-center rounded"><span class="material-symbols-outlined text-on-primary text-[18px]">code</span></div><span class="font-title-md text-title-md text-primary tracking-tight">EduPulse</span></a><nav class="hidden md:flex items-center gap-space-lg" data-active-classes="text-primary font-semibold"><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="nuur" href="#">Нүүр</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="surgaltuud" href="#">Сургалтууд</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="tosluud" href="#">Төслүүд</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="une" href="#">Үнэ</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="khamt-olon" href="#">Хамт олон</a></nav></div><div class="flex items-center gap-space-md"><button aria-label="Notifications" class="w-9 h-9 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-16rem)]"><div class="flex flex-col w-full">
+<div class="max-w-[1440px] mx-auto w-full px-margin-sm lg:px-margin pt-space-md">
+<div class="flex items-start gap-space-sm rounded-lg border border-outline-variant bg-surface-container-low px-space-md py-space-sm" role="note">
+<span class="material-symbols-outlined text-primary" aria-hidden="true">info</span>
+<div>
+<p class="font-label-caps text-label-caps text-primary uppercase tracking-wider">ДЕМО • ЖИШЭЭ ТАНИЛЦУУЛГА</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Энэ хуудсан дахь статистик, багийн мэдээлэл, байгууллагын нэр болон системийн үзүүлэлтүүд нь загварын жишээ бөгөөд бодит үр дүн, ажил эрхлэлт эсвэл хамтын ажиллагааг батлахгүй.</p>
+</div>
+</div>
+</div>
+<!-- Top Ambient Glow Field -->
+<div class="relative w-full overflow-hidden">
+<div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[360px] bg-primary/5 blur-[120px] pointer-events-none rounded-full"></div>
+<!-- Editorial Hero Section -->
+<section class="max-w-[1440px] mx-auto w-full px-margin-sm lg:px-margin pt-space-xl pb-space-xl">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Left Spine Info -->
+<div class="lg:col-span-8 flex flex-col items-start">
+<div class="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-high mb-space-lg shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+<span class="font-label-caps text-label-caps text-on-surface uppercase tracking-widest">Бидний зорилго &amp; алсын хараа</span>
+</div>
+<h1 class="font-display-hero text-display-hero-mobile lg:text-display-hero text-primary tracking-tight max-w-4xl text-left mb-space-lg">
+            Монгол инженерийг <span class="text-on-surface-variant font-medium">Дэлхийн түвшинд</span> бэлтгэх технологийн академи
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl leading-relaxed mb-space-xl">
+            EduPulse нь онолын хоосон лекцээс татгалзаж, Silicon Valley болон олон улсын томоохон технологийн компаниудын шилдэг инженерүүдийн бодит туршлага, шүүмж, код-суурьтай практик боловсролыг Монголын залууст олгох зорилготой платформ юм.
+          </p>
+<div class="flex flex-wrap items-center gap-space-md">
+<a class="px-space-lg py-space-sm bg-primary text-on-primary font-title-md text-title-md rounded hover:opacity-90 transition-opacity flex items-center gap-space-xs" data-path="surgaltuud" href="#">
+<span>Хөтөлбөрүүд судлах</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</a>
+<a class="px-space-lg py-space-sm bg-surface-container text-on-surface font-title-md text-title-md rounded hover:bg-surface-container-high transition-colors flex items-center gap-space-xs" href="#mentors">
+<span class="material-symbols-outlined text-[18px]">group</span>
+<span>Менторуудын баг</span>
+</a>
+</div>
+</div>
+<!-- Right Asymmetric Accent Box -->
+<div class="lg:col-span-4 mt-space-lg lg:mt-0 flex flex-col justify-between p-space-lg bg-surface-container-low rounded-xl shadow-xl min-w-0">
+<div class="flex items-center justify-between pb-space-md mb-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">terminal</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Production Spec 2025</span>
+</div>
+<span class="font-label-caps text-label-caps px-space-xs py-[2px] bg-surface-container text-on-surface rounded">ACTIVE NODE</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-lg">
+            Кодын түвшин бүрт CI/CD автомат шалгалт, бичил үйлчилгээний архитектур, бодит гүйцэтгэлийн мониторинг суурилсан сургалтын систем.
+          </p>
+<!-- SVG Visual Mini-Architecture Graph -->
+<div class="w-full bg-surface-container-lowest p-space-md rounded-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between text-on-surface-variant font-label-caps text-label-caps">
+<span>DEPLOY STACK</span>
+<span>LATENCY &lt; 14MS</span>
+</div>
+<svg class="w-full h-16 text-primary" fill="none" viewbox="0 0 280 60" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 45 L40 45 L65 20 L100 20 L125 40 L170 12 L210 35 L250 15 L280 25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<circle class="fill-surface stroke-primary" cx="65" cy="20" r="3.5" stroke-width="2"></circle>
+<circle class="fill-surface stroke-primary" cx="170" cy="12" r="3.5" stroke-width="2"></circle>
+<circle class="fill-surface stroke-primary" cx="250" cy="15" r="3.5" stroke-width="2"></circle>
+</svg>
+<div class="flex items-center justify-between font-label-md text-label-md text-on-surface">
+<span class="flex items-center gap-space-xs"><span class="w-1.5 h-1.5 bg-primary rounded-full"></span> Automated Sandbox</span>
+<span class="text-on-surface-variant">v4.1.0</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Impact Metrics Bento Ribbon -->
+<section class="w-full bg-surface-container-lowest py-space-xl">
+<div class="max-w-[1440px] mx-auto px-margin-sm lg:px-margin">
+<div class="flex flex-col lg:flex-row lg:items-end justify-between mb-space-lg gap-space-sm">
+<div>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest block mb-space-xs">01 / ДЕМО ҮЗҮҮЛЭЛТҮҮД</span>
+<h2 class="font-headline-md text-headline-md text-primary">Үр дүнгийн үзүүлэлтийн жишээ</h2>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-md">
+          Дараах тоонууд нь хуудасны харагдах байдлыг үзүүлэх демо өгөгдөл бөгөөд бодит хэмжилт биш.
+        </p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Metric Card 1 -->
+<div class="bg-surface-container-low p-space-lg rounded-xl shadow-md flex flex-col justify-between group hover:bg-surface-container transition-all">
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">COMMUNITY</span>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">hub</span>
+</div>
+<div>
+<div class="font-display-hero text-display-hero-mobile lg:text-display-hero text-primary tracking-tight font-bold mb-space-xs">
+              120,000+
+            </div>
+<p class="font-title-md text-title-md text-on-surface mb-space-xs">Идэвхтэй суралцагч</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Сар бүр лаборатори дээр даалгавар бичиж буй инженерийн нэгдэл.</p>
+</div>
+</div>
+<!-- Metric Card 2 -->
+<div class="bg-surface-container-low p-space-lg rounded-xl shadow-md flex flex-col justify-between group hover:bg-surface-container transition-all">
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">EMPLOYMENT RATE</span>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">verified</span>
+</div>
+<div>
+<div class="font-display-hero text-display-hero-mobile lg:text-display-hero text-primary tracking-tight font-bold mb-space-xs">
+              94.8%
+            </div>
+<p class="font-title-md text-title-md text-on-surface mb-space-xs">Ажлын байранд зуучлагдсан</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Төгссөнөөс хойш 90 хоногийн дотор технологийн компанид орсон үзүүлэлт.</p>
+</div>
+</div>
+<!-- Metric Card 3 -->
+<div class="bg-surface-container-low p-space-lg rounded-xl shadow-md flex flex-col justify-between group hover:bg-surface-container transition-all">
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">PRODUCTION LABS</span>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">code_blocks</span>
+</div>
+<div>
+<div class="font-display-hero text-display-hero-mobile lg:text-display-hero text-primary tracking-tight font-bold mb-space-xs">
+              340+
+            </div>
+<p class="font-title-md text-title-md text-on-surface mb-space-xs">Практик хөтөлбөр ба төслүүд</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Архитектур, өгөгдлийн бааз, аюулгүй байдлыг багтаасан бүрэн хэмжээний системүүд.</p>
+</div>
+</div>
+<!-- Metric Card 4 -->
+<div class="bg-surface-container-low p-space-lg rounded-xl shadow-md flex flex-col justify-between group hover:bg-surface-container transition-all">
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">ECONOMIC VALUE</span>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">payments</span>
+</div>
+<div>
+<div class="font-display-hero text-display-hero-mobile lg:text-display-hero text-primary tracking-tight font-bold mb-space-xs">
+              ₮3.8B+
+            </div>
+<p class="font-title-md text-title-md text-on-surface mb-space-xs">Цалингийн нийт өсөлт</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Төгсөгчдийн зах зээл дээр бий болгосон үнэлэмж ба карьерын үсрэлт.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Narrative Split / Manifesto Section -->
+<section class="max-w-[1440px] mx-auto w-full px-margin-sm lg:px-margin py-space-xl">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
+<div class="lg:col-span-5 flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest mb-space-xs">02 / МАНАЙ АРХИТЕКТУР</span>
+<h2 class="font-headline-lg text-headline-lg text-primary tracking-tight mb-space-md">
+          Хуучирсан танхимын загвараас шууд зах зээлд өрсөлдөх инженер рүү
+        </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-md">
+          Орчин үеийн програм хангамж зөвхөн синтакс сурахаас давж гарсан. Өнөөдөр инженерт ачаалал даах чадвар (High-throughput), түгээмэл архитектур (Distributed Systems), болон багийн хамтын ажиллагааны хатуу стандартууд шаардагдаж байна.
+        </p>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">
+          EduPulse платформын бүтцийн үндэс нь “Zero Theoretical Noise” буюу хийсвэр цээжлэлт бус, алдааны бүртгэл (Error logs), Pull Request хяналт болон автоматик тестээр шалгагддаг амьд инженеринг юм.
+        </p>
+<div class="p-space-md bg-surface-container-high rounded-lg flex items-start gap-space-sm shadow-sm">
+<span class="material-symbols-outlined text-primary text-[22px] shrink-0 mt-0.5">verified_user</span>
+<div>
+<h4 class="font-title-md text-title-md text-primary mb-1">Production-Ready жишээ</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Кодын хяналт, репозитори болон олон нийтэд үзүүлэх төслөөр ур чадвараа харуулах боломжийг тайлбарласан демо жишээ.</p>
+</div>
+</div>
+</div>
+<!-- High Contrast Visual Composition -->
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<div class="relative w-full h-[400px] lg:h-[460px] rounded-xl overflow-hidden bg-surface-container shadow-2xl">
+<img class="w-full h-full object-cover filter grayscale contrast-125" data-alt="Editorial black and white documentary photo of young engineers collaborating in a modern sleek minimal tech lab, looking at multiple displays with code, moody natural low-key lighting, slate tones, architectural depth, high contrast monochrome aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCk0qH4iQXey0H8DkhMqUSDCi6AAID4g3apxkE4luZgthq6iHCsZPJKSmCVu9Vi_XQ8DVQYeYiILi1ZYhbTVd9IjMqptftosQOopNXKCVKnqKVZ7ANVKGHHnxwGN5Thh4bf_i74UUnAWp8KZ-U8m7tL6cVsYScbCqwANV1TwZCUCACwh43uAWmtu9OsWN3bR2PeGQMktfQZNFBzBZJEmSnzh0-0YSC9c-du_7KQohk"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-transparent"></div>
+<div class="absolute bottom-space-lg left-space-lg right-space-lg flex flex-col sm:flex-row sm:items-end justify-between gap-space-md">
+<div>
+<span class="font-label-caps text-label-caps text-primary uppercase bg-surface-container-highest px-space-xs py-0.5 rounded">Ulaanbaatar Core Node</span>
+<p class="font-title-md text-title-md text-primary mt-1">Олон улсын инженерийн хөгжүүлэлтийн лаб</p>
+</div>
+<div class="text-right">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">SYNCHRONIZATION</span>
+<p class="font-label-md text-label-md text-primary">24/7 Global Peer Reviews</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Core Pillars / Үнэт зүйлс -->
+<section class="w-full bg-surface-container-lowest py-space-xl">
+<div class="max-w-[1440px] mx-auto px-margin-sm lg:px-margin">
+<div class="flex flex-col max-w-2xl mb-space-xl">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest mb-space-xs">03 / ҮНЭТ ЗҮЙЛС</span>
+<h2 class="font-headline-lg text-headline-lg text-primary tracking-tight mb-space-sm">
+          Бидний баримталдаг зарчим ба стандартууд
+        </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Мэргэжлийн түвшинд хүрэх замд сахилга бат, чанарын өндөр шалгуур хамгаас чухал.
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Pillar 1 -->
+<div class="bg-surface-container-low p-space-lg rounded-xl flex flex-col justify-between group hover:bg-surface-container transition-all">
+<div>
+<div class="w-12 h-12 rounded bg-surface-container-highest flex items-center justify-center text-primary mb-space-lg">
+<span class="material-symbols-outlined text-[26px]">terminal</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider block mb-space-xs">PILLAR 01</span>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-space-sm">Бодит үйлдвэрлэлийн код</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Тоглоомын код биш, ачаалал даах бодит систем бүтээх. Database sharding, caching layers, асинхрон дараалал зэрэг өдөр тутмын үйлдвэрлэлийн сорилтуудыг шууд шийдвэрлэнэ.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-md flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>Prod Level: L5+</span>
+<span class="material-symbols-outlined text-[16px]">arrow_right_alt</span>
+</div>
+</div>
+<!-- Pillar 2 -->
+<div class="bg-surface-container-low p-space-lg rounded-xl flex flex-col justify-between group hover:bg-surface-container transition-all">
+<div>
+<div class="w-12 h-12 rounded bg-surface-container-highest flex items-center justify-center text-primary mb-space-lg">
+<span class="material-symbols-outlined text-[26px]">rate_review</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider block mb-space-xs">PILLAR 02</span>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-space-sm">Шилдэг инженерүүдийн менторшип</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Дэлхийн түвшний мэргэжилтнүүд кодод шууд шүүмж хийнэ. Мөрийн түвшний refactoring, архитектурын зөв шийдэл, оновчлолын нууцыг нэг бүрчлэн авч хэлэлцэнэ.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-md flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>Direct 1:1 Critiques</span>
+<span class="material-symbols-outlined text-[16px]">arrow_right_alt</span>
+</div>
+</div>
+<!-- Pillar 3 -->
+<div class="bg-surface-container-low p-space-lg rounded-xl flex flex-col justify-between group hover:bg-surface-container transition-all">
+<div>
+<div class="w-12 h-12 rounded bg-surface-container-highest flex items-center justify-center text-primary mb-space-lg">
+<span class="material-symbols-outlined text-[26px]">rocket_launch</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider block mb-space-xs">PILLAR 03</span>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-space-sm">Эцсийн үр дүнд төвлөрсөн</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Зөвхөн үзэх биш, өөрийн портфолиод бодит бүтээгдэхүүн нэмэх. Хөтөлбөр дуусахад ажиллаж буй, олон нийтэд нээлттэй аппликейшн таны нэрийн хуудас болно.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-md flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>Shipped Products Only</span>
+<span class="material-symbols-outlined text-[16px]">arrow_right_alt</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Leadership & Founding Mentors Grid -->
+<section class="max-w-[1440px] mx-auto w-full px-margin-sm lg:px-margin py-space-xl" id="mentors">
+<div class="flex flex-col lg:flex-row lg:items-end justify-between mb-space-xl gap-space-sm">
+<div>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest block mb-space-xs">04 / УДИРДЛАГА &amp; МЕНТОРУУД</span>
+<h2 class="font-headline-lg text-headline-lg text-primary tracking-tight">Биднийг чиглүүлэгч хамт олон</h2>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-sm">
+        Доорх нэр, ажлын туршлага, албан тушаалууд нь танилцуулгын жишээ бөгөөд бодит хүмүүсийн намтар гэж үзэхгүй.
+      </p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Leader 1 -->
+<div class="bg-surface-container-low rounded-xl overflow-hidden flex flex-col group hover:bg-surface-container transition-all shadow-md">
+<div class="relative w-full aspect-[4/5] bg-surface-container-highest overflow-hidden">
+<img class="w-full h-full object-cover filter grayscale contrast-125 group-hover:scale-105 transition-transform duration-300" data-alt="Black and white portrait of a confident male engineering leader wearing glasses and minimal black collar shirt, dark moody studio lighting with gentle rim light, sharp focus, monochrome editorial portrait photography style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2s7oIzeoNU7KbrdZS2U89x_u2KTlwsgBJDIHzZLBoqcpS4dK-appUXyVcr3Hj4noqS73SXj6w495yisv2bkS1pLzHIueJpYWPU9DDHmWvlCJAo8Ea3u0lhJtRlqzokY3g3KRH108WiaXf2tJj9SDzFM1aiSZWaN82D0nTMQltattREaM4FdLSPW-RsRFtfhEkPPTsi1foO1tbvO9ICS6wouBnVmmFvLUszIshn-4"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-transparent to-transparent"></div>
+<div class="absolute top-space-sm left-space-sm bg-surface/80 backdrop-blur-md px-space-xs py-0.5 rounded">
+<span class="font-label-caps text-label-caps text-primary">EX-GOOGLE</span>
+</div>
+</div>
+<div class="p-space-lg flex flex-col flex-1 justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Б. Тэмүүлэн</h3>
+<p class="font-label-md text-label-md text-on-surface-variant mb-space-xs font-semibold">Founder &amp; Chief Mentor</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Amazon &amp; Google Staff Engineer асан. Distributed systems болон өндөр ачааллын өгөгдлийн сангийн чиглэлээр 12+ жил ажилласан.</p>
+</div>
+<div class="flex items-center gap-space-xs pt-space-md text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">data_object</span>
+<span class="font-label-caps text-label-caps uppercase">System Architecture</span>
+</div>
+</div>
+</div>
+<!-- Leader 2 -->
+<div class="bg-surface-container-low rounded-xl overflow-hidden flex flex-col group hover:bg-surface-container transition-all shadow-md">
+<div class="relative w-full aspect-[4/5] bg-surface-container-highest overflow-hidden">
+<img class="w-full h-full object-cover filter grayscale contrast-125 group-hover:scale-105 transition-transform duration-300" data-alt="Black and white studio portrait of an Asian female UX architect and designer in minimal chic dark attire, focused creative gaze, soft key light with deep shadows, high-end magazine editorial style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYSknfMbNWNgD1ml_0yAsJNWOB8FndfMXyzzrOQo7YfY4ffNVohe40weaGCjJzqOXUuCvSvPIBXz30oyxJff2DQ2QhBIcxSLrAYNq9M0fEyYjkOAZfGM_nxDTkSooQeOtLI7PgbRpIeezNAH8cMJB5USfwzTywf3WXURCJfhjLZbnwsl3jW0vIKUC5SeQOevih2DtX7wDPfuRb7dL9GRSCdXSDGurpjZU6okLFFE0"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-transparent to-transparent"></div>
+<div class="absolute top-space-sm left-space-sm bg-surface/80 backdrop-blur-md px-space-xs py-0.5 rounded">
+<span class="font-label-caps text-label-caps text-primary">DESIGN SYSTEMS</span>
+</div>
+</div>
+<div class="p-space-lg flex flex-col flex-1 justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">М. Ариунзаяа</h3>
+<p class="font-label-md text-label-md text-on-surface-variant mb-space-xs font-semibold">Co-Founder &amp; Head of Design</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Lead UX Architect. Бүтээгдэхүүний дизайн систем, дижитал эргономик ба хэрэглэгчийн туршлагыг томоохон финтекүүдэд удирдан хэрэгжүүлсэн.</p>
+</div>
+<div class="flex items-center gap-space-xs pt-space-md text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">design_services</span>
+<span class="font-label-caps text-label-caps uppercase">Human Interface</span>
+</div>
+</div>
+</div>
+<!-- Leader 3 -->
+<div class="bg-surface-container-low rounded-xl overflow-hidden flex flex-col group hover:bg-surface-container transition-all shadow-md">
+<div class="relative w-full aspect-[4/5] bg-surface-container-highest overflow-hidden">
+<img class="w-full h-full object-cover filter grayscale contrast-125 group-hover:scale-105 transition-transform duration-300" data-alt="Black and white portrait of a thoughtful male cloud infrastructure engineer looking slightly away, subtle backlighting, minimal turtleneck sweater, gritty sharp monochrome film texture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAz1UUJUXH513UVcMp_nDviJd2ZNPBRf_-sK2C_8ABCFYc7T9nAVhi_WZS2JUBSyL9vT7GZIGX4F7bo5zlaLLrEyEEL4E89R-P2aSz1jRK98bbjecSDvDVtbrqVdIzeupWSevPs7bOWli1bDmJWuSD2EMxM17WouthmGgy9IcXytY50pSV8BcvJuN9Ho4n1mHkXQ6mAcZDxhhBF3HkEyV9TtxsW87ue1NJ7NauNR7k"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-transparent to-transparent"></div>
+<div class="absolute top-space-sm left-space-sm bg-surface/80 backdrop-blur-md px-space-xs py-0.5 rounded">
+<span class="font-label-caps text-label-caps text-primary">AWS SPECIALIST</span>
+</div>
+</div>
+<div class="p-space-lg flex flex-col flex-1 justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Г. Санчир</h3>
+<p class="font-label-md text-label-md text-on-surface-variant mb-space-xs font-semibold">Head of Infrastructure</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">DevOps Lead &amp; AWS Certified Solutions Architect. Kubernetes clusters, multi-region hybrid deployment, ба аюулгүй байдлын дэд бүтцийн эксперт.</p>
+</div>
+<div class="flex items-center gap-space-xs pt-space-md text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">cloud</span>
+<span class="font-label-caps text-label-caps uppercase">Cloud Architecture</span>
+</div>
+</div>
+</div>
+<!-- Leader 4 -->
+<div class="bg-surface-container-low rounded-xl overflow-hidden flex flex-col group hover:bg-surface-container transition-all shadow-md">
+<div class="relative w-full aspect-[4/5] bg-surface-container-highest overflow-hidden">
+<img class="w-full h-full object-cover filter grayscale contrast-125 group-hover:scale-105 transition-transform duration-300" data-alt="Black and white editorial portrait of an academic female leader with refined calm expression, clean slate background, sharp contrast, premium magazine portrait lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUVf3B0iqCeNh67cNSf0iR0zM9iX9sWKgr8QJPtrfuIxak6-MI3AiS2qIe3VlFJCgIbju3prph7DT-1e5Fsz6Egzw5KkvurrpayXf8UcceQnmVQMm_BxQVIvIUMtxxdW6jvRJ5XktwEaYVajyQ-InFvghOJjgN9j5ArmqrZ8pIVnFwPD000TgFhOGPiaX2awcOPgBr1Z95T0AzyyqP_JOvjHLgJTZin6O0m3rPEw4"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-transparent to-transparent"></div>
+<div class="absolute top-space-sm left-space-sm bg-surface/80 backdrop-blur-md px-space-xs py-0.5 rounded">
+<span class="font-label-caps text-label-caps text-primary">EX-STANFORD</span>
+</div>
+</div>
+<div class="p-space-lg flex flex-col flex-1 justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Д. Сарнай</h3>
+<p class="font-label-md text-label-md text-on-surface-variant mb-space-xs font-semibold">Head of Education Operations</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Ex-Stanford Visiting Fellow. Боловсролын технологийн хэмжилзүй, үнэлгээний стандарт ба сургалтын үр өгөөжийг өгөгдлөөр хөтлөгч.</p>
+</div>
+<div class="flex items-center gap-space-xs pt-space-md text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">school</span>
+<span class="font-label-caps text-label-caps uppercase">Pedagogy R&amp;D</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Lab Featurette Showcase -->
+<section class="max-w-[1440px] mx-auto w-full px-margin-sm lg:px-margin py-space-xl">
+<div class="p-space-xl bg-surface-container-low rounded-xl flex flex-col lg:flex-row items-center justify-between gap-space-xl">
+<div class="flex-1 max-w-xl">
+<div class="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-highest mb-space-md">
+<span class="material-symbols-outlined text-primary text-[18px]">memory</span>
+<span class="font-label-caps text-label-caps text-on-surface uppercase">ENGINEERING WORKBENCH</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-primary mb-space-sm">
+          Код бичих бүрт автомат шүүмж болон гүйцэтгэлийн шинжилгээ
+        </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">
+          Энэ демо хэсэг нь видео хичээлээс гадна кодын автомат шалгалт, тест болон гүйцэтгэлийн шинжилгээг сургалтад ашиглаж болох жишээг харуулна.
+        </p>
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface">Unit &amp; E2E Testing</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface">Memory Profiling</span>
+</div>
+</div>
+</div>
+<!-- Code Terminal Graphic -->
+<div class="w-full lg:w-[480px] bg-surface-container-lowest p-space-md rounded-lg shadow-2xl">
+<div class="flex items-center justify-between pb-space-sm mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-surface-bright"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-surface-bright"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-surface-bright"></span>
+<span class="font-label-caps text-label-caps text-on-surface-variant ml-space-xs">pipeline_spec.rs</span>
+</div>
+<span class="font-label-caps text-label-caps text-primary">DEMO • ЖИШЭЭ</span>
+</div>
+<div class="font-mono text-body-sm text-on-surface-variant leading-relaxed">
+<p><span class="text-on-surface font-semibold">&gt; cargo test</span> --release</p>
+<p class="text-on-surface-variant">Running 14 benchmark test suites...</p>
+<p class="text-primary">test latency::microsecond_eval ... <span class="text-on-surface font-semibold">ok (0.002s)</span></p>
+<p class="text-primary">test concurrency::worker_pool  ... <span class="text-on-surface font-semibold">ok (0.014s)</span></p>
+<p class="text-on-surface-variant">Architecture check: All memory bounds validated.</p>
+<p class="pt-space-xs text-primary font-semibold">// Mentorship Note: Clean memory safety allocation!</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Partners & Tech Ecosystem -->
+<section class="w-full bg-surface-container-lowest py-space-xl">
+<div class="max-w-[1440px] mx-auto px-margin-sm lg:px-margin text-center">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest block mb-space-xs">05 / ХАМТЫН АЖИЛЛАГАА &amp; ЭКОСИСТЕМ</span>
+<h2 class="font-headline-md text-headline-md text-primary mb-space-xs">Технологийн экосистемийн жишээ</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xl mx-auto mb-space-xl">
+        Доорх байгууллагын нэрс нь зөвхөн загварын жишээ; эдгээртэй хамтын ажиллагаа эсвэл төгсөгчийн ажил эрхлэлтийг илэрхийлэхгүй.
+      </p>
+<!-- Minimalist Partner Logos Grid -->
+<div class="grid grid-cols-2 md:grid-cols-5 gap-gutter items-center">
+<div class="h-20 bg-surface-container-low rounded-lg flex items-center justify-center p-space-md group hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-xs text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[24px]">account_balance</span>
+<span class="font-title-md text-title-md font-semibold tracking-tight">KHAN BANK</span>
+</div>
+</div>
+<div class="h-20 bg-surface-container-low rounded-lg flex items-center justify-center p-space-md group hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-xs text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[24px]">cell_tower</span>
+<span class="font-title-md text-title-md font-semibold tracking-tight">UNITEL</span>
+</div>
+</div>
+<div class="h-20 bg-surface-container-low rounded-lg flex items-center justify-center p-space-md group hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-xs text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[24px]">shopping_bag</span>
+<span class="font-title-md text-title-md font-semibold tracking-tight">SHOPPY</span>
+</div>
+</div>
+<div class="h-20 bg-surface-container-low rounded-lg flex items-center justify-center p-space-md group hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-xs text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[24px]">public</span>
+<span class="font-title-md text-title-md font-semibold tracking-tight">AND GLOBAL</span>
+</div>
+</div>
+<div class="h-20 bg-surface-container-low rounded-lg flex items-center justify-center p-space-md group hover:bg-surface-container transition-all col-span-2 md:col-span-1">
+<div class="flex items-center gap-space-xs text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[24px]">domain</span>
+<span class="font-title-md text-title-md font-semibold tracking-tight">GOLOMT BANK</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Big Call to Action Block -->
+<section class="max-w-[1440px] mx-auto w-full px-margin-sm lg:px-margin py-space-xl mb-space-lg">
+<div class="relative overflow-hidden bg-surface-container-high rounded-xl p-space-xl lg:p-space-xl shadow-2xl">
+<!-- Glow Accent -->
+<div class="absolute -right-20 -bottom-20 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="relative z-10 max-w-3xl flex flex-col items-start">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest mb-space-xs">06 / ХАМТЫН АЯЛАЛ</span>
+<h2 class="font-headline-lg text-headline-lg text-primary tracking-tight mb-space-md">
+          Бидэнтэй нэгдэх эсвэл хамтран ажиллах хүсэлтэй юу?
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-space-xl max-w-2xl leading-relaxed">
+          Та шинэ үеийн программ хангамжийн инженер болохоор суралцах гэж байна уу, эсвэл өөрийн мэдлэг туршлагаа залууст хуваалцах ментор болохыг зорьж байна уу? EduPulse-ийн үүд хаалга үргэлж нээлттэй.
+        </p>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-md w-full sm:w-auto">
+<a class="px-space-xl py-space-md bg-primary text-on-primary font-title-md text-title-md rounded hover:opacity-90 transition-opacity text-center flex items-center justify-center gap-space-xs" data-path="surgaltuud" href="#">
+<span>Сургалтууд үзэх</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</a>
+<button class="px-space-xl py-space-md bg-surface-container text-on-surface font-title-md text-title-md rounded hover:bg-surface-container-highest transition-colors text-center flex items-center justify-center gap-space-xs" id="mentorModalTrigger" type="button">
+<span class="material-symbols-outlined text-[20px]">handshake</span>
+<span>Багш, ментор болох хүсэлт гаргах</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Quick Application Overlay (Hidden by Default) -->
+<div class="fixed inset-0 z-50 bg-surface/90 backdrop-blur-md flex items-center justify-center p-margin-sm opacity-0 pointer-events-none transition-opacity duration-200" id="mentorDialog">
+<div class="bg-surface-container-high rounded-xl max-w-lg w-full p-space-xl shadow-2xl relative">
+<div class="flex items-center justify-between mb-space-md">
+<h3 class="font-headline-sm text-headline-sm text-primary">Ментороор бүртгүүлэх</h3>
+<button class="w-8 h-8 rounded bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary" id="mentorDialogClose" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-lg">
+        Хүсэлт серверт хадгалагдана. Менторт мэдэгдэл илгээх үйлчилгээ хараахан холбогдоогүй.
+      </p>
+<form class="flex flex-col gap-space-md" id="mentorForm">
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface">Нэр</label>
+<input class="w-full bg-surface-container px-space-md py-space-sm rounded text-on-surface font-body-sm focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-on-surface-variant/50" placeholder="Жишээ: Б. Болд" required="" type="text"/>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface">Цахим шуудан</label>
+<input class="w-full bg-surface-container px-space-md py-space-sm rounded text-on-surface font-body-sm focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-on-surface-variant/50" placeholder="bold@example.com" required="" type="email"/>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface">Мэргэшлийн чиглэл &amp; LinkedIn хаяг</label>
+<input class="w-full bg-surface-container px-space-md py-space-sm rounded text-on-surface font-body-sm focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-on-surface-variant/50" placeholder="Senior Cloud Architect / linkedin.com/in/..." required="" type="text"/>
+</div>
+<div class="pt-space-sm flex items-center justify-end gap-space-sm">
+<button class="px-space-md py-space-sm rounded bg-surface-container text-on-surface font-title-md text-title-md hover:bg-surface-bright transition-colors" id="mentorDialogCancel" type="button">Цуцлах</button>
+<button class="px-space-lg py-space-sm rounded bg-primary text-on-primary font-title-md text-title-md hover:opacity-90 transition-opacity" type="submit">Илгээх</button>
+</div>
+</form>
+</div>
+</div>
+
+</div></main><footer class="w-full bg-surface-container-lowest"><div class="max-w-[1440px] mx-auto px-margin-sm lg:px-margin pt-space-xl pb-space-lg"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter mb-space-xl"><div class="flex flex-col gap-space-md"><div class="flex items-center gap-space-sm"><div class="w-6 h-6 bg-primary flex items-center justify-center rounded"><span class="material-symbols-outlined text-on-primary text-[16px]">code</span></div><span class="font-title-md text-title-md text-primary tracking-tight">EduPulse</span></div><p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs">Технологийн дараагийн үеийн инженер, бүтээгчдийг бэлтгэх цахим сургалтын экосистем.</p><div class="flex items-center gap-space-sm pt-space-xs"><a class="w-8 h-8 rounded bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="#"><span class="material-symbols-outlined text-[16px]">terminal</span></a><a class="w-8 h-8 rounded bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="#"><span class="material-symbols-outlined text-[16px]">dataset</span></a><a class="w-8 h-8 rounded bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="#"><span class="material-symbols-outlined text-[16px]">forum</span></a></div></div><div class="flex flex-col gap-space-sm"><span class="font-label-caps text-label-caps text-on-surface tracking-wider uppercase mb-space-xs">Сургалтын хөтөлбөр</span><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Software Engineering</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Cloud &amp; DevOps Architecture</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Machine Learning &amp; Data</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Cybersecurity Defense</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">System Design</a></div><div class="flex flex-col gap-space-sm"><span class="font-label-caps text-label-caps text-on-surface tracking-wider uppercase mb-space-xs">Платформ</span><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Интерактив лаборатори</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Менторшип систем</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Код шалгах автомат машин</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Ажлын байрны зуучлал</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Сертификат шалгагч</a></div><div class="flex flex-col gap-space-sm"><span class="font-label-caps text-label-caps text-on-surface tracking-wider uppercase mb-space-xs">Тусламж &amp; Хууль эрх зүй</span><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Түгээмэл асуултууд</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Үйлчилгээний нөхцөл</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Нууцлалын бодлого</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Бүртгэл цуцлах</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Холбоо барих</a></div></div><div class="pt-space-md flex flex-col sm:flex-row items-center justify-between gap-space-md"><div class="font-body-sm text-body-sm text-on-surface-variant">© 2025 EduPulse Platform. Бүх эрх хуулиар хамгаалагдсан.</div><div class="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container"><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span><span class="font-label-caps text-label-caps text-on-surface">Бүх систем хэвийн ажиллаж байна</span></div></div></div></footer></template>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Холбоо барих | EduPulse</title>
+  <!-- Бичвэрийн Inter фонт болон цэсний дүрсийг fonts хавтсаас ачаална. -->
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="site-header.css">
+  <link rel="stylesheet" href="certificate.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="vote.css">
+  <script src="vote.js" defer></script>
+  <script src="site-header.js" defer></script>
+  <script src="contact.js" defer></script>
+</head>
+<body>
+  <header id="ep-site-header">
+    <a class="ep-brand" href="../p01.html" aria-label="EduPulse нүүр хуудас">Edu<span>Pulse</span></a>
+    <nav aria-label="Үндсэн цэс">
+      <a href="../p01.html">Нүүр</a>
+      <a href="../p03.html">Сургалтууд</a>
+      <a href="../p13.html">Үнэ</a>
+      <a href="../p19.html">Тохиргоо</a>
+      <a href="../p07.html">Миний сургалт</a>
+      <a href="../p16.html">Нийгэмлэг</a>
+      <a href="../p23.html">Тусламж</a>
+    </nav>
+    <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих" hidden>
+      <optgroup label="Lab 5">
+        <option value="p26.html">Үйлчилгээний нөхцөл</option>
+        <option value="p27.html">Нууцлалын бодлого</option>
+        <option value="p28.html" selected>Холбоо барих</option>
+        <option value="index.html">Жишээ сертификат</option>
+        <option value="p30.html">Нууц үг сэргээх</option>
+      </optgroup>
+      <optgroup label="EduPulse">
+        <option value="../p01.html">Нүүр</option>
+        <option value="../p02.html">Нэвтрэх, бүртгүүлэх</option>
+        <option value="../p03.html">Сургалтын каталог</option>
+        <option value="../p04.html">Сургалтын дэлгэрэнгүй</option>
+        <option value="../p05.html">Хичээлийн материал</option>
+        <option value="../p07.html">Миний сургалт</option>
+        <option value="../p08.html">Даалгавар, код шалгах</option>
+        <option value="../p09.html">Оюутны профайл</option>
+        <option value="../p10.html">Сагс</option>
+        <option value="../p11.html">Захиалгын амжилт</option>
+        <option value="../p12.html">Сургалтын аналитик</option>
+        <option value="../p13.html">Үнийн багц</option>
+        <option value="../p14.html">Төлбөр, нэхэмжлэх</option>
+        <option value="../p15.html">Сургалт үүсгэх</option>
+        <option value="../p16.html">Оюутны нийгэмлэг</option>
+        <option value="../p17.html">Багшийн самбар</option>
+        <option value="../p18.html">Сорил</option>
+        <option value="../p19.html">Хэрэглэгчийн тохиргоо</option>
+        <option value="../p20.html">Багшийн профайл</option>
+        <option value="../p21.html">Төслийн сан</option>
+        <option value="../p22.html">Хичээл үзэх</option>
+        <option value="../p23.html">Тусламж</option>
+        <option value="../p24.html">Мэдэгдэл</option>
+        <option value="../p25.html">Бидний тухай</option>
+      </optgroup>
+    </select>
+    <noscript>
+      <details class="lab-pages"><summary>Хуудсууд</summary><div>
+        <a href="p26.html">Үйлчилгээний нөхцөл</a>
+        <a href="p27.html">Нууцлалын бодлого</a>
+        <a href="p28.html">Холбоо барих</a>
+        <a href="index.html">Жишээ сертификат</a>
+        <a href="p30.html">Нууц үг сэргээх</a>
+        <a href="../index.html">EduPulse хуудсууд</a>
+      </div></details>
+    </noscript>
+    <button id="ep-theme-toggle" type="button" aria-label="Хар горим асаах" aria-pressed="false" hidden>
+      <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+    </button>
+    <a class="ep-cart" href="../p10.html" aria-label="Сагс" title="Сагс">
+      <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+      <span class="ep-cart-badge is-empty">0</span>
+    </a>
+    <button id="ep-account-btn" type="button" aria-label="Миний данс" popovertarget="ep-account-menu">
+      <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+    </button>
+    <div id="ep-account-menu" popover>
+      <a href="../p09.html">Нийтийн профайл</a>
+      <a href="../p07.html">Миний сургалт</a>
+      <a href="../p12.html">Суралцах аналитик</a>
+      <a href="../p14.html">Төлбөр, нэхэмжлэх</a>
+      <a href="../p19.html">Тохиргоо</a>
+      <a href="../p17.html">Багшийн самбар</a>
+      <a href="../p24.html">Мэдэгдэл, чат</a>
+      <a href="../p23.html">Тусламж</a>
+    </div>
+    <a class="ep-login" href="../p02.html">Нэвтрэх</a>
+  </header>
+
+<main class="terms-page">
+  <div class="terms-page-heading">
+    <div><p class="terms-eyebrow">EDUPULSE • БИДЭНТЭЙ ХОЛБОГДОХ</p><h1>Холбоо барих</h1><p class="terms-intro">Сургалтын багц, дан сургалт болон бусад асуултаа бидэнд илгээгээрэй.</p></div>
+    <a class="terms-back-link" href="../p13.html"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Үнийн багц руу буцах</a>
+  </div>
+  <div class="contact-layout">
+    <section class="terms-content">
+      <h2>Бидэнтэй холбогдох</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant">Сургалт болон захиалгын талаар имэйлээр асуулт илгээнэ үү.</p>
+      <p>Түргэн хариулт хэрэгтэй бол <a href="../p23.html">Түгээмэл асуултууд</a>-ыг үзээрэй.</p>
+      <a class="mt-space-md inline-flex items-center gap-space-sm font-title-md text-title-md text-primary" href="mailto:support@edupulse.mn"><span class="material-symbols-outlined">mail</span>support@edupulse.mn</a>
+      <section class="vote" aria-labelledby="vote-question">
+        <h2 id="vote-question">Яаж холбогдохыг илүүд үзэх вэ?</h2>
+        <div class="vote-options">
+          <button class="vote-option" type="button" aria-label="Имэйл сонголтод санал нэмэх">
+            <img src="images/email.png" width="64" height="64" alt="">
+            <strong>Имэйл</strong>
+            <span>Асуултаа дэлгэрэнгүй бичиж илгээх.</span>
+          </button>
+          <button class="vote-option" type="button" aria-label="Чат сонголтод санал нэмэх">
+            <img src="images/chat.png" width="64" height="64" alt="">
+            <strong>Чат</strong>
+            <span>Богино зурвасаар асуулт асуух.</span>
+          </button>
+        </div>
+        <div class="vote-meter" aria-hidden="true"><span></span><span></span></div>
+        <div class="vote-results" aria-live="polite" aria-atomic="true">
+          <div>Имэйл <b class="vote-value">0 санал · 50%</b></div>
+          <div>Чат <b class="vote-value">0 санал · 50%</b></div>
+          <div>Нийт санал <b class="vote-total">0</b></div>
+        </div>
+        <button class="vote-reset" type="button">Дахин эхлүүлэх</button>
+        <p class="vote-note">Санал зөвхөн энэ хуудсанд түр хадгалагдана. Дахин ачаалахад тэглэгдэнэ.</p>
+      </section>
+      <h2 class="mt-space-xl">Сошиал сувгууд</h2>
+      <div class="flex flex-wrap gap-space-sm">
+        <a class="inline-flex items-center gap-space-xs rounded-lg bg-surface-container-high px-space-md py-2 font-label-md text-label-md text-primary hover:bg-surface-container-highest" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined text-[18px]">public</span>Facebook</a>
+        <a class="inline-flex items-center gap-space-xs rounded-lg bg-surface-container-high px-space-md py-2 font-label-md text-label-md text-primary hover:bg-surface-container-highest" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined text-[18px]">photo_camera</span>Instagram</a>
+        <a class="inline-flex items-center gap-space-xs rounded-lg bg-surface-container-high px-space-md py-2 font-label-md text-label-md text-primary hover:bg-surface-container-highest" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined text-[18px]">smart_display</span>YouTube</a>
+      </div>
+      <p class="mt-space-md font-body-sm text-body-sm text-on-surface-variant">Сошиал холбоосууд нь жишээ бөгөөд албан ёсны EduPulse хаягаар солих шаардлагатай.</p>
+    </section>
+    <section class="terms-content">
+      <h2>Үнийн санал хүсэх</h2>
+      <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Илгээх товч нь таны имэйл програмыг нээнэ. Хүсэлт серверт автоматаар хадгалагдахгүй.</p>
+      <form action="mailto:support@edupulse.mn" method="post" enctype="text/plain" id="contact-inquiry-form" class="flex flex-col gap-space-md">
+        <label class="font-label-md text-label-md text-on-surface">Таны нэр<input class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-space-md py-3 text-on-surface" name="name" autocomplete="name" required></label>
+        <label class="font-label-md text-label-md text-on-surface">Имэйл<input class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-space-md py-3 text-on-surface" type="email" name="email" autocomplete="email" required></label>
+        <label class="font-label-md text-label-md text-on-surface">Сонирхож буй сонголт
+          <select class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-space-md py-3 text-on-surface" id="contact-plan" name="plan">
+            <option value="course">Дан сургалт</option><option value="premium">Premium багц</option><option value="ultra">Ultra багц</option><option value="enterprise">Байгууллагын багц</option>
+          </select>
+        </label>
+        <label class="font-label-md text-label-md text-on-surface">Зурвас<textarea class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-space-md py-3 text-on-surface" name="message" rows="4" required></textarea></label>
+        <button class="inline-flex items-center justify-center gap-space-xs rounded-lg bg-primary px-space-lg py-3 font-title-md text-title-md text-on-primary hover:opacity-90" type="submit"><span class="material-symbols-outlined text-[18px]">send</span>Имэйлээр хүсэлт бичих</button>
+      </form>
+      <p id="contact-status" role="status"></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

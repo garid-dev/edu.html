@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="mn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="fonts/fonts.css">
+    <link rel="stylesheet" href="../style.css" />
+    <script>
+      history.replaceState(null, "", "#p02");
+    </script>
+    <script src="../script.js" defer></script>
+    <title>EduPulse - Login &amp; Signup</title>
+  </head>
+  <body>
+    <div id="ep-app"></div>
+    <div id="ep-toast" role="status" aria-live="polite"></div>
+    <header id="ep-site-header">
+      <a class="ep-brand" href="p01.html" aria-label="EduPulse нүүр хуудас"
+        >Edu<span>Pulse</span></a
+      >
+      <nav aria-label="Үндсэн цэс">
+        <a href="p01.html" data-ep-nav="01">Нүүр</a>
+        <a href="p03.html" data-ep-nav="03">Сургалтууд</a>
+        <a href="p13.html" data-ep-nav="13">Үнэ</a>
+        <a href="p19.html" data-ep-nav="19"></a>
+        <a href="p07.html" data-ep-nav="07">Миний сургалт</a>
+        <a href="p16.html" data-ep-nav="16">Нийгэмлэг</a>
+        <a href="p23.html" data-ep-nav="23"></a>
+      </nav>
+      <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих">
+        <option value="">Хуудас сонгох</option>
+      </select>
+      <button
+        id="ep-theme-toggle"
+        type="button"
+        aria-label="Хар горим асаах"
+        aria-pressed="false"
+        title="Горим солих"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true"
+          >dark_mode</span
+        >
+      </button>
+      <a
+        class="ep-cart"
+        href="p10.html"
+        data-ep-nav="10"
+        aria-label="Сагс"
+        title="Сагс"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true"
+          >shopping_cart</span
+        >
+        <span class="ep-cart-badge is-empty" data-ep-cart-badge>0</span>
+      </a>
+      <button
+        id="ep-account-btn"
+        type="button"
+        aria-label="Миний данс"
+        title="Миний данс"
+        aria-haspopup="menu"
+        aria-expanded="false"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true"
+          >account_circle</span
+        >
+      </button>
+      <a class="ep-login" href="p02.html">Нэвтрэх</a>
+    </header>
+    <template
+      data-page-id="02"
+      data-label="Login &amp; Signup"
+      data-title="EduPulse - Login &amp; Signup"
+      data-body-class="bg-surface font-body-md text-on-surface antialiased"
+      ><header
+        class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-xl border-b border-outline-variant/40"
+      >
+        <div
+          class="h-16 w-full px-gutter flex items-center justify-between gap-space-md"
+        >
+          <div class="flex items-center gap-space-lg">
+            <a
+              class="flex items-center gap-space-sm focus:outline-none"
+              href="#"
+              ><div
+                class="w-8 h-8 rounded-lg bg-white text-surface flex items-center justify-center font-bold text-lg"
+              >
+                E
+              </div>
+              <span
+                class="font-headline-sm text-headline-sm font-bold tracking-tight text-primary"
+                >EduPulse</span
+              ></a
+            >
+            <div
+              class="hidden lg:flex items-center bg-surface-container-low border border-outline-variant/50 rounded-lg px-space-sm py-1.5 focus-within:border-primary transition-all"
+            >
+              <select
+                class="bg-transparent font-label-md text-label-md text-on-surface-variant focus:outline-none cursor-pointer pr-space-xs"
+              >
+                <option class="bg-surface text-on-surface">Бүх ангилал</option>
+                <option class="bg-surface text-on-surface">Хөгжүүлэлт</option>
+                <option class="bg-surface text-on-surface">Дизайн</option>
+                <option class="bg-surface text-on-surface">Бизнес</option>
+                <option class="bg-surface text-on-surface">
+                  Мэдээллийн технологи
+                </option>
+              </select>
+              <div class="h-4 w-px bg-outline-variant mx-space-xs"></div>
+              <span
+                class="material-symbols-outlined text-outline text-[18px] mr-1"
+                >search</span
+              ><input
+                class="bg-transparent font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none w-52 xl:w-64"
+                placeholder="Хичээл, багш, ур чадвар хайх..."
+                type="text"
+              />
+            </div>
+          </div>
+          <nav class="hidden xl:flex items-center gap-space-xs">
+            <a
+              class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-space-md py-space-xs rounded-lg transition-colors"
+              data-path="nuur"
+              href="#"
+              >Нүүр</a
+            ><a
+              class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-space-md py-space-xs rounded-lg transition-colors"
+              data-path="surgaltuud"
+              href="#"
+              >Сургалтууд</a
+            ><a
+              class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-space-md py-space-xs rounded-lg transition-colors"
+              data-path="minii-surgalt"
+              href="#"
+              >Миний сургалт</a
+            ><a
+              class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-space-md py-space-xs rounded-lg transition-colors"
+              data-path="hicheel-uzeh"
+              href="#"
+              >Хичээл үзэх</a
+            ><a
+              class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-space-md py-space-xs rounded-lg transition-colors"
+              data-path="sambar"
+              href="#"
+              >Самбар</a
+            >
+          </nav>
+          <div class="flex items-center gap-space-sm">
+            <div
+              class="flex items-center gap-1.5 bg-surface-container-high border border-outline-variant/40 px-space-sm py-1 rounded-full text-on-surface"
+              title="Сүүлийн 7 хоног тасралтгүй суралцсан"
+            >
+              <span class="material-symbols-outlined text-[18px] text-white"
+                >local_fire_department</span
+              ><span class="font-label-md text-label-md font-bold"
+                >7 хоног</span
+              >
+            </div>
+            <button
+              aria-label="Мэдэгдэл"
+              class="relative p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[22px]"
+                >notifications</span
+              ><span
+                class="absolute top-1.5 right-1.5 w-2 h-2 bg-white rounded-full ring-2 ring-surface"
+              ></span>
+            </button>
+            <div
+              class="flex items-center gap-space-xs pl-space-xs cursor-pointer group"
+            >
+              <img
+                alt="Profile"
+                class="w-8 h-8 rounded-full object-cover ring-2 ring-outline-variant group-hover:ring-white transition-all filter grayscale"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8cNPpjyEN-Z0-vxGmSnKAeU5rvBUcUCib2Y6wLm0WsndFfKT8jZHgifBtl1LUfFSiJRFfddHPrnOsKnVzpAK6Sq9-9DB60yoq_BlilfDdzmy1wGH7a8n3CX9gYd5OSNO6LLzVdVEitS_pbZWaEIuAmaXUfHBA1ig8_WsjszrndtukBOkcK_6Vy6tuqyH-5V9cVajaQ8ViXXNGoHxNVyoLawsUOFQ0BFNKV4-n6XzJPJgsaoRieDeQ"
+              /><span
+                class="material-symbols-outlined text-outline group-hover:text-on-surface text-[18px] transition-colors"
+                >expand_more</span
+              >
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="w-full pt-16 bg-surface min-h-[calc(100vh-64px)]">
+        <div class="flex flex-col w-full">
+          <div
+            class="relative w-full min-h-[calc(100vh-4rem)] flex items-stretch overflow-hidden"
+          >
+            <div
+              class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-surface-container-high/40 blur-3xl pointer-events-none"
+            ></div>
+            <div
+              class="absolute -bottom-40 right-1/4 w-[30rem] h-[30rem] rounded-full bg-surface-container-low/50 blur-3xl pointer-events-none"
+            ></div>
+            <div
+              class="w-full grid grid-cols-1 lg:grid-cols-12 max-w-[1440px] mx-auto px-gutter py-space-xl items-center relative z-10 gap-space-xl"
+            >
+              <!-- Brand & Value Presentation Column (Left) -->
+              <div
+                class="lg:col-span-7 flex flex-col justify-between h-full pr-0 lg:pr-space-xl space-y-space-xl"
+              >
+                <div class="space-y-space-lg">
+                  <div
+                    class="inline-flex items-center gap-space-xs bg-surface-container-high px-space-md py-1.5 rounded-full"
+                  >
+                    <span
+                      class="w-2 h-2 rounded-full bg-primary animate-pulse"
+                    ></span>
+                    <span
+                      class="font-label-caps text-label-caps text-on-surface uppercase tracking-widest"
+                      >2025 Оны Шинэ Элсэлт Нээгдлээ</span
+                    >
+                  </div>
+                  <div class="space-y-space-sm">
+                    <h1
+                      class="font-display-hero text-display-hero text-primary tracking-tight"
+                    >
+                      Дэлхийн түвшний ур чадварт
+                      <span
+                        class="text-secondary font-extrabold underline decoration-outline-variant underline-offset-8"
+                        >хүрэх зам.</span
+                      >
+                    </h1>
+                    <p
+                      class="font-body-lg text-body-lg text-on-surface-variant max-w-xl leading-relaxed"
+                    >
+                      Монголын шилдэг инженер, дизайнерууд болон хиймэл оюуны
+                      мэргэжилтнүүдтэй хамт карьераа шинэ шатанд гаргаарай.
+                    </p>
+                  </div>
+                  <!-- Proof Metrics Bar -->
+                  <div class="grid grid-cols-3 gap-space-md pt-space-md">
+                    <div
+                      class="bg-surface-container-low p-space-md rounded-xl space-y-space-xs"
+                    >
+                      <span
+                        class="font-headline-md text-headline-md text-primary font-bold"
+                        >120K+</span
+                      >
+                      <p
+                        class="font-label-md text-label-md text-on-surface-variant"
+                      >
+                        Идэвхтэй суралцагч
+                      </p>
+                    </div>
+                    <div
+                      class="bg-surface-container-low p-space-md rounded-xl space-y-space-xs"
+                    >
+                      <span
+                        class="font-headline-md text-headline-md text-primary font-bold"
+                        >94.8%</span
+                      >
+                      <p
+                        class="font-label-md text-label-md text-on-surface-variant"
+                      >
+                        Ажлын байранд зуучлал
+                      </p>
+                    </div>
+                    <div
+                      class="bg-surface-container-low p-space-md rounded-xl space-y-space-xs"
+                    >
+                      <span
+                        class="font-headline-md text-headline-md text-primary font-bold"
+                        >340+</span
+                      >
+                      <p
+                        class="font-label-md text-label-md text-on-surface-variant"
+                      >
+                        Интерактив модуль
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <!-- Visual Hero Quote & Image Card -->
+                <div
+                  class="relative bg-surface-container-low rounded-xl p-space-lg overflow-hidden flex flex-col md:flex-row gap-space-lg items-center"
+                >
+                  <div
+                    class="w-full md:w-36 h-36 rounded-lg overflow-hidden shrink-0 bg-surface-container-high relative"
+                  >
+                    <img
+                      class="w-full h-full object-cover filter grayscale contrast-125"
+                      data-alt="Close up dramatic black and white editorial portrait of a young Mongolian woman software engineer looking intently ahead with subtle high-contrast lighting and dark minimalist background."
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3fSQfNgeN1ttzl6PfioGznVsnrMdcn-7EQF9_5irYuuNuS-LcVuuGIVQrmIkWulA9q_Y0Rthd07Pg1K0fy5NPrtaSrPFwVLajneUmmXYzAmKT4xgnNDUfKzFhG5BY7F_pr-NF1w5TYW8e-T8lddzc9BO3RVnATcwGMivQXNGF93ftZkppCG4d_vGKgOhZwgUqYVSCKtAc7SAf_qP0j8GKnVZ5Y_23zrk747OKQOQ"
+                    />
+                  </div>
+                  <div class="space-y-space-xs">
+                    <div class="flex items-center gap-1 text-primary">
+                      <span class="material-symbols-outlined text-[18px]"
+                        >verified</span
+                      >
+                      <span
+                        class="font-label-caps text-label-caps uppercase text-secondary"
+                        >Төгсөгчийн сэтгэгдэл</span
+                      >
+                    </div>
+                    <p class="font-body-sm text-body-sm text-on-surface italic">
+                      "EduPulse-ийн Full-Stack болон AI хөтөлбөрийг төгсөөд
+                      Сингапурын технологийн компанид алсын зайн инженерийн
+                      анхны гэрээгээ амжилттай байгуулсан."
+                    </p>
+                    <p
+                      class="font-label-md text-label-md text-on-surface-variant font-medium"
+                    >
+                      Б. Номин — Senior Frontend Engineer
+                    </p>
+                  </div>
+                </div>
+                <!-- Security and Endorsement Badges -->
+                <div
+                  class="flex flex-wrap items-center gap-space-lg pt-space-xs text-on-surface-variant font-label-md text-label-md"
+                >
+                  <div class="flex items-center gap-space-xs">
+                    <span
+                      class="material-symbols-outlined text-[20px] text-primary"
+                      >shield</span
+                    >
+                    <span>256-bit Шифрлэлттэй хамгаалалт</span>
+                  </div>
+                  <div class="flex items-center gap-space-xs">
+                    <span
+                      class="material-symbols-outlined text-[20px] text-primary"
+                      >workspace_premium</span
+                    >
+                    <span>Олон улсын ISO гэрчилгээ</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Auth Form Card (Right) -->
+              <div class="lg:col-span-5 w-full flex justify-center">
+                <div
+                  class="w-full bg-surface-container-low p-space-xl rounded-xl shadow-xl space-y-space-lg relative backdrop-blur-md"
+                >
+                  <!-- Card Header -->
+                  <div class="space-y-space-xs">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-space-xs">
+                        <div
+                          class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center font-bold text-lg"
+                        >
+                          E
+                        </div>
+                        <span
+                          class="font-headline-sm text-headline-sm font-bold text-primary"
+                          >EduPulse</span
+                        >
+                      </div>
+                      <span
+                        class="bg-surface-container-high text-on-surface px-space-sm py-0.5 rounded-full font-label-caps text-label-caps"
+                        >ID-SYSTEM</span
+                      >
+                    </div>
+                    <h2
+                      class="font-headline-md text-headline-md text-primary pt-space-sm"
+                      id="form-heading"
+                    >
+                      Тавтай морилно уу
+                    </h2>
+                    <p
+                      class="font-body-sm text-body-sm text-on-surface-variant"
+                      id="form-subheading"
+                    >
+                      Өөрийн хувийн эрхээр системд нэвтэрч сургалтаа
+                      үргэлжлүүлнэ үү.
+                    </p>
+                    <p
+                      class="mt-2 rounded-lg bg-primary-container/10 px-3 py-2 font-body-sm text-body-sm text-primary"
+                      role="note"
+                    >
+                      Бүртгэл болон нэвтрэлтийн мэдээлэл серверт хадгалагдана.
+                      Бүртгүүлэхдээ 8-аас доошгүй тэмдэгттэй нууц үг ашиглана уу.
+                    </p>
+                  </div>
+                  <!-- Mode Switcher Tabs -->
+                  <div
+                    class="grid grid-cols-2 p-1 bg-surface-container-highest rounded-lg"
+                  >
+                    <button
+                      class="py-2 text-center rounded-md font-label-md text-label-md font-bold transition-all bg-primary text-on-primary shadow-sm"
+                      id="tab-login"
+                      type="button"
+                    >
+                      Нэвтрэх
+                    </button>
+                    <button
+                      class="py-2 text-center rounded-md font-label-md text-label-md font-medium text-on-surface-variant hover:text-primary transition-all"
+                      id="tab-signup"
+                      type="button"
+                    >
+                      Бүртгүүлэх
+                    </button>
+                  </div>
+                  <!-- Interactive Form -->
+                  <form
+                    class="space-y-space-md"
+                    id="auth-form"
+                  >
+                    <!-- Full Name (Only for signup) -->
+                    <div class="hidden space-y-1.5" id="field-fullname">
+                      <label
+                        class="block font-label-md text-label-md text-on-surface font-medium"
+                        >Таны нэр</label
+                      >
+                      <div class="relative flex items-center">
+                        <span
+                          class="material-symbols-outlined absolute left-3 text-outline text-[18px]"
+                          >person</span
+                        >
+                        <input
+                          class="w-full bg-surface-container rounded-lg pl-10 pr-space-md py-2.5 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                          id="input-fullname"
+                          placeholder="Бат-Эрдэнэ Болд"
+                          type="text"
+                        />
+                      </div>
+                    </div>
+                    <!-- Email -->
+                    <div class="space-y-1.5">
+                      <label
+                        class="block font-label-md text-label-md text-on-surface font-medium"
+                        >Цахим шуудан (И-мэйл)</label
+                      >
+                      <div class="relative flex items-center">
+                        <span
+                          class="material-symbols-outlined absolute left-3 text-outline text-[18px]"
+                          >mail</span
+                        >
+                        <input
+                          class="w-full bg-surface-container rounded-lg pl-10 pr-space-md py-2.5 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                          id="input-email"
+                          placeholder="student@example.mn"
+                          required=""
+                          type="email"
+                        />
+                      </div>
+                    </div>
+                    <!-- Password -->
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <label
+                          class="block font-label-md text-label-md text-on-surface font-medium"
+                          >Нууц үг</label
+                        >
+                        <a
+                          class="font-label-md text-label-md text-secondary hover:text-primary transition-colors"
+                          href="p30.html"
+                          id="link-forgot"
+                          >Нууц үгээ мартсан?</a
+                        >
+                      </div>
+                      <div class="relative flex items-center">
+                        <span
+                          class="material-symbols-outlined absolute left-3 text-outline text-[18px]"
+                          >lock</span
+                        >
+                        <input
+                          class="w-full bg-surface-container rounded-lg pl-10 pr-10 py-2.5 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                          id="input-password"
+                          placeholder="••••••••••••"
+                          required=""
+                          type="password"
+                        />
+                        <button
+                          class="absolute right-3 text-outline hover:text-primary transition-colors focus:outline-none"
+                          onclick="togglePasswordVisibility()"
+                          type="button"
+                        >
+                          <span
+                            class="material-symbols-outlined text-[18px]"
+                            id="pwd-icon"
+                            >visibility</span
+                          >
+                        </button>
+                      </div>
+                    </div>
+                    <!-- Remember me & Terms -->
+                    <div class="flex items-center justify-between pt-space-xs">
+                      <label
+                        class="flex items-center gap-space-xs cursor-pointer select-none"
+                      >
+                        <input
+                          checked=""
+                          class="w-4 h-4 rounded bg-surface-container-highest text-primary accent-primary cursor-pointer"
+                          id="input-remember"
+                          type="checkbox"
+                        />
+                        <span
+                          class="font-body-sm text-body-sm text-on-surface-variant"
+                          id="label-remember"
+                          >Намайг санах</span
+                        >
+                      </label>
+                      <span
+                        class="hidden font-body-sm text-body-sm text-on-surface-variant text-right"
+                        id="terms-hint"
+                      >
+                        <a
+                          class="underline hover:text-primary"
+                          data-path="uilchilgeenii-nohtsol"
+                          href="#"
+                          >Нөхцөл</a
+                        >
+                        зөвшөөрөх
+                      </span>
+                    </div>
+                    <!-- Submit Primary Button -->
+                    <button
+                      class="w-full bg-primary hover:bg-primary-container text-on-primary py-3 rounded-lg font-headline-sm text-title-md font-bold transition-all shadow-md flex items-center justify-center gap-space-xs mt-space-sm cursor-pointer"
+                      id="btn-submit"
+                      type="submit"
+                    >
+                      <span>Нэвтрэх</span>
+                      <span class="material-symbols-outlined text-[20px]"
+                        >arrow_forward</span
+                      >
+                    </button>
+                  </form>
+                  <!-- Divider -->
+                  <div
+                    class="relative flex items-center justify-center my-space-md"
+                  >
+                    <div class="w-full h-px bg-surface-container-highest"></div>
+                    <span
+                      class="absolute bg-surface-container-low px-space-sm font-label-caps text-label-caps text-outline uppercase tracking-wider"
+                      >Эсвэл холбогдох</span
+                    >
+                  </div>
+                  <!-- OAuth Social Options -->
+                  <div class="grid grid-cols-2 gap-space-sm">
+                    <button
+                      class="flex items-center justify-center gap-space-xs py-2.5 px-space-sm rounded-lg bg-surface-container-high hover:bg-surface-container-highest transition-colors font-label-md text-label-md text-on-surface"
+                      type="button"
+                    >
+                      <svg
+                        class="w-4 h-4"
+                        fill="currentColor"
+                        viewbox="0 0 24 24"
+                      >
+                        <path
+                          d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.053 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
+                        ></path>
+                      </svg>
+                      <span>Google</span>
+                    </button>
+                    <button
+                      class="flex items-center justify-center gap-space-xs py-2.5 px-space-sm rounded-lg bg-surface-container-high hover:bg-surface-container-highest transition-colors font-label-md text-label-md text-on-surface"
+                      type="button"
+                    >
+                      <svg
+                        class="w-4 h-4"
+                        fill="currentColor"
+                        viewbox="0 0 24 24"
+                      >
+                        <path
+                          clip-rule="evenodd"
+                          d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                          fill-rule="evenodd"
+                        ></path>
+                      </svg>
+                      <span>GitHub</span>
+                    </button>
+                  </div>
+                  <!-- Footer Switch Invitation -->
+                  <div
+                    class="text-center pt-space-xs font-body-sm text-body-sm text-on-surface-variant"
+                  >
+                    <span id="footer-prompt">Шинэ хэрэглэгч үү?</span>
+                    <button
+                      class="ml-1 text-primary hover:underline font-bold focus:outline-none"
+                      id="btn-toggle-mode"
+                      onclick="toggleAuthMode()"
+                      type="button"
+                    >
+                      Бүртгэл үүсгэх
+                    </button>
+                  </div>
+                  <!-- Toast Notification Placeholder -->
+                  <div
+                    class="hidden absolute -bottom-16 left-0 right-0 bg-primary text-on-primary py-2.5 px-space-md rounded-lg text-center font-label-md text-label-md shadow-lg transition-all"
+                    id="auth-alert"
+                    role="status"
+                    aria-live="polite"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer
+        class="w-full bg-surface-container-lowest border-t border-outline-variant/30 text-on-surface-variant py-space-xl"
+      >
+        <div class="w-full px-gutter">
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-xl mb-space-xl"
+          >
+            <div class="lg:col-span-2 space-y-space-sm">
+              <div class="flex items-center gap-space-sm">
+                <div
+                  class="w-7 h-7 rounded bg-white text-surface flex items-center justify-center font-bold text-base"
+                >
+                  E
+                </div>
+                <span
+                  class="font-headline-sm text-headline-sm font-bold text-primary"
+                  >EduPulse</span
+                >
+              </div>
+              <p
+                class="font-body-sm text-body-sm max-w-sm text-on-surface-variant"
+              >
+                Дэлхийн түвшний мэдлэг, практикт суурилсан ур чадварыг Монгол
+                залууст олгох интерактив онлайн сургалтын нэгдсэн талбар.
+              </p>
+              <div class="flex items-center gap-space-sm pt-space-xs">
+                <span
+                  class="p-2 bg-surface-container-high border border-outline-variant/40 rounded-lg text-white cursor-pointer hover:bg-white hover:text-surface transition-colors material-symbols-outlined text-[18px]"
+                  >school</span
+                ><span
+                  class="p-2 bg-surface-container-high border border-outline-variant/40 rounded-lg text-white cursor-pointer hover:bg-white hover:text-surface transition-colors material-symbols-outlined text-[18px]"
+                  >forum</span
+                ><span
+                  class="p-2 bg-surface-container-high border border-outline-variant/40 rounded-lg text-white cursor-pointer hover:bg-white hover:text-surface transition-colors material-symbols-outlined text-[18px]"
+                  >cast_for_education</span
+                >
+              </div>
+            </div>
+            <div>
+              <h4
+                class="font-label-md text-label-md text-white mb-space-md font-bold uppercase tracking-wider"
+              >
+                Сургалтын хөтөлбөр
+              </h4>
+              <ul class="space-y-space-xs font-body-sm text-body-sm">
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Вэб хөгжүүлэлт</a
+                  >
+                </li>
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Өгөгдлийн шинжилгээ</a
+                  >
+                </li>
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >UI/UX бүтээгдэхүүний дизайн</a
+                  >
+                </li>
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Хиймэл оюун &amp; ML</a
+                  >
+                </li>
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Бизнес &amp; Маркетинг</a
+                  >
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h4
+                class="font-label-md text-label-md text-white mb-space-md font-bold uppercase tracking-wider"
+              >
+                Платформ
+              </h4>
+              <ul class="space-y-space-xs font-body-sm text-body-sm">
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Бидний тухай</a
+                  >
+                </li>
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Багшлах хүсэлт гаргах</a
+                  >
+                </li>
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Байгууллагын сургалт</a
+                  >
+                </li>
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Сертификат баталгаажуулалт</a
+                  >
+                </li>
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Үнийн санал</a
+                  >
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h4
+                class="font-label-md text-label-md text-white mb-space-md font-bold uppercase tracking-wider"
+              >
+                Тусламж &amp; Хууль эрх зүй
+              </h4>
+              <ul class="space-y-space-xs font-body-sm text-body-sm">
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Түгээмэл асуултууд</a
+                  >
+                </li>
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Холбоо барих</a
+                  >
+                </li>
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Үйлчилгээний нөхцөл</a
+                  >
+                </li>
+                <li>
+                  <a class="hover:text-white transition-colors" href="#"
+                    >Нууцлалын бодлого</a
+                  >
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div
+            class="pt-space-lg border-t border-outline-variant/20 flex flex-col md:flex-row items-center justify-between gap-space-md font-body-sm text-body-sm"
+          >
+            <p>© 2025 EduPulse Academy. Бүх эрх хуулиар хамгаалагдсан.</p>
+            <div
+              class="flex items-center gap-space-lg font-label-md text-label-md"
+            >
+              <span class="flex items-center gap-1 text-white"
+                ><span class="material-symbols-outlined text-[16px]"
+                  >verified</span
+                >Сургалтын сертификатын жишээ (Демо)</span
+              >
+            </div>
+          </div>
+        </div>
+      </footer></template
+    >
+  </body>
+</html>

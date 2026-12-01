@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Үйлчилгээний нөхцөл | EduPulse</title>
+  <!-- Бичвэрийн Inter фонт болон цэсний дүрсийг fonts хавтсаас ачаална. -->
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="site-header.css">
+  <link rel="stylesheet" href="certificate.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="vote.css">
+  <script src="vote.js" defer></script>
+  <script src="site-header.js" defer></script>
+</head>
+<body>
+  <header id="ep-site-header">
+    <a class="ep-brand" href="../p01.html" aria-label="EduPulse нүүр хуудас">Edu<span>Pulse</span></a>
+    <nav aria-label="Үндсэн цэс">
+      <a href="../p01.html">Нүүр</a>
+      <a href="../p03.html">Сургалтууд</a>
+      <a href="../p13.html">Үнэ</a>
+      <a href="../p19.html">Тохиргоо</a>
+      <a href="../p07.html">Миний сургалт</a>
+      <a href="../p16.html">Нийгэмлэг</a>
+      <a href="../p23.html">Тусламж</a>
+    </nav>
+    <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих" hidden>
+      <optgroup label="Lab 5">
+        <option value="p26.html" selected>Үйлчилгээний нөхцөл</option>
+        <option value="p27.html">Нууцлалын бодлого</option>
+        <option value="p28.html">Холбоо барих</option>
+        <option value="index.html">Жишээ сертификат</option>
+        <option value="p30.html">Нууц үг сэргээх</option>
+      </optgroup>
+      <optgroup label="EduPulse">
+        <option value="../p01.html">Нүүр</option>
+        <option value="../p02.html">Нэвтрэх, бүртгүүлэх</option>
+        <option value="../p03.html">Сургалтын каталог</option>
+        <option value="../p04.html">Сургалтын дэлгэрэнгүй</option>
+        <option value="../p05.html">Хичээлийн материал</option>
+        <option value="../p07.html">Миний сургалт</option>
+        <option value="../p08.html">Даалгавар, код шалгах</option>
+        <option value="../p09.html">Оюутны профайл</option>
+        <option value="../p10.html">Сагс</option>
+        <option value="../p11.html">Захиалгын амжилт</option>
+        <option value="../p12.html">Сургалтын аналитик</option>
+        <option value="../p13.html">Үнийн багц</option>
+        <option value="../p14.html">Төлбөр, нэхэмжлэх</option>
+        <option value="../p15.html">Сургалт үүсгэх</option>
+        <option value="../p16.html">Оюутны нийгэмлэг</option>
+        <option value="../p17.html">Багшийн самбар</option>
+        <option value="../p18.html">Сорил</option>
+        <option value="../p19.html">Хэрэглэгчийн тохиргоо</option>
+        <option value="../p20.html">Багшийн профайл</option>
+        <option value="../p21.html">Төслийн сан</option>
+        <option value="../p22.html">Хичээл үзэх</option>
+        <option value="../p23.html">Тусламж</option>
+        <option value="../p24.html">Мэдэгдэл</option>
+        <option value="../p25.html">Бидний тухай</option>
+      </optgroup>
+    </select>
+    <noscript>
+      <details class="lab-pages"><summary>Хуудсууд</summary><div>
+        <a href="p26.html">Үйлчилгээний нөхцөл</a>
+        <a href="p27.html">Нууцлалын бодлого</a>
+        <a href="p28.html">Холбоо барих</a>
+        <a href="index.html">Жишээ сертификат</a>
+        <a href="p30.html">Нууц үг сэргээх</a>
+        <a href="../index.html">EduPulse хуудсууд</a>
+      </div></details>
+    </noscript>
+    <button id="ep-theme-toggle" type="button" aria-label="Хар горим асаах" aria-pressed="false" hidden>
+      <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+    </button>
+    <a class="ep-cart" href="../p10.html" aria-label="Сагс" title="Сагс">
+      <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+      <span class="ep-cart-badge is-empty">0</span>
+    </a>
+    <button id="ep-account-btn" type="button" aria-label="Миний данс" popovertarget="ep-account-menu">
+      <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+    </button>
+    <div id="ep-account-menu" popover>
+      <a href="../p09.html">Нийтийн профайл</a>
+      <a href="../p07.html">Миний сургалт</a>
+      <a href="../p12.html">Суралцах аналитик</a>
+      <a href="../p14.html">Төлбөр, нэхэмжлэх</a>
+      <a href="../p19.html">Тохиргоо</a>
+      <a href="../p17.html">Багшийн самбар</a>
+      <a href="../p24.html">Мэдэгдэл, чат</a>
+      <a href="../p23.html">Тусламж</a>
+    </div>
+    <a class="ep-login" href="../p02.html">Нэвтрэх</a>
+  </header>
+
+<main class="terms-page">
+  <div class="terms-page-heading">
+    <div>
+      <p class="terms-eyebrow">EDUPULSE • БАРИМТ БИЧИГ</p>
+      <h1>Үйлчилгээний нөхцөл</h1>
+      <p class="terms-intro">EduPulse платформыг ашиглахын өмнө дараах нөхцөлтэй танилцана уу.</p>
+    </div>
+    <a class="terms-back-link" href="../p02.html"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Бүртгэл рүү буцах</a>
+  </div>
+  <div class="terms-layout">
+    <aside class="document-aside">
+      <section class="vote" aria-labelledby="vote-question">
+        <h2 id="vote-question">Нөхцөлийг ямар хэлбэрээр унших вэ?</h2>
+        <div class="vote-options">
+          <button class="vote-option" type="button" aria-label="Товч хураангуй сонголтод санал нэмэх">
+            <img src="images/brief.png" width="64" height="64" alt="">
+            <strong>Товч хураангуй</strong>
+            <span>Гол заалтуудыг нэг дороос харах.</span>
+          </button>
+          <button class="vote-option" type="button" aria-label="Бүрэн эх сонголтод санал нэмэх">
+            <img src="images/full.png" width="64" height="64" alt="">
+            <strong>Бүрэн эх</strong>
+            <span>Нөхцөлийг бүлэг бүрээр нь унших.</span>
+          </button>
+        </div>
+        <div class="vote-meter" aria-hidden="true"><span></span><span></span></div>
+        <div class="vote-results" aria-live="polite" aria-atomic="true">
+          <div>Товч хураангуй <b class="vote-value">0 санал · 50%</b></div>
+          <div>Бүрэн эх <b class="vote-value">0 санал · 50%</b></div>
+          <div>Нийт санал <b class="vote-total">0</b></div>
+        </div>
+        <button class="vote-reset" type="button">Дахин эхлүүлэх</button>
+        <p class="vote-note">Санал зөвхөн энэ хуудсанд түр хадгалагдана. Дахин ачаалахад тэглэгдэнэ.</p>
+      </section>
+    <nav class="terms-sidebar" aria-label="Үйлчилгээний нөхцөлийн бүлгүүд">
+      <h2>Үйлчилгээний нөхцөл</h2>
+      <a data-terms-nav href="#terms-general">НЭГ. ЕРӨНХИЙ ЗҮЙЛ</a>
+      <a data-terms-nav href="#terms-platform">ХОЁР. ВЭБ САЙТЫН АЖИЛЛАГАА</a>
+      <a data-terms-nav href="#terms-provider">ГУРАВ. ҮЙЛЧИЛГЭЭ ҮЗҮҮЛЭГЧИЙН ЭРХ, ҮҮРЭГ</a>
+      <a data-terms-nav href="#terms-student">ДӨРӨВ. СУРАЛЦАГЧИЙН ЭРХ, ҮҮРЭГ</a>
+      <a data-terms-nav href="#terms-account">ТАВ. СУРАЛЦАГЧИЙН БҮРТГЭЛ</a>
+      <a data-terms-nav href="#terms-payment">ЗУРГАА. СУРГАЛТ ХУДАЛДАН АВАХ, ТӨЛБӨР</a>
+      <a data-terms-nav href="#terms-privacy">ДОЛОО. МЭДЭЭЛЛИЙН НУУЦЛАЛ</a>
+      <a data-terms-nav href="#terms-disputes">НАЙМ. БУСАД НӨХЦӨЛ</a>
+    </nav>
+    </aside>
+    <article class="terms-content">
+      <p class="terms-demo-note"><strong>Демо загвар:</strong> Энэ нөхцөлийн текст нь жишээ бөгөөд хууль зүйн зөвлөгөө биш. Бодит үйлчилгээ эхлүүлэхийн өмнө байгууллагын мэдээлэл, төлбөр/буцаалтын бодлогоо нэмж мэргэжлийн хүнээр хянуулна уу.</p>
+
+      <section id="terms-general">
+        <h2>НЭГ. ЕРӨНХИЙ ЗҮЙЛ</h2>
+        <ol>
+          <li>Эдгээр нөхцөл нь EduPulse цахим сургалтын платформыг ашиглахтай холбоотой харилцааг зохицуулна.</li>
+          <li>Платформд бүртгүүлэх, сургалт үзэх болон бусад үйлчилгээг ашигласнаар хэрэглэгч эдгээр нөхцөлтэй танилцсанаа баталгаажуулна.</li>
+          <li>Үйлчилгээний агуулга, боломж нь платформын шинэчлэлээс хамааран өөрчлөгдөж болно.</li>
+        </ol>
+      </section>
+
+      <section id="terms-platform">
+        <h2>ХОЁР. ВЭБ САЙТЫН АЖИЛЛАГАА</h2>
+        <ol>
+          <li>EduPulse нь сургалтын цахим материал, хичээл болон суралцахтай холбоотой хэрэгслийг хэрэглэгчид хүргэнэ.</li>
+          <li>Техникийн үйлчилгээ, шинэчлэл болон платформын аюулгүй байдлын шалтгаанаар зарим боломж түр хугацаанд хязгаарлагдаж болно.</li>
+          <li>Хэрэглэгч платформыг хууль ёсны зорилгоор ашиглаж, системийн хэвийн ажиллагаанд саад учруулахгүй байна.</li>
+        </ol>
+      </section>
+
+      <section id="terms-provider">
+        <h2>ГУРАВ. ҮЙЛЧИЛГЭЭ ҮЗҮҮЛЭГЧИЙН ЭРХ, ҮҮРЭГ</h2>
+        <ol>
+          <li>Үйлчилгээ үзүүлэгч нь сургалтын агуулга, платформын хэвийн ажиллагааг боломжит хэмжээнд хангана.</li>
+          <li>Шинэчлэл, засвар үйлчилгээ хийх шаардлагатай бол хэрэглэгчдэд урьдчилан мэдээлэхийг зорино.</li>
+          <li>Сургалтын материал болон үйлчилгээний боломжид өөрчлөлт оруулах эрхтэй бөгөөд чухал өөрчлөлтийг хэрэглэгчдэд мэдэгдэнэ.</li>
+          <li>Хэрэглэгчийн мэдээллийг нууцлалын мэдэгдэл болон холбогдох хууль тогтоомжийн дагуу хамгаална.</li>
+        </ol>
+      </section>
+
+      <section id="terms-student">
+        <h2>ДӨРӨВ. СУРАЛЦАГЧИЙН ЭРХ, ҮҮРЭГ</h2>
+        <ol>
+          <li>Суралцагч сургалтын материалтай танилцах, үйлчилгээний талаар санал хүсэлт гаргах эрхтэй.</li>
+          <li>Хичээл үзэхэд шаардлагатай төхөөрөмж, программ болон интернетийн холболтоо өөрөө бүрдүүлнэ.</li>
+          <li>Хичээл, бичлэг, даалгаврыг зөвшөөрөлгүй хуулбарлах, нийтэд түгээх, худалдах болон бусдын эрхийг зөрчихийг хориглоно.</li>
+          <li>Бусдын бүртгэл, мэдээллийг зөвшөөрөлгүй ашиглахгүй бөгөөд нэвтрэх мэдээллээ хамгаална.</li>
+        </ol>
+      </section>
+
+      <section id="terms-account">
+        <h2>ТАВ. СУРАЛЦАГЧИЙН БҮРТГЭЛ</h2>
+        <ol>
+          <li>Бүртгүүлэхдээ үнэн зөв мэдээлэл оруулж, бүртгэлийн мэдээллээ шинэчилж байна.</li>
+          <li>Нэг хэрэглэгч өөрийн цахим шуудангаар бүртгэл үүсгэж, нэвтрэх мэдээллийн нууцлалыг хариуцна.</li>
+          <li>Бүртгэлээ бусдад шилжүүлэх, бусдын бүртгэлийг ашиглах болон зөвшөөрөлгүй хандахыг хориглоно.</li>
+          <li>Бүртгэлтэй холбоотой сэжигтэй үйлдэл илэрвэл хэрэглэгч тусламжийн төвд мэдэгдэнэ.</li>
+        </ol>
+      </section>
+
+      <section id="terms-payment">
+        <h2>ЗУРГАА. СУРГАЛТ ХУДАЛДАН АВАХ, ТӨЛБӨР</h2>
+        <ol>
+          <li>Сургалт худалдан авахаас өмнө хөтөлбөр, үнэ, багцад багтсан үйлчилгээтэй танилцана.</li>
+          <li>Төлбөрийн боломж, буцаалт болон цуцлалтын дэлгэрэнгүй нөхцөлийг тухайн сургалтын захиалгын үед тусад нь харуулна.</li>
+          <li>Төлбөрийн асуудал гарвал захиалгын мэдээллийн хамт тусламжийн төвд хандана.</li>
+        </ol>
+      </section>
+
+      <section id="terms-privacy">
+        <h2>ДОЛОО. МЭДЭЭЛЛИЙН НУУЦЛАЛ</h2>
+        <ol>
+          <li>Хувийн мэдээллийг бүртгэл, сургалтын явц болон хэрэглэгчийн хүсэлтийг боловсруулахад шаардлагатай хэмжээнд ашиглана.</li>
+          <li>Нууц үгээ бусдад дамжуулахгүй байх, нийтийн төхөөрөмжөөс гарсны дараа бүртгэлээс гарах нь хэрэглэгчийн үүрэг.</li>
+          <li>Мэдээлэл боловсруулахтай холбоотой дэлгэрэнгүйг Нууцлалын бодлогоос үзнэ.</li>
+        </ol>
+      </section>
+
+      <section id="terms-disputes">
+        <h2>НАЙМ. БУСАД НӨХЦӨЛ</h2>
+        <ol>
+          <li>Эдгээр нөхцөлтэй холбоотой асуулт, санал хүсэлтийг EduPulse-ийн тусламжийн төвд илгээнэ.</li>
+          <li>Нөхцөлд өөрчлөлт орсон тохиолдолд шинэчилсэн хувилбарыг энэ хуудсанд нийтэлнэ.</li>
+          <li>Маргааныг эхлээд харилцан зөвшилцөж шийдвэрлэхийг зорино. Шаардлагатай тохиолдолд холбогдох хууль тогтоомжийг баримтална.</li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</main>
+</body>
+</html>

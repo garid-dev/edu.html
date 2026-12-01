@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+<script>history.replaceState(null, '', '#p14');</script>
+<script src="../script.js" defer></script>
+<title>EduPulse - Billing Invoices</title>
+</head>
+<body>
+<div id="ep-app"></div>
+<div id="ep-toast" role="status" aria-live="polite"></div>
+<header id="ep-site-header">
+  <a class="ep-brand" href="p01.html" aria-label="EduPulse нүүр хуудас">Edu<span>Pulse</span></a>
+  <nav aria-label="Үндсэн цэс">
+    <a href="p01.html" data-ep-nav="01">Нүүр</a>
+    <a href="p03.html" data-ep-nav="03">Сургалтууд</a>
+    <a href="p13.html" data-ep-nav="13">Үнэ</a>
+    <a href="p19.html" data-ep-nav="19"></a>
+    <a href="p07.html" data-ep-nav="07">Миний сургалт</a>
+    <a href="p16.html" data-ep-nav="16">Нийгэмлэг</a>
+    <a href="p23.html" data-ep-nav="23"></a>
+  </nav>
+  <select id="ep-page-picker" aria-label="Бүх хуудас руу шилжих">
+    <option value="">Хуудас сонгох</option>
+  </select>
+  <button id="ep-theme-toggle" type="button" aria-label="Хар горим асаах" aria-pressed="false" title="Горим солих">
+    <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+  </button>
+  <a class="ep-cart" href="p10.html" data-ep-nav="10" aria-label="Сагс" title="Сагс">
+    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+    <span class="ep-cart-badge is-empty" data-ep-cart-badge>0</span>
+  </a>
+  <button id="ep-account-btn" type="button" aria-label="Миний данс" title="Миний данс" aria-haspopup="menu" aria-expanded="false">
+    <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+  </button>
+  <a class="ep-login" href="p02.html">Нэвтрэх</a>
+</header>
+<template data-page-id="14" data-label="Billing Invoices" data-title="EduPulse - Billing Invoices" data-body-class="bg-background font-body-md text-on-surface antialiased selection:bg-white selection:text-black"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-outline-variant"><div class="h-16 w-full px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg"><a class="flex items-center gap-space-sm focus:outline-none" href="#"><img alt="EduPulse Brand Logo" class="h-8 w-auto object-contain invert brightness-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDx-4835UXh4gcSlT3c9WK2FlTz2Fg2rzH3w9x6FDtDeUdRSgIJvBbyBdUw9XYRRN8D5DZeDCB6V0sFrYO3hkKa3aT2mQoPxRn9SNxkFZw16xMW3OjbzN22frTqK_fKX6InY54cOKSOWpwlC3JmrJFdYNPDg3V_SSYmFH_6uJZC6Zd2NmaXFYRBFSwi7OXPLAfqxKmdTc3H7RKAv6Kh9o3h98ZKvds_oa_gFMJpI8Ib69-ePQGBs-b1"/><span class="font-headline-sm text-headline-sm font-bold tracking-tight text-primary">EduPulse</span></a><div class="hidden lg:flex items-center bg-surface-container rounded-lg px-space-sm py-1.5 border border-outline-variant focus-within:border-white focus-within:ring-1 focus-within:ring-white transition-all"><select class="bg-transparent font-label-md text-label-md text-on-surface-variant focus:outline-none cursor-pointer pr-space-xs"><option class="bg-surface text-on-surface">Бүх ангилал</option><option class="bg-surface text-on-surface">Хөгжүүлэлт</option><option class="bg-surface text-on-surface">Дизайн</option><option class="bg-surface text-on-surface">Бизнес</option><option class="bg-surface text-on-surface">Мэдээллийн технологи</option></select><div class="h-4 w-px bg-outline-variant mx-space-xs"></div><span class="material-symbols-outlined text-outline text-[18px] mr-1">search</span><input class="bg-transparent font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none w-52 xl:w-64" placeholder="Хичээл, багш, ур чадвар хайх..." type="text"/></div></div><nav class="hidden xl:flex items-center gap-space-xs"><a class="font-label-md text-label-md text-on-surface-variant hover:text-white hover:bg-surface-container px-space-md py-space-xs rounded-lg transition-colors" data-path="nuur" href="#">Нүүр</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-white hover:bg-surface-container px-space-md py-space-xs rounded-lg transition-colors" data-path="surgaltuud" href="#">Сургалтууд</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-white hover:bg-surface-container px-space-md py-space-xs rounded-lg transition-colors" data-path="minii-surgalt" href="#">Миний сургалт</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-white hover:bg-surface-container px-space-md py-space-xs rounded-lg transition-colors" data-path="hicheel-uzeh" href="#">Хичээл үзэх</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-white hover:bg-surface-container px-space-md py-space-xs rounded-lg transition-colors" data-path="sambar" href="#">Самбар</a></nav><div class="flex items-center gap-space-sm"><div class="flex items-center gap-1.5 bg-surface-container border border-outline-variant px-space-sm py-1 rounded-full text-on-surface" title="Сүүлийн 7 хоног тасралтгүй суралцсан"><span class="material-symbols-outlined text-[18px] text-white">local_fire_department</span><span class="font-label-md text-label-md font-bold">7 хоног</span></div><button aria-label="Мэдэгдэл" class="relative p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-white transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 bg-white rounded-full ring-2 ring-surface"></span></button><div class="flex items-center gap-space-xs pl-space-xs cursor-pointer group"><img alt="Profile" class="w-8 h-8 rounded-full object-cover grayscale ring-1 ring-outline-variant group-hover:ring-white transition-all" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8cNPpjyEN-Z0-vxGmSnKAeU5rvBUcUCib2Y6wLm0WsndFfKT8jZHgifBtl1LUfFSiJRFfddHPrnOsKnVzpAK6Sq9-9DB60yoq_BlilfDdzmy1wGH7a8n3CX9gYd5OSNO6LLzVdVEitS_pbZWaEIuAmaXUfHBA1ig8_WsjszrndtukBOkcK_6Vy6tuqyH-5V9cVajaQ8ViXXNGoHxNVyoLawsUOFQ0BFNKV4-n6XzJPJgsaoRieDeQ"/><span class="material-symbols-outlined text-outline group-hover:text-on-surface text-[18px] transition-colors">expand_more</span></div></div></div></header><main class="w-full pt-16 bg-background min-h-[calc(100vh-64px)]"><div class="flex flex-col w-full">
+<div class="w-full px-gutter-sm sm:px-gutter py-space-lg max-w-[1440px] mx-auto space-y-space-xl">
+<!-- Header Summary & Metas -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+<div class="space-y-space-xs">
+<div class="flex items-center gap-2">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-widest">Санхүү &amp; Төлбөр</span>
+<span class="w-1 h-1 rounded-full bg-outline"></span>
+<span class="font-label-caps text-label-caps text-primary uppercase">Дансны хяналт</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight font-extrabold">Төлбөр ба Нэхэмжлэх</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+          Таны захиалгын төлөв, дүн, сургалтын жагсаалт болон сонгосон төлбөрийн хэлбэрийг энд харуулна. И-Баримтын үйлчилгээ холбогдоогүй.
+        </p>
+</div>
+<div class="flex items-center gap-space-sm self-start lg:self-auto">
+<button class="flex items-center gap-2 bg-surface-container hover:bg-surface-container-high text-on-surface px-space-md py-2.5 rounded-lg transition-colors font-label-md text-label-md shadow-sm" id="exportStatementBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span>Хуулга татах (.CSV)</span>
+</button>
+<button class="flex items-center gap-2 bg-primary text-on-primary hover:opacity-90 px-space-md py-2.5 rounded-lg transition-opacity font-label-md text-label-md font-semibold shadow-sm" id="addCardBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">add_card</span>
+<span>Карт холбох</span>
+</button>
+</div>
+</div>
+<template id="card-dialog-template">
+  <dialog id="add-card-dialog" aria-labelledby="add-card-title">
+    <div class="card-content">
+      <div class="card-heading">
+        <h2 id="add-card-title">Банкны карт хадгалах</h2>
+        <button class="close-card" type="button" aria-label="Хаах">&times;</button>
+      </div>
+      <p class="card-hint">Картын төрлийг эхний 4 орноор танина.</p>
+      <form novalidate autocomplete="off">
+        <label for="demo-card-number">Картын эхний 4 орон</label>
+        <input id="demo-card-number" inputmode="numeric" maxlength="4" placeholder="4242" aria-describedby="card-brand demo-card-number-error" required autofocus>
+        <span id="card-brand" class="card-hint" aria-live="polite"></span>
+        <span id="demo-card-number-error" class="card-error" aria-live="polite"></span>
+        <fieldset>
+          <legend>Дуусах хугацаа</legend>
+          <div class="card-date">
+            <div>
+              <label for="card-month">Сар</label>
+              <input id="card-month" inputmode="numeric" placeholder="01–12" aria-describedby="card-month-error" required>
+              <span id="card-month-error" class="card-error" aria-live="polite"></span>
+            </div>
+            <div>
+              <label for="card-year">Жил</label>
+              <input id="card-year" inputmode="numeric" placeholder="ЖЖЖЖ" aria-describedby="card-year-error" required>
+              <span id="card-year-error" class="card-error" aria-live="polite"></span>
+            </div>
+          </div>
+        </fieldset>
+        <p class="card-result" role="status"></p>
+        <button class="card-continue" type="submit">Карт хадгалах</button>
+      </form>
+      <div class="saved-card-section">
+        <h3>Хадгалсан картууд</h3>
+        <div class="saved-card-list" aria-live="polite"></div>
+      </div>
+    </div>
+  </dialog>
+</template>
+<!-- Top KPI Cards & Metrics -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Card 1: Total Spent -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden group">
+<div class="flex items-start justify-between">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant">Нийт зарцуулалт</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+</div>
+</div>
+<div class="mt-4">
+<div class="font-headline-md text-headline-md font-bold text-primary tracking-tight" id="payment-total-spent">0₮</div>
+<div class="flex items-center gap-1.5 mt-1 font-label-md text-label-md text-on-surface-variant">
+<span class="text-primary font-medium" id="payment-order-count">0</span> нийт амжилттай сургалтын гүйлгээ
+          </div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span id="payment-last-date">Одоогоор амжилттай гүйлгээ алга</span>
+<span class="material-symbols-outlined text-[16px] text-outline">arrow_forward</span>
+</div>
+</div>
+<!-- Card 2: Active Plan -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden group">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant">Идэвхтэй сургалт</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-caps text-[10px] uppercase font-bold tracking-wider">Эрх</span>
+</div>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">verified</span>
+</div>
+</div>
+<div class="mt-4">
+<div class="font-headline-sm text-headline-sm font-bold text-primary" id="payment-enrollment-count">0 сургалт</div>
+<div class="flex items-center gap-1.5 mt-1 font-label-md text-label-md text-on-surface-variant">
+<span>Төлөгдсөн захиалгын эрх</span>
+</div>
+</div>
+<div class="mt-4 pt-3">
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 0%;" id="payment-enrollment-progress"></div>
+</div>
+<div class="flex justify-between items-center mt-2 font-label-md text-label-md text-on-surface-variant">
+<span>Нийт бүртгэгдсэн эрх</span>
+<span class="text-primary font-medium" id="payment-enrollment-total">0</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Primary Payment Method -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden group">
+<div class="flex items-start justify-between">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant">Сүүлийн төлбөрийн хэлбэр</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">Захиалга</span>
+</div>
+<div class="mt-4 flex items-center gap-3">
+<div class="w-12 h-8 rounded bg-surface-container flex items-center justify-center font-bold text-[13px] tracking-wider text-primary">
+            ТӨЛБӨР
+          </div>
+<div>
+<div class="font-title-md text-title-md text-primary font-semibold" id="payment-last-method">Сонголт хийгдээгүй</div>
+<div class="font-label-md text-label-md text-on-surface-variant">Сүүлийн захиалгын мэдээлэл</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">credit_card</span> Төлбөрийн түүхээс
+          </span>
+<span class="text-primary font-medium">Хадгалагдсан</span>
+</div>
+</div>
+<!-- Card 4: Linked Gateways (QPay) -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden group">
+<div class="flex items-start justify-between">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant">Захиалгын төлөв</span>
+<div class="w-2 h-2 rounded-full bg-primary" title="Захиалгын мэдээлэл"></div>
+</div>
+<div class="mt-4 flex items-center gap-3">
+<div class="w-12 h-8 rounded bg-surface-container flex items-center justify-center font-black text-[12px] tracking-tighter text-primary">
+            ORD
+          </div>
+<div>
+<div class="font-title-md text-title-md text-primary font-semibold">Захиалгын бүртгэл</div>
+<div class="font-label-md text-label-md text-on-surface-variant">Хэрэглэгчийн түүхээс</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between font-label-md text-label-md text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">chevron_forward</span> Төлбөрийн төлөв
+          </span>
+<span class="text-primary font-mono text-[11px]">Захиалгын дугаар</span>
+</div>
+</div>
+</div>
+<!-- Main Content Workspace (Split Layout) -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- Left (Col 1-8): Transaction History and Invoices -->
+<div class="xl:col-span-8 space-y-space-md">
+<!-- Controls & Filter Toolbar -->
+<div class="bg-surface-container-low rounded-xl p-space-sm sm:p-space-md flex flex-col md:flex-row gap-space-sm md:items-center justify-between shadow-sm">
+<div class="flex items-center gap-2">
+<button class="filter-btn active bg-primary text-on-primary px-3 py-1.5 rounded font-label-md text-label-md font-semibold transition-all" type="button" data-order-status="" aria-pressed="true">Бүгд</button>
+<button class="filter-btn bg-surface-container text-on-surface-variant hover:text-primary px-3 py-1.5 rounded font-label-md text-label-md font-medium transition-all" type="button" data-order-status="paid" aria-pressed="false">Төлөгдсөн</button>
+<button class="filter-btn bg-surface-container text-on-surface-variant hover:text-primary px-3 py-1.5 rounded font-label-md text-label-md font-medium transition-all" type="button" data-order-status="pending" aria-pressed="false">Хүлээгдэж буй</button>
+</div>
+<div class="flex items-center gap-2">
+<div class="relative w-full md:w-56">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full bg-surface-container text-on-surface placeholder:text-outline font-body-sm text-body-sm pl-8 pr-3 py-1.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" id="searchInvoiceInput" placeholder="Нэхэмжлэх, нэрээр хайх..." type="text"/>
+</div>
+<button class="p-2 bg-surface-container text-on-surface-variant hover:text-primary rounded-lg transition-colors" title="Шүүлтүүр" type="button">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+</div>
+</div>
+<!-- Transactions Table Container -->
+<div class="bg-surface-container-low rounded-xl shadow-sm overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead class="bg-surface-container text-on-surface-variant font-label-caps text-label-caps uppercase tracking-wider">
+<tr>
+<th class="py-3.5 px-4 font-semibold" scope="col">Нэхэмжлэх / Огноо</th>
+<th class="py-3.5 px-4 font-semibold" scope="col">Сургалтын хөтөлбөр</th>
+<th class="py-3.5 px-4 font-semibold" scope="col">Хэлбэр</th>
+<th class="py-3.5 px-4 font-semibold" scope="col">Төлөв</th>
+<th class="py-3.5 px-4 font-semibold text-right" scope="col">Дүн</th>
+<th class="py-3.5 px-4 font-semibold text-center" scope="col">И-Баримт</th>
+<th class="py-3.5 px-4 font-semibold text-right" scope="col">Үйлдэл</th>
+</tr>
+</thead>
+<tbody class="text-on-surface divide-y divide-surface-container" hidden id="transactionTableBody">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container/50 transition-colors">
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="font-title-md text-[14px] font-bold text-primary font-mono">#INV-2025-089</div>
+<div class="text-on-surface-variant font-label-md text-[11px] mt-0.5">2025.02.14 • 14:32</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-primary line-clamp-1 max-w-[210px]">Бүрэн хэмжээний AI Систем Хөгжүүлэлт</div>
+<div class="text-on-surface-variant font-label-md text-[11px]">8 долоо хоног • Сертификаттай</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">credit_card</span>
+<span class="font-label-md text-label-md">TDB Visa</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 bg-surface-container px-2 py-0.5 rounded text-primary font-label-caps text-[11px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Төлөгдсөн
+                    </span>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap font-mono font-bold text-primary">
+                    ₮ 590,000
+                  </td>
+<td class="py-4 px-4 text-center whitespace-nowrap">
+<div class="inline-flex flex-col items-center">
+<span class="font-mono text-xs text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded" title="Сугалааны дугаар: 94821034">
+                        № 94821034
+                      </span>
+<span class="font-label-caps text-[9px] text-outline mt-0.5">Сугалаа баталгаажсан</span>
+</div>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap">
+<button class="inline-flex items-center gap-1 text-on-surface hover:text-primary bg-surface-container hover:bg-surface-container-high px-2.5 py-1.5 rounded text-label-md font-medium transition-colors shadow-sm" onclick="downloadInvoice('INV-2025-089')" title="PDF татах" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>PDF</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container/50 transition-colors">
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="font-title-md text-[14px] font-bold text-primary font-mono">#INV-2025-064</div>
+<div class="text-on-surface-variant font-label-md text-[11px] mt-0.5">2025.01.20 • 09:15</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-primary line-clamp-1 max-w-[210px]">EduPulse PRO Annual Membership</div>
+<div class="text-on-surface-variant font-label-md text-[11px]">1 жилийн нэвтрэх эрх</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">qr_code_2</span>
+<span class="font-label-md text-label-md">QPay</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 bg-surface-container px-2 py-0.5 rounded text-primary font-label-caps text-[11px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Төлөгдсөн
+                    </span>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap font-mono font-bold text-primary">
+                    ₮ 1,200,000
+                  </td>
+<td class="py-4 px-4 text-center whitespace-nowrap">
+<div class="inline-flex flex-col items-center">
+<span class="font-mono text-xs text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">
+                        № 81290344
+                      </span>
+<span class="font-label-caps text-[9px] text-outline mt-0.5">Бүртгэгдсэн</span>
+</div>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap">
+<button class="inline-flex items-center gap-1 text-on-surface hover:text-primary bg-surface-container hover:bg-surface-container-high px-2.5 py-1.5 rounded text-label-md font-medium transition-colors shadow-sm" onclick="downloadInvoice('INV-2025-064')" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>PDF</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container/50 transition-colors">
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="font-title-md text-[14px] font-bold text-primary font-mono">#INV-2024-412</div>
+<div class="text-on-surface-variant font-label-md text-[11px] mt-0.5">2024.11.18 • 18:40</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-primary line-clamp-1 max-w-[210px]">Ахисан шатны UX Архитектур &amp; Систем</div>
+<div class="text-on-surface-variant font-label-md text-[11px]">Бүтээгдэхүүний дизайн</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">credit_card</span>
+<span class="font-label-md text-label-md">TDB Visa</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 bg-surface-container px-2 py-0.5 rounded text-primary font-label-caps text-[11px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Төлөгдсөн
+                    </span>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap font-mono font-bold text-primary">
+                    ₮ 450,000
+                  </td>
+<td class="py-4 px-4 text-center whitespace-nowrap">
+<div class="inline-flex flex-col items-center">
+<span class="font-mono text-xs text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">
+                        № 65091244
+                      </span>
+<span class="font-label-caps text-[9px] text-outline mt-0.5">Бүртгэгдсэн</span>
+</div>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap">
+<button class="inline-flex items-center gap-1 text-on-surface hover:text-primary bg-surface-container hover:bg-surface-container-high px-2.5 py-1.5 rounded text-label-md font-medium transition-colors shadow-sm" onclick="downloadInvoice('INV-2024-412')" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>PDF</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container/50 transition-colors">
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="font-title-md text-[14px] font-bold text-primary font-mono">#INV-2024-308</div>
+<div class="text-on-surface-variant font-label-md text-[11px] mt-0.5">2024.08.05 • 11:22</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-primary line-clamp-1 max-w-[210px]">TypeScript &amp; Clean Architecture Masterclass</div>
+<div class="text-on-surface-variant font-label-md text-[11px]">Практик кодинг воркшоп</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">account_balance</span>
+<span class="font-label-md text-label-md">Дансны шилжүүлэг</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 bg-surface-container px-2 py-0.5 rounded text-primary font-label-caps text-[11px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Төлөгдсөн
+                    </span>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap font-mono font-bold text-primary">
+                    ₮ 240,000
+                  </td>
+<td class="py-4 px-4 text-center whitespace-nowrap">
+<div class="inline-flex flex-col items-center">
+<span class="font-mono text-xs text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">
+                        № 33190287
+                      </span>
+<span class="font-label-caps text-[9px] text-outline mt-0.5">Бүртгэгдсэн</span>
+</div>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap">
+<button class="inline-flex items-center gap-1 text-on-surface hover:text-primary bg-surface-container hover:bg-surface-container-high px-2.5 py-1.5 rounded text-label-md font-medium transition-colors shadow-sm" onclick="downloadInvoice('INV-2024-308')" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>PDF</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="bg-surface-container px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-on-surface-variant font-label-md text-label-md">
+<span>Нийт 4 гүйлгээ харуулж байна</span>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded hover:bg-surface-container-high disabled:opacity-40" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-primary font-semibold">1</span>
+<button class="p-1 rounded hover:bg-surface-container-high disabled:opacity-40" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- E-Barimt Verification Notice Card -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col sm:flex-row gap-space-md items-start sm:items-center justify-between shadow-sm">
+<div class="flex items-start gap-3">
+<div class="p-2.5 rounded-lg bg-surface-container text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">receipt_long</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-primary font-semibold">И-Баримтын үйлчилгээ</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xl mt-0.5">
+                Татварын И-Баримт илгээх үйлчилгээ одоогоор холбогдоогүй.
+              </p>
+</div>
+</div>
+<button class="whitespace-nowrap bg-surface-container text-on-surface-variant px-space-md py-2 rounded-lg font-label-md text-label-md transition-colors shadow-sm" disabled type="button">
+            Баримт шалгах үйлчилгээ холбогдоогүй
+          </button>
+</div>
+</div>
+<!-- Right (Col 9-12): Organization Invoice Request Form -->
+<div class="xl:col-span-4 space-y-space-md">
+<div class="bg-surface-container-low rounded-xl p-space-md shadow-sm relative">
+<div class="flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-primary text-[20px]">domain</span>
+<h3 class="font-title-md text-title-md text-primary font-bold">Байгууллагын нэхэмжлэх хүсэх</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+            Байгууллагын нэхэмжлэх хүсэлтийн мэдээллийг серверт хадгална. Бодит нэхэмжлэх болон имэйл илгээх үйлчилгээ холбогдоогүй.
+          </p>
+<form class="space-y-space-sm" id="orgInvoiceForm" onsubmit="event.preventDefault(); submitOrgInvoice();">
+<!-- Register Number Input -->
+<div class="space-y-1">
+<label class="font-label-caps text-label-caps uppercase text-on-surface-variant flex justify-between">
+<span>Компанийн Регистрийн дугаар *</span>
+<span class="text-outline lowercase">жишээ: 1234567</span>
+</label>
+<div class="relative">
+<input class="w-full bg-surface-container text-on-surface placeholder:text-outline font-body-sm text-body-sm px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner uppercase tracking-wider" id="orgRegisterInput" maxlength="10" placeholder="7 эсвэл 8 оронтой тоо" required="" type="text"/>
+<button class="absolute right-1.5 top-1/2 -translate-y-1/2 bg-surface-container-high hover:bg-surface-bright text-on-surface text-[11px] font-label-md px-2 py-1 rounded transition-colors" id="lookupTaxBtn" type="button">
+                  Шалгах
+                </button>
+</div>
+</div>
+<!-- Organization Name -->
+<div class="space-y-1">
+<label class="font-label-caps text-label-caps uppercase text-on-surface-variant">Байгууллагын албан ёсны нэр *</label>
+<input class="w-full bg-surface-container text-on-surface placeholder:text-outline font-body-sm text-body-sm px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" id="orgNameInput" placeholder="Жишээ: Ай Ти Экспертс ХХК" required="" type="text"/>
+</div>
+<!-- Target Course or Plan Selection -->
+<div class="space-y-1">
+<label class="font-label-caps text-label-caps uppercase text-on-surface-variant">Сургалт / Үйлчилгээ сонгох *</label>
+<select class="w-full bg-surface-container text-on-surface font-body-sm text-body-sm px-3 py-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner cursor-pointer" id="courseSelect">
+<option value="590000">Бүрэн хэмжээний AI Систем Хөгжүүлэлт (₮ 590,000)</option>
+<option value="1200000">EduPulse PRO Annual Team License (₮ 1,200,000)</option>
+<option value="450000">Ахисан шатны UX Архитектур (₮ 450,000)</option>
+<option value="240000">TypeScript Enterprise Patterns (₮ 240,000)</option>
+<option value="custom">Байгууллагын тусгай багц сургалт (Тусгай дүн)</option>
+</select>
+</div>
+<!-- Official Email -->
+<div class="space-y-1">
+<label class="font-label-caps text-label-caps uppercase text-on-surface-variant">Санхүүгийн холбогдох имэйл *</label>
+<input class="w-full bg-surface-container text-on-surface placeholder:text-outline font-body-sm text-body-sm px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" id="orgEmailInput" placeholder="finance@company.mn" required="" type="email"/>
+</div>
+<!-- Phone Number -->
+<div class="space-y-1">
+<label class="font-label-caps text-label-caps uppercase text-on-surface-variant">Холбоо барих утас</label>
+<input class="w-full bg-surface-container text-on-surface placeholder:text-outline font-body-sm text-body-sm px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" placeholder="+976 9911-XXXX" type="tel"/>
+</div>
+<!-- Notes -->
+<div class="space-y-1">
+<label class="font-label-caps text-label-caps uppercase text-on-surface-variant">Нэмэлт тайлбар (Нэхэмжлэх дээр бичигдэх)</label>
+<textarea class="w-full bg-surface-container text-on-surface placeholder:text-outline font-body-sm text-body-sm px-3.5 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner resize-none" placeholder="Гэрээний дугаар эсвэл хэлтсийн нэр гэх мэт..." rows="2"></textarea>
+</div>
+<!-- Submit Button -->
+<div class="pt-2">
+<button class="w-full bg-primary hover:opacity-90 text-on-primary py-3 rounded-lg font-title-md text-title-md font-bold transition-opacity flex items-center justify-center gap-2 shadow-md" id="submitInvoiceBtn" type="submit">
+<span class="material-symbols-outlined text-[20px]">send</span>
+<span>Нэхэмжлэх хүсэлт илгээх</span>
+</button>
+</div>
+</form>
+<!-- Feedback Alert -->
+<div class="hidden mt-3 p-3 bg-surface-container rounded-lg flex items-center gap-2.5 text-primary font-body-sm text-body-sm" id="formSuccessToast">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+<span>Хүсэлт хадгалагдлаа. Бодит нэхэмжлэх имэйлээр илгээгдээгүй.</span>
+</div>
+</div>
+<!-- Help & Finance FAQ Widget -->
+<div class="bg-surface-container-low rounded-xl p-space-md space-y-3 shadow-sm">
+<div class="font-title-md text-title-md text-primary font-semibold flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">help_outline</span>
+<span>Санхүүгийн түгээмэл асуулт</span>
+</div>
+<div class="space-y-2 text-on-surface-variant font-body-sm text-body-sm">
+<details class="group bg-surface-container rounded-lg p-2.5 cursor-pointer">
+<summary class="font-medium text-on-surface flex justify-between items-center list-none select-none">
+<span>И-Баримт хэзээ илгээгдэх вэ?</span>
+<span class="material-symbols-outlined text-[18px] group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<p class="mt-2 text-[12px] text-on-surface-variant leading-relaxed">
+                Төлбөрийн provider болон татварын системийн холболт хийгдээгүй тул И-Баримт хараахан үүсэхгүй.
+              </p>
+</details>
+<details class="group bg-surface-container rounded-lg p-2.5 cursor-pointer">
+<summary class="font-medium text-on-surface flex justify-between items-center list-none select-none">
+<span>Байгууллагын гэрээ хийх боломжтой юу?</span>
+<span class="material-symbols-outlined text-[18px] group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<p class="mt-2 text-[12px] text-on-surface-variant leading-relaxed">
+                Тийм, 5-аас дээш ажилтанд зориулсан сургалтын төлбөрт байгууллагын хамтын ажиллагааны тусгай гэрээ байгуулан хамтран ажиллана.
+              </p>
+</details>
+</div>
+<div class="pt-1 flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>Санхүүгийн алба:</span>
+<a class="text-primary hover:underline font-mono" href="mailto:billing@edupulse.mn">billing@edupulse.mn</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main><footer class="w-full bg-surface-container-lowest border-t border-outline-variant text-on-surface-variant py-space-xl"><div class="w-full px-gutter"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-xl mb-space-xl"><div class="lg:col-span-2 space-y-space-sm"><div class="flex items-center gap-space-sm"><img alt="EduPulse Brand Logo" class="h-7 w-auto object-contain invert brightness-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDx-4835UXh4gcSlT3c9WK2FlTz2Fg2rzH3w9x6FDtDeUdRSgIJvBbyBdUw9XYRRN8D5DZeDCB6V0sFrYO3hkKa3aT2mQoPxRn9SNxkFZw16xMW3OjbzN22frTqK_fKX6InY54cOKSOWpwlC3JmrJFdYNPDg3V_SSYmFH_6uJZC6Zd2NmaXFYRBFSwi7OXPLAfqxKmdTc3H7RKAv6Kh9o3h98ZKvds_oa_gFMJpI8Ib69-ePQGBs-b1"/><span class="font-headline-sm text-headline-sm font-bold text-white">EduPulse</span></div><p class="font-body-sm text-body-sm max-w-sm">Дэлхийн түвшний мэдлэг, практикт суурилсан ур чадварыг Монгол залууст олгох интерактив онлайн сургалтын нэгдсэн талбар.</p><div class="flex items-center gap-space-sm pt-space-xs"><span class="p-2 bg-surface-container border border-outline-variant rounded-lg text-on-surface-variant cursor-pointer hover:bg-white hover:text-black transition-colors material-symbols-outlined text-[18px]">school</span><span class="p-2 bg-surface-container border border-outline-variant rounded-lg text-on-surface-variant cursor-pointer hover:bg-white hover:text-black transition-colors material-symbols-outlined text-[18px]">forum</span><span class="p-2 bg-surface-container border border-outline-variant rounded-lg text-on-surface-variant cursor-pointer hover:bg-white hover:text-black transition-colors material-symbols-outlined text-[18px]">cast_for_education</span></div></div><div><h4 class="font-title-md text-title-md text-white mb-space-md font-bold">Сургалтын хөтөлбөр</h4><ul class="space-y-space-xs font-body-sm text-body-sm"><li><a class="hover:text-white transition-colors" href="#">Вэб хөгжүүлэлт</a></li><li><a class="hover:text-white transition-colors" href="#">Өгөгдлийн шинжилгээ</a></li><li><a class="hover:text-white transition-colors" href="#">UI/UX бүтээгдэхүүний дизайн</a></li><li><a class="hover:text-white transition-colors" href="#">Хиймэл оюун &amp; ML</a></li><li><a class="hover:text-white transition-colors" href="#">Бизнес &amp; Маркетинг</a></li></ul></div><div><h4 class="font-title-md text-title-md text-white mb-space-md font-bold">Платформ</h4><ul class="space-y-space-xs font-body-sm text-body-sm"><li><a class="hover:text-white transition-colors" href="#">Бидний тухай</a></li><li><a class="hover:text-white transition-colors" href="#">Багшлах хүсэлт гаргах</a></li><li><a class="hover:text-white transition-colors" href="#">Байгууллагын сургалт</a></li><li><a class="hover:text-white transition-colors" href="#">Сертификат баталгаажуулалт</a></li><li><a class="hover:text-white transition-colors" href="#">Үнийн санал</a></li></ul></div><div><h4 class="font-title-md text-title-md text-white mb-space-md font-bold">Тусламж &amp; Хууль эрх зүй</h4><ul class="space-y-space-xs font-body-sm text-body-sm"><li><a class="hover:text-white transition-colors" href="#">Түгээмэл асуултууд</a></li><li><a class="hover:text-white transition-colors" href="#">Холбоо барих</a></li><li><a class="hover:text-white transition-colors" href="#">Үйлчилгээний нөхцөл</a></li><li><a class="hover:text-white transition-colors" href="#">Нууцлалын бодлого</a></li></ul></div></div><div class="pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md font-body-sm text-body-sm border-t border-outline-variant"><p>© 2025 EduPulse Academy. Бүх эрх хуулиар хамгаалагдсан.</p><div class="flex items-center gap-space-lg font-label-md text-label-md"><span class="flex items-center gap-1 text-white"><span class="material-symbols-outlined text-[16px]">verified</span>Сургалтын сертификатын жишээ (Демо)</span></div></div></div></footer></template>
+</body>
+</html>

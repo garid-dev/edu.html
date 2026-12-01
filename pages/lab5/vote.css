@@ -1,0 +1,42 @@
+.vote {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+.vote h2, .terms-content .vote h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.vote-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vote button { cursor: pointer; font: inherit; color: var(--text); }
+.vote-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-top: 3px solid #2563eb;
+  border-radius: 8px;
+  text-align: left;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.vote-option:nth-child(2) { border-top-color: #16816c; }
+.vote-option img { width: 48px; height: 48px; object-fit: contain; }
+.vote-option strong { line-height: 1.35; font-size: 14px; }
+.vote-option span, .vote .vote-note { color: var(--muted); font-size: 12px; }
+.vote button:hover { border-color: var(--link); }
+.vote button:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.vote-meter { display: flex; height: 9px; overflow: hidden; border-radius: 5px; margin: 15px 0 8px; }
+.vote-meter span { width: 50%; background: #2563eb; }
+.vote-meter span + span { background: #16816c; }
+.vote-results { font-size: 13px; }
+.vote-results div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 8px; }
+.vote-results div:last-child { margin-top: 6px; border-top: 1px solid var(--border); padding-top: 5px; }
+.vote-reset { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 5px 10px; margin-top: 10px; }
+.vote .vote-note { margin: 8px 0 0; }

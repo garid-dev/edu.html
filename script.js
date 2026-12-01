@@ -17,10 +17,8 @@
      1. Sandbox: track listeners and timers created by the active page
      --------------------------------------------------------------------- */
   var epActive = null;                                   // sandbox of the mounted page
-  var selectedCourseCategory = '';
-  var selectedCourseQuery = '';
-  var epQuizPaused = false;
-  var epQuizQuestion = 1;
+  var selectedCourseCategory = new URLSearchParams(location.search).get('category') || '';
+  var selectedCourseQuery = new URLSearchParams(location.search).get('q') || '';
   var epRealAdd = EventTarget.prototype.addEventListener;
   var epRealElementAdd = Element.prototype.addEventListener;
   var epRealRemove = EventTarget.prototype.removeEventListener;
@@ -149,6 +147,12 @@
       expose: ['handleAuthSubmit', 'togglePasswordVisibility', 'toggleAuthMode'],
       init: function (document) {
     let currentMode = 'login';
+    var resetEmail = window.sessionStorage.getItem('ep-reset-email');
+    if (resetEmail) {
+      var resetEmailInput = document.getElementById('input-email');
+      if (resetEmailInput) resetEmailInput.value = resetEmail;
+      window.sessionStorage.removeItem('ep-reset-email');
+    }
 
     function setAuthMode(mode) {
       currentMode = mode;
@@ -209,6 +213,12 @@
 
     document.getElementById('tab-login').addEventListener('click', () => setAuthMode('login'));
     document.getElementById('tab-signup').addEventListener('click', () => setAuthMode('signup'));
+    setAuthMode('login');
+
+    document.getElementById('auth-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      handleAuthSubmit();
+    });
 
     window.togglePasswordVisibility = togglePasswordVisibility;
     function togglePasswordVisibility() {
@@ -224,21 +234,119 @@
     }
 
     window.handleAuthSubmit = handleAuthSubmit;
-    function handleAuthSubmit() {
+    async function handleAuthSubmit() {
       const alert = document.getElementById('auth-alert');
-      // Өмнөх хуурамч амжилтын мессежийг API холбогдох хүртэл ашиглахгүй.
-      alert.textContent = currentMode === 'login'
-        ? 'ДЕМО: Нэвтрэх хүсэлт шалгагдсангүй. API холбогдоогүй тул та нэвтрээгүй, мэдээлэл илгээгдээгүй.'
-        : 'ДЕМО: Бүртгэлийн талбаруудыг шалгалаа. API холбогдоогүй тул бүртгэл үүсээгүй, мэдээлэл хадгалагдаагүй.';
-      alert.classList.remove('hidden');
+      const button = document.getElementById('btn-submit');
+      const email = document.getElementById('input-email').value.trim();
+      const password = document.getElementById('input-password').value;
+      const isSignup = currentMode === 'signup';
+      if (!alert || !button) return;
+
+      if (isSignup) {
+        const fullName = document.getElementById('input-fullname').value.trim();
+        if (!fullName) {
+          alert.textContent = 'Бүтэн нэрээ оруулна уу.';
+          alert.classList.remove('hidden');
+          document.getElementById('input-fullname').focus();
+          return;
+        }
+      }
+      if (!email) {
+        alert.textContent = 'Цахим шуудангаа оруулна уу.';
+        alert.classList.remove('hidden');
+        document.getElementById('input-email').focus();
+        return;
+      }
+      if (password.length < (isSignup ? 8 : 1)) {
+        alert.textContent = isSignup
+          ? 'Нууц үг хамгийн багадаа 8 тэмдэгттэй байна.'
+          : 'Нууц үгээ оруулна уу.';
+        alert.classList.remove('hidden');
+        document.getElementById('input-password').focus();
+        return;
+      }
+
+      button.disabled = true;
+      button.classList.add('is-loading');
+      button.innerHTML = '<span class="ep-auth-spinner" aria-hidden="true"></span><span>Боловсруулж байна...</span>';
+
+      try {
+        const response = await fetch(isSignup ? '/api/auth/register' : '/api/auth/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(isSignup
+            ? {
+                fullName: document.getElementById('input-fullname').value.trim(),
+                email: email,
+                password: password
+              }
+            : {
+                email: email,
+                password: password,
+                remember: document.getElementById('input-remember').checked
+              })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const message = data.error
+            || (response.status === 404 ? 'Энэ имэйл хаягаар бүртгэл олдсонгүй.'
+              : response.status === 401 ? 'Нууц үг буруу байна.'
+              : response.status === 400 ? 'Имэйл эсвэл нууц үгийн мэдээлэл буруу байна.'
+              : response.status === 429 ? 'Хэт олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.'
+              : 'Серверийн алдаа гарлаа. (HTTP ' + response.status + ')');
+          throw new Error(message);
+        }
+
+        currentUser = data.user;
+        await syncAuthHeader();
+        if (data.user) currentUser = data.user;
+        const localItems = readCart().filter(item => item.kind !== 'plan');
+        try {
+          if (localItems.length) await replaceServerCart(localItems);
+          else await refreshServerCart();
+          notify(isSignup ? 'Бүртгэл амжилттай үүслээ.' : 'Нэвтрэлт амжилттай.');
+        } catch (error) {
+          notify('Нэвтэрлээ. Сагсаа шинэчлэхэд алдаа гарлаа. ' + error.message);
+        }
+        await new Promise(function (resolve) { setTimeout(resolve, 500); });
+        afterLogin();
+        setTimeout(function () {
+          const greeting = document.querySelector('#dashboard-greeting');
+          if (greeting && data.user) {
+            const firstName = String(data.user.fullName || '').trim().split(/\s+/)[0];
+            greeting.textContent = 'Тавтай морил' + (firstName ? ', ' + firstName : '') + '! 👋';
+          }
+        }, 50);
+      } catch (error) {
+        const message = error instanceof TypeError
+          ? 'Сервертэй холбогдож чадсангүй. Сервер ажиллаж байгааг шалгана уу.'
+          : (error.message || 'Нэвтрэхэд тодорхойгүй алдаа гарлаа.');
+        alert.textContent = message;
+        alert.classList.remove('hidden');
+        notify(message);
+      } finally {
+        button.disabled = false;
+        button.classList.remove('is-loading');
+        button.innerHTML = isSignup
+          ? '<span>Бүртгүүлэх</span><span class="material-symbols-outlined text-[20px]">person_add</span>'
+          : '<span>Нэвтрэх</span><span class="material-symbols-outlined text-[20px]">arrow_forward</span>';
+      }
     }
 
     document.getElementById('link-forgot').addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
-      const alert = document.getElementById('auth-alert');
-      alert.textContent = 'ДЕМО: Нууц үг сэргээх API холбогдоогүй тул хүсэлт илгээгдсэнгүй.';
-      alert.classList.remove('hidden');
+      window.location.href = 'p30.html';
+    });
+
+    document.querySelectorAll('button').forEach((button) => {
+      if (/^(Google|GitHub)$/i.test(button.textContent.trim())) {
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          notify('Google болон GitHub нэвтрэлтийн provider тохируулаагүй байна.');
+        });
+      }
     });
 
     document.querySelectorAll('#auth-form + div + div button[type="button"]').forEach((button) => {
@@ -246,7 +354,7 @@
         event.stopPropagation();
         const provider = button.textContent.trim();
         const alert = document.getElementById('auth-alert');
-        alert.textContent = 'ДЕМО: ' + provider + ' нэвтрэлт холбогдоогүй тул нэвтрэх боломжгүй.';
+        alert.textContent = provider + ' нэвтрэлт одоогоор тохируулаагүй байна.';
         alert.classList.remove('hidden');
       });
     });
@@ -325,24 +433,11 @@
     });
   }
 
-  const timerElem = document.getElementById('countdown-timer');
-  if (timerElem) {
-    let seconds = 51725;
-    setInterval(() => {
-      if (seconds > 0) {
-        seconds--;
-        const d = Math.floor(seconds / (3600 * 24));
-        const h = Math.floor((seconds % (3600 * 24)) / 3600);
-        const m = Math.floor((seconds % 3600) / 60);
-        const s = seconds % 60;
-        timerElem.textContent = `0${d} өдөр ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      }
-    }, 1000);
-  }
       }
     },
+
     '05': {
-      expose: ['switchTab', 'toggleCompleted'],
+      expose: ['switchTab'],
       init: function (document) {
       window.switchTab = switchTab;
       function switchTab(tabId) {
@@ -362,26 +457,19 @@
         });
       }
 
-      window.toggleCompleted = toggleCompleted;
-      function toggleCompleted(btn) {
-        const isCompleted = btn.getAttribute('data-completed') === 'true';
-        if (!isCompleted) {
-          btn.setAttribute('data-completed', 'true');
-          btn.innerHTML = '<span class="material-symbols-outlined text-[19px]">verified</span><span>Амжилттай дууссан! ✔</span>';
-          btn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-300 transition-all shadow-xs text-xs font-bold';
-        } else {
-          btn.setAttribute('data-completed', 'false');
-          btn.innerHTML = '<span class="material-symbols-outlined text-[19px]">check_circle</span><span>Хичээл дуусгасан гэж тэмдэглэх</span>';
-          btn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-sm shadow-emerald-500/30 text-xs font-bold';
-        }
-      }
-
+      
       }
     },
     '07': {
       expose: [],
       init: function (document) {
-// (no script on this page)
+        if (currentUser) {
+          const greeting = document.getElementById('dashboard-greeting');
+          if (greeting) {
+            const firstName = String(currentUser.fullName || '').trim().split(/\s+/)[0];
+            greeting.textContent = 'Тавтай морил' + (firstName ? ', ' + firstName : '') + '! 👋';
+          }
+        }
       }
     },
     '08': {
@@ -389,38 +477,41 @@
       init: function (document) {
     window.runSandboxTests = runSandboxTests;
     function runSandboxTests() {
-      const btn = document.getElementById('testRunnerBtn');
-      const terminal = document.getElementById('terminalConsole');
-      const timer = document.getElementById('terminalTime');
-      
-      const originalText = btn.innerHTML;
-      btn.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span> Шалгаж байна...`;
-      btn.disabled = true;
-
-      terminal.innerHTML += `\n<p class="text-primary font-semibold">&gt; [${new Date().toLocaleTimeString()}] Triggering fresh CI/CD runner container...</p>`;
-      terminal.scrollTop = terminal.scrollHeight;
-
-      setTimeout(() => {
-        terminal.innerHTML += `<p class="text-outline">&gt; Spawning isolated Redis 7.2 instance...</p>`;
-        terminal.innerHTML += `<p class="text-on-surface">&gt; Concurrency check (Worker: 5): PASS [500 jobs / 0.89s]</p>`;
-        terminal.innerHTML += `<p class="text-primary font-bold">&gt; Finished: 12 unit tests, 0 leaks, 0 errors. Status: OK.</p>`;
-        terminal.scrollTop = terminal.scrollHeight;
-        
-        timer.innerText = `${Math.floor(Math.random() * 80 + 150)}ms runtime`;
-        btn.innerHTML = originalText;
-        btn.disabled = false;
-      }, 1200);
+      notify('Тусгаарлагдсан код ажиллуулах sandbox үйлчилгээ тохируулаагүй тул тест ажиллуулаагүй.');
     }
 
     window.submitAssignment = submitAssignment;
-    function submitAssignment() {
+    async function submitAssignment() {
       const toast = document.getElementById('successToast');
-      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
-      toast.classList.add('translate-y-0', 'opacity-100');
-
-      setTimeout(() => {
-        hideToast();
-      }, 6000);
+      if (!currentUser) {
+        notify('Даалгавар илгээхийн тулд эхлээд нэвтэрнэ үү.');
+        go('02', true);
+        return;
+      }
+      const button = document.getElementById('submitMentorBtn');
+      if (button) button.disabled = true;
+      try {
+        const response = await apiRequest('/api/assignments/task-queue-worker/submissions', {
+          method: 'POST',
+          body: JSON.stringify({
+            prUrl: document.getElementById('pr-url').value.trim(),
+            codeSnippet: document.getElementById('code-snippet').value
+          })
+        });
+        if (toast) {
+          const title = toast.querySelector('strong');
+          const detail = toast.querySelector('span.text-outline');
+          if (title) title.textContent = 'Даалгаврын хүсэлт хадгалагдлаа';
+          if (detail) detail.textContent = 'PR холбоос хадгалагдсан. Менторын хариу болон автомат шалгалт холбогдоогүй.';
+          toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+          toast.classList.add('translate-y-0', 'opacity-100');
+        }
+        notify(response.message + ' Кодын автомат шалгалт хийгдээгүй.');
+      } catch (error) {
+        notify(error.message);
+      } finally {
+        if (button) button.disabled = false;
+      }
     }
 
     window.hideToast = hideToast;
@@ -431,6 +522,11 @@
     }
 
     document.getElementById('runTestsBtn').addEventListener('click', runSandboxTests);
+    document.querySelectorAll('button').forEach(button => {
+      if (/^verify pr$/i.test(button.textContent.trim())) {
+        button.addEventListener('click', () => notify('GitHub API ашиглан PR шалгах үйлчилгээ тохируулаагүй байна.'));
+      }
+    });
   
       }
     },
@@ -485,85 +581,6 @@
   
       }
     },
-    '12': {
-      expose: [],
-      init: function (document) {
-  // Dynamic Heatmap Generation (52 weeks x 7 days)
-  (function initHeatmap() {
-    const grid = document.getElementById('heatmapGrid');
-    if (!grid) return;
-    
-    // Deterministic procedural weights to emulate authentic coding bursts
-    const intensityClasses = [
-      'bg-surface-container',       // 0: no commits
-      'bg-surface-container-high',  // 1: low
-      'bg-surface-container-highest',// 2: medium
-      'bg-on-surface-variant',      // 3: heavy
-      'bg-primary'                  // 4: super active
-    ];
-
-    const totalDays = 52 * 7;
-    let html = '';
-
-    for (let i = 0; i < totalDays; i++) {
-      // Create pattern clusters
-      let rand = Math.sin(i * 0.18) * 0.5 + Math.cos(i * 0.05) * 0.5;
-      let level = 0;
-      if (rand > 0.55) level = 4;
-      else if (rand > 0.3) level = 3;
-      else if (rand > 0.0) level = 2;
-      else if (rand > -0.3) level = 1;
-      else level = 0;
-
-      // Ensure some days in latest month are highly active
-      if (i > totalDays - 28 && Math.random() > 0.4) {
-        level = Math.max(level, 3);
-      }
-
-      html += `<div class="w-2.5 h-2.5 rounded-sm ${intensityClasses[level]} hover:scale-125 transition-transform cursor-pointer" title="Өдөр ${i + 1}: ${level * 3 + (level > 0 ? 1 : 0)} коммит"></div>`;
-    }
-
-    grid.innerHTML = html;
-  })();
-
-  // Toast notification helper
-  function showToast(msg) {
-    const toast = document.getElementById('toast');
-    const toastMsg = document.getElementById('toastMessage');
-    if (!toast || !toastMsg) return;
-
-    toastMsg.textContent = msg;
-    toast.classList.remove('translate-y-16', 'opacity-0');
-    toast.classList.add('translate-y-0', 'opacity-100');
-
-    setTimeout(() => {
-      toast.classList.add('translate-y-16', 'opacity-0');
-      toast.classList.remove('translate-y-0', 'opacity-100');
-    }, 3000);
-  }
-
-  // Interactive buttons
-  document.getElementById('exportPdfBtn')?.addEventListener('click', () => {
-    showToast('Сурлагын албан ёсны PDF тайлан татагдаж байна...');
-  });
-
-  document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
-    showToast('Аналитикийн түүхий өгөгдөл CSV хэлбэрээр татагдлаа.');
-  });
-
-  document.getElementById('shareLinkBtn')?.addEventListener('click', () => {
-    showToast('Баталгаажуулах линк санах ойд хуулагдлаа: edupulse.mn/verify/temuulen-482');
-  });
-
-  document.getElementById('copyPublicLinkBtn')?.addEventListener('click', () => {
-    showToast('Портфолио линк хуулагдлаа: edupulse.mn/profile/temuulen');
-  });
-
-  document.getElementById('linkedinShareBtn')?.addEventListener('click', () => {
-    showToast('LinkedIn сертификат баталгаажуулах хуудас руу шилжиж байна...');
-  });
-      }
-    },
     '13': {
       expose: [],
       init: function (document) {
@@ -584,19 +601,19 @@
         if (isYearly) {
           monthlyBtn.className = "px-space-md py-2 rounded-lg font-title-md text-title-md text-on-surface-variant hover:text-on-surface transition-all duration-200";
           yearlyBtn.className = "px-space-md py-2 rounded-lg font-title-md text-title-md text-on-primary bg-primary shadow-sm transition-all duration-200 flex items-center gap-space-xs";
-          premiumPrice.textContent = "₮4,800,000";
+          premiumPrice.textContent = "₮278,400";
           premiumPeriod.textContent = "/ жил";
-          ultraPrice.textContent = "₮6,240,000";
+          ultraPrice.textContent = "₮470,000";
           ultraPeriod.textContent = "/ жил";
-          ultraSubtext.textContent = "Сард ₮520,000 болж хэмнэгдэнэ";
+          ultraSubtext.textContent = "Сард ₮39,166 болж хэмнэгдэнэ";
           entPrice.textContent = "₮1,824,000";
           entPeriod.textContent = "/ хэрэглэгч / жил";
         } else {
           yearlyBtn.className = "px-space-md py-2 rounded-lg font-title-md text-title-md text-on-surface-variant hover:text-on-surface transition-all duration-200 flex items-center gap-space-xs";
           monthlyBtn.className = "px-space-md py-2 rounded-lg font-title-md text-title-md text-on-primary bg-primary shadow-sm transition-all duration-200";
-          premiumPrice.textContent = "₮500,000";
+          premiumPrice.textContent = "₮29,000";
           premiumPeriod.textContent = "/ сар";
-          ultraPrice.textContent = "₮650,000";
+          ultraPrice.textContent = "₮49,000";
           ultraPeriod.textContent = "/ сар";
           ultraSubtext.textContent = "Сар бүр төлөлт хийгдэх нөхцөлтэй";
           entPrice.textContent = "₮190,000";
@@ -645,27 +662,17 @@
       init: function (document) {
   window.downloadInvoice = downloadInvoice;
   function downloadInvoice(invoiceId) {
-    const originalText = event.currentTarget.innerHTML;
-    const button = event.currentTarget;
-    button.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">progress_activity</span><span>Татаж байна...</span>';
-    button.disabled = true;
-
-    setTimeout(() => {
-      button.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span><span>Татагдлаа</span>';
-      setTimeout(() => {
-        button.innerHTML = originalText;
-        button.disabled = false;
-      }, 1500);
-    }, 900);
+    notify('Жишээ нэхэмжлэх #' + invoiceId + '-ийн татах файл байхгүй.');
   }
 
   window.submitOrgInvoice = submitOrgInvoice;
-  function submitOrgInvoice() {
+  async function submitOrgInvoice() {
     const btn = document.getElementById('submitInvoiceBtn');
     const toast = document.getElementById('formSuccessToast');
     const regInput = document.getElementById('orgRegisterInput');
     const nameInput = document.getElementById('orgNameInput');
     const emailInput = document.getElementById('orgEmailInput');
+    const courseSelect = document.getElementById('courseSelect');
 
     if (!regInput.value || !nameInput.value || !emailInput.value) {
       return;
@@ -674,84 +681,240 @@
     btn.disabled = true;
     btn.innerHTML = '<span class="material-symbols-outlined text-[20px] animate-spin">progress_activity</span><span>Илгээж байна...</span>';
 
-    setTimeout(() => {
-      btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">done_all</span><span>Амжилттай илгээгдлээ</span>';
-      toast.classList.remove('hidden');
-      
-      setTimeout(() => {
-        btn.disabled = false;
-        btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">send</span><span>Нэхэмжлэх хүсэлт илгээх</span>';
-        document.getElementById('orgInvoiceForm').reset();
-        setTimeout(() => {
-          toast.classList.add('hidden');
-        }, 4000);
-      }, 2000);
-    }, 800);
+    try {
+      const response = await apiRequest('/api/org-invoices', {
+        method: 'POST',
+        body: JSON.stringify({
+          regNo: regInput.value.trim(),
+          orgName: nameInput.value.trim(),
+          email: emailInput.value.trim(),
+          plan: courseSelect ? courseSelect.options[courseSelect.selectedIndex].textContent : ''
+        })
+      });
+      btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">done_all</span><span>Хүсэлт хадгалагдлаа</span>';
+      if (toast) {
+        toast.textContent = response.message + ' Бодит нэхэмжлэх одоогоор үүсээгүй.';
+        toast.classList.remove('hidden');
+      }
+      notify(response.message + ' Бодит нэхэмжлэх үүсээгүй.');
+      document.getElementById('orgInvoiceForm').reset();
+    } catch (error) {
+      notify(error.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">send</span><span>Нэхэмжлэх хүсэлт илгээх</span>';
+    }
   }
 
-  // Interactive Tax Lookup Mock
   document.getElementById('lookupTaxBtn')?.addEventListener('click', function() {
-    const reg = document.getElementById('orgRegisterInput').value.trim();
-    const nameInput = document.getElementById('orgNameInput');
-    if (!reg) {
-      alert('Компанийн регистрийн дугаараа оруулна уу.');
-      return;
-    }
-    this.innerText = 'Хайж байна...';
-    setTimeout(() => {
-      this.innerText = 'Шалгах';
-      if (reg.length >= 7) {
-        nameInput.value = 'Монгол Тех Сервис ХХК (Татварт бүртгэлтэй)';
-      } else {
-        alert('Хүчинтэй регистрийн дугаар оруулна уу.');
-      }
-    }, 500);
+    notify('Татварын улсын бүртгэлийн lookup үйлчилгээ холбогдоогүй байна.');
   });
 
-  // Client Filter simulation
+  // Apply both the selected status and the search text to the same order rows.
   const filterBtns = document.querySelectorAll('.filter-btn');
+  const searchInput = document.getElementById('searchInvoiceInput');
+  function filterOrders() {
+    const query = (searchInput?.value || '').trim().toLowerCase();
+    const filter = document.querySelector('.filter-btn[aria-pressed="true"]')?.dataset.orderStatus || '';
+    document.querySelectorAll('#transactionTableBody tr[data-status]').forEach(row => {
+      row.hidden = Boolean((filter && row.dataset.status !== filter) || !row.textContent.toLowerCase().includes(query));
+    });
+  }
   filterBtns.forEach(btn => {
     btn.addEventListener('click', function() {
       filterBtns.forEach(b => {
+        b.setAttribute('aria-pressed', String(b === this));
         b.classList.remove('bg-primary', 'text-on-primary', 'font-semibold');
         b.classList.add('bg-surface-container', 'text-on-surface-variant', 'font-medium');
       });
       this.classList.remove('bg-surface-container', 'text-on-surface-variant', 'font-medium');
       this.classList.add('bg-primary', 'text-on-primary', 'font-semibold');
+      filterOrders();
     });
   });
 
-  // Real-time table search simulation
-  const searchInput = document.getElementById('searchInvoiceInput');
-  searchInput?.addEventListener('keyup', function(e) {
-    const query = e.target.value.toLowerCase();
-    const rows = document.querySelectorAll('#transactionTableBody tr');
-    rows.forEach(row => {
-      const text = row.innerText.toLowerCase();
-      if (text.includes(query)) {
-        row.style.display = '';
-      } else {
-        row.style.display = 'none';
-      }
-    });
-  });
+  searchInput?.addEventListener('input', filterOrders);
 
-  // Quick statements export
-  document.getElementById('exportStatementBtn')?.addEventListener('click', function() {
-    const btn = this;
-    const initial = btn.innerHTML;
-    btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span><span>Бэлтгэж байна...</span>';
-    setTimeout(() => {
-      btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">check</span><span>CSV бэлэн боллоо</span>';
-      setTimeout(() => {
-        btn.innerHTML = initial;
-      }, 1800);
-    }, 700);
+  document.getElementById('exportStatementBtn')?.addEventListener('click', async function() {
+    this.disabled = true;
+    try {
+      const { orders } = await apiRequest('/api/me/orders');
+      downloadCsv('edupulse-orders.csv', [
+        ['Захиалга', 'Огноо', 'Сургалт', 'Төлөв', 'Хэлбэр', 'Дүн (₮)'],
+        ...orders.map(order => [order.id, formatOrderDate(order.createdAt), order.courses,
+          order.status, formatPaymentMethod(order.paymentMethod), order.total])
+      ]);
+    } catch (error) { notify(error.message); }
+    finally { this.disabled = false; }
   });
 
   // Add Card trigger
-  document.getElementById('addCardBtn')?.addEventListener('click', function() {
-    alert('Карт холбох найдвартай төлбөрийн цонх нээгдэж байна. (3D Secure 2.0)');
+  const pageRoot = this;
+  document.getElementById('addCardBtn')?.addEventListener('click', function(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (pageRoot.querySelector('#add-card-dialog')) return;
+
+    const dialog = document.getElementById('card-dialog-template').content.firstElementChild.cloneNode(true);
+    pageRoot.appendChild(dialog);
+    const form = dialog.querySelector('form');
+    const numberInput = form.querySelector('#demo-card-number');
+    const monthInput = form.querySelector('#card-month');
+    const yearInput = form.querySelector('#card-year');
+    const brandLabel = form.querySelector('#card-brand');
+    const result = form.querySelector('.card-result');
+    const button = form.querySelector('.card-continue');
+    const savedCardList = dialog.querySelector('.saved-card-list');
+    const touched = new Set();
+
+    function cardBrand(firstFour) {
+      if (/^4/.test(firstFour)) return 'Visa';
+      const prefix = Number(firstFour);
+      if (/^5[1-5]/.test(firstFour) || (prefix >= 2221 && prefix <= 2720)) return 'Mastercard';
+      if (/^3[47]/.test(firstFour)) return 'American Express';
+      if (prefix >= 3528 && prefix <= 3589) return 'JCB';
+      return 'Other';
+    }
+
+    function cardBrandLabel(brand) {
+      return brand === 'Other' ? 'Бусад банкны карт' : brand;
+    }
+
+    function setError(input, message) {
+      input.setCustomValidity(message);
+      input.setAttribute('aria-invalid', String(Boolean(message)));
+      const error = dialog.querySelector('#' + input.id + '-error');
+      if (error.textContent !== message) error.textContent = message;
+    }
+
+    function expiryYear() {
+      const year = yearInput.value;
+      return year.length === 2 ? 2000 + Number(year) : Number(year);
+    }
+
+    function validate(submitting = false) {
+      const firstFour = numberInput.value;
+      const month = monthInput.value;
+      const year = yearInput.value;
+      const now = new Date();
+      const numberComplete = /^\d{4}$/.test(firstFour);
+      const monthValid = /^\d{1,2}$/.test(month) && Number(month) >= 1 && Number(month) <= 12;
+      const yearComplete = /^(\d{2}|\d{4})$/.test(year);
+      const brand = numberComplete ? cardBrandLabel(cardBrand(firstFour)) : '';
+      if (brandLabel.textContent !== brand) brandLabel.textContent = brand;
+
+      const checkNumber = submitting || touched.has(numberInput) || /\D/.test(firstFour);
+      setError(numberInput, checkNumber && !numberComplete ? 'Картын эхний 4 цифрийг оруулна уу.' : '');
+
+      // A single zero can still become 01–09 as the user types.
+      const checkMonth = submitting || touched.has(monthInput) || (month !== '' && month !== '0');
+      setError(monthInput, checkMonth && !monthValid ? 'Сарыг 01–12 хооронд оруулна уу.' : '');
+
+      const checkYear = submitting || touched.has(yearInput);
+      let yearError = '';
+      if ((!yearComplete && checkYear) || /\D/.test(year) || year.length > 4) {
+        yearError = 'Жилийг 2 эсвэл 4 оронтой оруулна уу.';
+      } else if (yearComplete && (year !== '20' || checkYear)) {
+        const fullYear = expiryYear();
+        if (fullYear < now.getFullYear() ||
+            (monthValid && fullYear === now.getFullYear() && Number(month) < now.getMonth() + 1)) {
+          yearError = 'Картын хугацаа дууссан байна. Сар, жилээ шалгана уу.';
+        } else if (fullYear > 2200) {
+          yearError = 'Карт дээрх дуусах жилийг шалгана уу.';
+        }
+      }
+      setError(yearInput, yearError);
+    }
+
+    form.addEventListener('input', function() {
+      result.textContent = '';
+      validate();
+    });
+    form.addEventListener('focusout', function(event) {
+      if (event.target.matches('input')) {
+        touched.add(event.target);
+        validate();
+      }
+    });
+    monthInput.addEventListener('paste', function(event) {
+      const pasted = event.clipboardData?.getData('text').trim();
+      const date = /^(\d{1,2})\s*\/\s*(\d{2}|\d{4})$/.exec(pasted);
+      if (!date) return;
+      event.preventDefault();
+      monthInput.value = date[1];
+      yearInput.value = date[2];
+      result.textContent = '';
+      validate();
+    });
+
+    async function refreshSavedCards() {
+      savedCardList.textContent = 'Уншиж байна…';
+      try {
+        const response = await apiRequest('/api/payment-methods');
+        savedCardList.replaceChildren();
+        if (!response.cards.length) {
+          savedCardList.textContent = 'Одоогоор хадгалсан карт алга.';
+          return;
+        }
+        response.cards.forEach(function(card) {
+          const item = document.createElement('p');
+          item.textContent = cardBrandLabel(card.brand) + ' · ' + (card.firstFour || '••••') + ' •••• •••• •••• · ' +
+            String(card.expiryMonth).padStart(2, '0') + '/' + card.expiryYear;
+          savedCardList.appendChild(item);
+        });
+      } catch (error) {
+        savedCardList.textContent = error.message;
+      }
+    }
+
+    form.addEventListener('submit', async function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (button.disabled) return;
+      validate(true);
+      const invalid = form.querySelector('input:invalid');
+      if (invalid) {
+        invalid.focus();
+        return;
+      }
+
+      const brand = cardBrand(numberInput.value);
+      button.disabled = true;
+      for (const input of [numberInput, monthInput, yearInput]) input.readOnly = true;
+      button.textContent = 'Хадгалж байна…';
+      result.textContent = '';
+      try {
+        await apiRequest('/api/payment-methods', {
+          method: 'POST',
+          body: JSON.stringify({
+            brand,
+            firstFour: numberInput.value,
+            expiryMonth: Number(monthInput.value),
+            expiryYear: expiryYear()
+          })
+        });
+        form.reset();
+        touched.clear();
+        validate();
+        result.textContent = cardBrandLabel(brand) + ' карт хадгалагдлаа.';
+        await refreshSavedCards();
+      } catch (error) {
+        result.textContent = error.message;
+      } finally {
+        for (const input of [numberInput, monthInput, yearInput]) input.readOnly = false;
+        button.disabled = false;
+        button.textContent = 'Карт хадгалах';
+      }
+    });
+
+    dialog.addEventListener('close', () => dialog.remove());
+    dialog.querySelector('.close-card').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', function(event) {
+      event.stopPropagation();
+      if (event.target === dialog) dialog.close();
+    });
+    refreshSavedCards();
+    dialog.showModal();
   });
       }
     },
@@ -769,7 +932,6 @@
       const stepCounter = document.getElementById('stepCounterText');
       const topPublishBtn = document.getElementById('topPublishBtn');
       const finalPublishBtn = document.getElementById('finalPublishBtn');
-      const saveDraftBtn = document.getElementById('saveDraftBtn');
 
       function updateStep(newStep) {
         if (newStep < 1 || newStep > totalSteps) return;
@@ -846,24 +1008,12 @@
         if (currentStep < totalSteps) {
           updateStep(currentStep + 1);
         } else {
-          alert('Сургалт амжилттай нийтлэгдлээ!');
+          finalPublishBtn.click();
         }
       });
 
       topPublishBtn.addEventListener('click', () => updateStep(4));
-      finalPublishBtn.addEventListener('click', () => {
-        alert('Баяр хүргэе! Сургалт амжилттай нийтлэгдэж суралцагчдад нээлттэй боллоо.');
-      });
-
-      saveDraftBtn.addEventListener('click', () => {
-        const originalText = saveDraftBtn.innerHTML;
-        saveDraftBtn.innerHTML = '<span class="material-symbols-outlined text-base">check</span> Хадгалагдлаа';
-        setTimeout(() => {
-          saveDraftBtn.innerHTML = originalText;
-        }, 1800);
-      });
     })();
-  
       }
     },
     '16': {
@@ -880,6 +1030,40 @@
     const closeBtn = document.getElementById('close-modal-btn');
     const cancelBtn = document.getElementById('cancel-modal-btn');
     const publishBtn = document.getElementById('publish-topic-btn');
+    const topicList = document.querySelector('main main');
+    const titleInput = modal && modal.querySelector('input[type="text"]');
+    const categoryInput = modal && modal.querySelector('select');
+    const bodyInput = modal && modal.querySelector('textarea');
+
+    function renderForumPost(post) {
+      const card = document.createElement('article');
+      card.className = 'bg-surface-container rounded-xl p-space-md shadow-sm';
+      const heading = document.createElement('h2');
+      heading.className = 'font-headline-sm text-headline-sm text-primary font-bold';
+      heading.textContent = post.title;
+      const meta = document.createElement('p');
+      meta.className = 'mt-1 text-xs text-outline';
+      meta.textContent = post.author + ' · ' + post.category + ' · ' + post.createdAt;
+      const body = document.createElement('p');
+      body.className = 'mt-3 text-on-surface-variant whitespace-pre-wrap';
+      body.textContent = post.body;
+      card.append(heading, meta, body);
+      return card;
+    }
+
+    async function loadForumPosts() {
+      if (!topicList) return;
+      const response = await apiRequest('/api/forum/posts');
+      topicList.querySelectorAll('article').forEach(article => article.remove());
+      if (!response.posts.length) {
+        const empty = document.createElement('p');
+        empty.className = 'p-space-md text-on-surface-variant';
+        empty.textContent = 'Одоогоор нийтлэл алга.';
+        topicList.appendChild(empty);
+        return;
+      }
+      response.posts.forEach(post => topicList.appendChild(renderForumPost(post)));
+    }
 
     function openModal() {
       if (!modal) return;
@@ -908,11 +1092,36 @@
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
     if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
     if (publishBtn) {
-      publishBtn.addEventListener('click', () => {
-        alert('Таны хэлэлцүүлэг амжилттай нийтлэгдлээ!');
-        closeModal();
+      publishBtn.addEventListener('click', async () => {
+        if (!currentUser) {
+          notify('Нийтлэл оруулахын тулд эхлээд нэвтэрнэ үү.');
+          go('02', true);
+          return;
+        }
+        publishBtn.disabled = true;
+        try {
+          await apiRequest('/api/forum/posts', {
+            method: 'POST',
+            body: JSON.stringify({
+              title: titleInput ? titleInput.value.trim() : '',
+              category: categoryInput ? categoryInput.value : 'general',
+              body: bodyInput ? bodyInput.value.trim() : ''
+            })
+          });
+          if (titleInput) titleInput.value = '';
+          if (bodyInput) bodyInput.value = '';
+          closeModal();
+          await loadForumPosts();
+          notify('Нийтлэл серверт хадгалагдлаа.');
+        } catch (error) {
+          notify(error.message);
+        } finally {
+          publishBtn.disabled = false;
+        }
       });
     }
+
+    loadForumPosts().catch(error => notify(error.message));
 
     // Modal background click close
     if (modal) {
@@ -958,86 +1167,135 @@
   })();
       }
     },
-    '17': {
-      expose: [],
-      init: function (document) {
-// (no script on this page)
-      }
-    },
-    '18': {
-      expose: ['toggleFlag', 'selectOption', 'clearCurrentSelection', 'reportIssue'],
-      init: function (document) {
-    // Live Countdown Timer
-    epQuizPaused = false;
-    epQuizQuestion = 1;
-    let totalSeconds = 24 * 60 + 18;
-    const timerElement = document.getElementById('assessment-timer');
-
-    const countdownInterval = setInterval(() => {
-      if (epQuizPaused) return;
-      if (totalSeconds <= 0) {
-        clearInterval(countdownInterval);
-        timerElement.innerText = "00:00";
-        alert("Шалгалтын цаг дууслаа!");
-        return;
-      }
-      totalSeconds--;
-      const minutes = Math.floor(totalSeconds / 60);
-      const seconds = totalSeconds % 60;
-      timerElement.innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-    }, 1000);
-
-    // Flag toggle state
-    let isFlagged = false;
-    window.toggleFlag = toggleFlag;
-    function toggleFlag() {
-      isFlagged = !isFlagged;
-      const flagIcon = document.getElementById('flag-icon');
-      const flagText = document.getElementById('flag-text');
-      const gridBtn = document.getElementById('grid-btn-8');
-
-      if (isFlagged) {
-        flagIcon.textContent = 'bookmark';
-        flagText.textContent = 'Тэмдэглэсэн байна';
-        flagText.classList.add('text-primary');
-        gridBtn.classList.add('bg-secondary-container', 'text-on-secondary-container');
-      } else {
-        flagIcon.textContent = 'flag';
-        flagText.textContent = 'Асуултыг тэмдэглэх';
-        flagText.classList.remove('text-primary');
-        gridBtn.classList.remove('bg-secondary-container', 'text-on-secondary-container');
-      }
-    }
-
-    // Radio Option micro-interaction
-    window.selectOption = selectOption;
-    function selectOption(radio) {
-      document.querySelectorAll('#quiz-options label').forEach(lbl => {
-        lbl.classList.remove('bg-surface-container-highest');
-      });
-      radio.closest('label').classList.add('bg-surface-container-highest');
-    }
-
-    window.clearCurrentSelection = clearCurrentSelection;
-    function clearCurrentSelection() {
-      const radios = document.getElementsByName('quiz_q8');
-      radios.forEach(r => r.checked = false);
-      document.querySelectorAll('#quiz-options label').forEach(lbl => {
-        lbl.classList.remove('bg-surface-container-highest');
-      });
-    }
-
-    window.reportIssue = reportIssue;
-    function reportIssue() {
-      alert("Таны илгээсэн санал #8 дугаартай асуулт дээр амжилттай бүртгэгдлээ. Хянагч багш нар шалгах болно.");
-    }
-  
-      }
-    },
     '19': {
       expose: [],
       init: function (document) {
-// (no script on this page)
+        document.querySelectorAll('button[data-settings-section]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            activateSettingsTab(document, button);
+          });
+        });
+        var form = document.getElementById('profile-form');
+        if (form) {
+          form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            var email = document.getElementById('profile-email');
+            var firstName = document.getElementById('profile-firstname');
+            var lastName = document.getElementById('profile-lastname');
+            var phone = document.getElementById('profile-phone');
+            var title = document.getElementById('profile-title');
+            var bio = document.getElementById('profile-bio');
+            var github = document.getElementById('profile-github');
+            var portfolio = document.getElementById('profile-portfolio');
+            var linkedin = document.getElementById('profile-linkedin');
+            var language = document.getElementById('profile-language');
+            var submit = form.querySelector('button[type="submit"]');
+            if (submit) submit.disabled = true;
+            try {
+              var result = await apiRequest('/api/profile', {
+                method: 'PATCH',
+                body: JSON.stringify({
+                  fullName: [lastName ? lastName.value.trim() : '', firstName ? firstName.value.trim() : ''].filter(Boolean).join(' ').trim(),
+                  phone: phone ? phone.value.trim() : '',
+                  title: title ? title.value.trim() : '',
+                  bio: bio ? bio.value.trim() : '',
+                  github: github ? github.value.trim() : '',
+                  portfolio: portfolio ? portfolio.value.trim() : '',
+                  linkedin: linkedin ? linkedin.value.trim() : '',
+                  language: language ? language.value : 'mn'
+                })
+              });
+              if (email) email.value = result.profile.email;
+              var status = form.querySelector('[data-profile-status]');
+              if (status) {
+                status.textContent = 'Өөрчлөлтийг амжилттай хадгаллаа.';
+                status.classList.remove('hidden');
+              }
+            } catch (error) {
+              var status = form.querySelector('[data-profile-status]');
+              if (status) {
+                status.textContent = error.message;
+                status.classList.remove('hidden');
+              }
+            } finally {
+              if (submit) submit.disabled = false;
+            }
+          });
+        }
+        document.addEventListener('click', function (event) {
+          var action = event.target.closest('[data-settings-action]');
+          if (!action) return;
+          var actionName = action.getAttribute('data-settings-action');
+          if (actionName === 'logout') {
+            event.preventDefault();
+            logoutSession();
+            return;
+          }
+          if (actionName === 'add-card') {
+            event.preventDefault();
+            go('14', true);
+            return;
+          }
+          if (actionName === 'edit-profile') {
+            event.preventDefault();
+            var profileTab = document.querySelector('button[data-settings-section="profile"]');
+            if (profileTab) activateSettingsTab(document, profileTab);
+            return;
+          }
+          if (actionName === 'save-notifications') {
+            event.preventDefault();
+            var values = {};
+            document.querySelectorAll('[data-setting-key]').forEach(function (input) {
+              values[input.getAttribute('data-setting-key')] = input.checked;
+            });
+            apiRequest('/api/state/settings', {
+              method: 'PUT',
+              body: JSON.stringify({ value: values })
+            }).then(function () {
+              action.textContent = 'Хадгалагдлаа';
+            }).catch(function (error) {
+              action.textContent = error.message;
+            });
+            return;
+          }
+          if (actionName === 'save-learning') {
+            event.preventDefault();
+            var minutes = Number(document.getElementById('learning-daily')?.value || 60);
+            var focus = document.getElementById('learning-focus')?.value || 'development';
+            apiRequest('/api/state/progress', {
+              method: 'PUT',
+              body: JSON.stringify({ value: { minutes: minutes, focus: focus } })
+            }).then(function () {
+              action.textContent = 'Хадгалагдлаа';
+            }).catch(function (error) {
+              action.textContent = error.message;
+            });
+          }
+        });
+        apiRequest('/api/profile').then(function (result) {
+          var profile = result.profile;
+          var fields = {
+            'profile-email': profile.email,
+            'profile-phone': profile.phone,
+            'profile-title': profile.title,
+            'profile-bio': profile.bio,
+            'profile-github': profile.github,
+            'profile-portfolio': profile.portfolio,
+            'profile-linkedin': profile.linkedin
+          };
+          Object.keys(fields).forEach(function (id) {
+            var input = document.getElementById(id);
+            if (input) input.value = fields[id] || '';
+          });
+          var nameParts = String(profile.fullName || '').trim().split(/\s+/);
+          var lastName = document.getElementById('profile-lastname');
+          var firstName = document.getElementById('profile-firstname');
+          if (lastName) lastName.value = nameParts.slice(0, -1).join(' ') || nameParts[0] || '';
+          if (firstName) firstName.value = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+          var language = document.getElementById('profile-language');
+          if (language) language.value = profile.language || 'mn';
+        }).catch(function () {});
       }
     },
     '20': {
@@ -1147,24 +1405,71 @@
           counter.textContent = currentVal;
         });
       });
+
+      const openSubmit = document.getElementById('project-submit-open');
+      const closeSubmit = document.getElementById('project-submit-close');
+      const cancelSubmit = document.getElementById('project-submit-cancel');
+      const submitModal = document.getElementById('project-submit-modal');
+      const submitForm = document.getElementById('project-submit-form');
+      const submitSave = document.getElementById('project-submit-save');
+      const submitError = document.getElementById('project-submit-error');
+
+      function setSubmitModal(open) {
+        submitModal.classList.toggle('hidden', !open);
+        submitModal.classList.toggle('flex', open);
+        document.body.style.overflow = open ? 'hidden' : '';
+        if (open) document.getElementById('project-title').focus();
+      }
+
+      if (openSubmit) openSubmit.addEventListener('click', () => setSubmitModal(true));
+      if (closeSubmit) closeSubmit.addEventListener('click', () => setSubmitModal(false));
+      if (cancelSubmit) cancelSubmit.addEventListener('click', () => setSubmitModal(false));
+      if (submitModal) submitModal.addEventListener('click', (event) => {
+        if (event.target === submitModal) setSubmitModal(false);
+      });
+
+      if (submitForm) submitForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        submitError.classList.add('hidden');
+        submitSave.disabled = true;
+        submitSave.textContent = 'Илгээж байна...';
+
+        const payload = {
+          title: document.getElementById('project-title').value,
+          category: document.getElementById('project-category').value,
+          liveUrl: document.getElementById('project-live-url').value,
+          repoUrl: document.getElementById('project-repo-url').value,
+          description: document.getElementById('project-description').value
+        };
+
+        try {
+          const response = await fetch('/api/project-submissions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            credentials: 'same-origin'
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || 'Бүртгэхэд алдаа гарлаа');
+          submitForm.reset();
+          setSubmitModal(false);
+          notify(data.message);
+        } catch (error) {
+          submitError.textContent = error.message;
+          submitError.classList.remove('hidden');
+        } finally {
+          submitSave.disabled = false;
+          submitSave.textContent = 'Бүртгэх';
+        }
+      });
     })();
   
       }
     },
     '22': {
-      expose: ['switchTab', 'toggleCompleted'],
+      expose: ['switchTab'],
       init: function (document) {
-    if (currentLessonContext) {
-      var courseTitle = document.getElementById('classroom-course-title');
-      var lessonTitle = document.getElementById('classroom-lesson-title');
-      var contentTitle = document.getElementById('classroom-content-title');
-      if (courseTitle) courseTitle.textContent = currentLessonContext.course;
-      if (lessonTitle) lessonTitle.textContent = currentLessonContext.lesson;
-      if (contentTitle) contentTitle.textContent = currentLessonContext.lesson;
-      currentLessonContext = null;
-    }
-
-    window.switchTab = switchTab;
+window.switchTab = switchTab;
     function switchTab(tabId) {
       const tabs = ['notes', 'assignment', 'qa', 'privatenotes'];
       tabs.forEach(id => {
@@ -1184,22 +1489,7 @@
       });
     }
 
-    window.toggleCompleted = toggleCompleted;
-    function toggleCompleted(btn) {
-      const isCompleted = btn.getAttribute('data-completed') === 'true';
-      if (!isCompleted) {
-        btn.setAttribute('data-completed', 'true');
-        btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">verified</span><span>Амжилттай дууссан! ✔</span>';
-        btn.classList.remove('bg-tertiary');
-        btn.classList.add('bg-tertiary-container');
-      } else {
-        btn.setAttribute('data-completed', 'false');
-        btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check_circle</span><span>Хичээл дуусгасан гэж тэмдэглэх</span>';
-        btn.classList.remove('bg-tertiary-container');
-        btn.classList.add('bg-tertiary');
-      }
-    }
-  
+    
       }
     },
     '23': {
@@ -1259,7 +1549,6 @@
       expose: [],
       init: function (document) {
   (function initNotificationHub() {
-    // Filter pill toggles
     const pills = document.querySelectorAll('.tab-pill');
     pills.forEach(pill => {
       pill.addEventListener('click', () => {
@@ -1290,38 +1579,100 @@
       });
     });
 
-    // Mark All Read interaction
     const markReadBtn = document.getElementById('markAllReadBtn');
     if (markReadBtn) {
-      markReadBtn.addEventListener('click', () => {
-        const indicators = document.querySelectorAll('#notificationList .bg-primary.w-1');
-        indicators.forEach(el => el.classList.remove('bg-primary'));
-        markReadBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] text-primary">check</span><span>Бүгдийг уншсан</span>';
+      markReadBtn.addEventListener('click', async () => {
+        try {
+          await apiRequest('/api/notifications/read-all', { method: 'POST' });
+          markReadBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] text-primary">check</span><span>Бүгдийг уншсан</span>';
+          loadNotifications();
+        } catch (error) {
+          notify(error.message);
+        }
       });
     }
 
-    // Interactive Chat Input
     const chatForm = document.getElementById('chatForm');
     const messageInput = document.getElementById('messageInput');
     const chatStream = document.getElementById('chatStream');
+    const notificationList = document.getElementById('notificationList');
 
-    if (chatStream) {
-      chatStream.innerHTML = `
-        <div class="m-auto flex max-w-md flex-col items-center gap-space-sm text-center" role="status">
-          <span class="material-symbols-outlined text-5xl text-outline" aria-hidden="true">forum</span>
-          <h2 class="font-headline-sm text-headline-sm text-on-surface">Одоогоор зурвас байхгүй байна</h2>
-          <p class="font-body-sm text-body-sm text-on-surface-variant">Профайл олдсонгүй. Нэвтрэлтийн төлөв Unknown тул зурвасын түүх харагдахгүй байна.</p>
-        </div>
-      `;
+    function renderMessage(message) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex items-start justify-end gap-space-md max-w-[85%] self-end';
+      const body = document.createElement('p');
+      body.className = 'p-space-md rounded-2xl rounded-tr-sm bg-primary text-on-primary';
+      body.textContent = message.body;
+      wrapper.appendChild(body);
+      return wrapper;
+    }
+
+    async function loadNotifications() {
+      if (!notificationList) return;
+      const response = await apiRequest('/api/notifications');
+      notificationList.replaceChildren();
+      if (!response.notifications.length) {
+        const empty = document.createElement('p');
+        empty.className = 'p-space-md text-on-surface-variant';
+        empty.textContent = 'Одоогоор мэдэгдэл алга.';
+        notificationList.appendChild(empty);
+        return;
+      }
+      response.notifications.forEach(notification => {
+        const card = document.createElement('article');
+        card.className = 'p-space-md rounded-xl bg-surface-container-low shadow-sm';
+        const title = document.createElement('h2');
+        title.className = 'font-title-md text-title-md text-primary font-semibold';
+        title.textContent = notification.title;
+        const body = document.createElement('p');
+        body.className = 'mt-1 text-on-surface-variant';
+        body.textContent = notification.body;
+        card.append(title, body);
+        notificationList.appendChild(card);
+      });
+    }
+
+    async function loadMessages() {
+      if (!chatStream) return;
+      const response = await apiRequest('/api/chat/messages');
+      chatStream.replaceChildren();
+      if (!response.messages.length) {
+        const empty = document.createElement('p');
+        empty.className = 'm-auto text-center text-on-surface-variant';
+        empty.textContent = 'Зурвасын түүх одоогоор хоосон байна.';
+        chatStream.appendChild(empty);
+        return;
+      }
+      response.messages.forEach(message => chatStream.appendChild(renderMessage(message)));
     }
 
     if (chatForm && messageInput && chatStream) {
-      chatForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        notify('Нэвтрэлтийн төлөв Unknown тул зурвас илгээх боломжгүй. Эхлээд нэвтэрнэ үү.');
+      messageInput.placeholder = 'Зурвасаа бичнэ үү...';
+      chatForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const body = messageInput.value.trim();
+        if (!body) return;
+        const submit = chatForm.querySelector('button[type="submit"]');
+        if (submit) submit.disabled = true;
+        try {
+          const response = await apiRequest('/api/chat/messages', {
+            method: 'POST',
+            body: JSON.stringify({ body })
+          });
+          chatStream.appendChild(renderMessage(response.message));
+          messageInput.value = '';
+          notify(response.notice);
+        } catch (error) {
+          notify(error.message);
+        } finally {
+          if (submit) submit.disabled = false;
+        }
       });
     }
+
+    loadNotifications().catch(error => notify(error.message));
+    loadMessages().catch(error => notify(error.message));
   })();
       }
     },
@@ -1351,11 +1702,28 @@
       if (closeBtn) closeBtn.addEventListener('click', closeModal);
       if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
       if (form) {
-        form.addEventListener('submit', function (event) {
+        form.addEventListener('submit', async function (event) {
           event.preventDefault();
-          event.stopPropagation();
-          closeModal();
-          notify('Демо маягт тул хүсэлт илгээгдээгүй, хадгалагдаагүй.');
+          const inputs = form.querySelectorAll('input');
+          const submit = form.querySelector('button[type="submit"]');
+          if (submit) submit.disabled = true;
+          try {
+            const response = await apiRequest('/api/mentor-requests', {
+              method: 'POST',
+              body: JSON.stringify({
+                name: inputs[0] ? inputs[0].value.trim() : '',
+                email: inputs[1] ? inputs[1].value.trim() : '',
+                profile: inputs[2] ? inputs[2].value.trim() : ''
+              })
+            });
+            closeModal();
+            form.reset();
+            notify(response.message);
+          } catch (error) {
+            notify(error.message);
+          } finally {
+            if (submit) submit.disabled = false;
+          }
         });
       }
     })();
@@ -1371,26 +1739,76 @@
       init: function (document) {
         var form = document.getElementById('contact-inquiry-form');
         if (!form) return;
-        form.addEventListener('submit', function (event) {
+        form.addEventListener('submit', async function (event) {
           event.preventDefault();
-          event.stopPropagation();
           var data = new FormData(form);
-          var subject = 'EduPulse үнийн санал - ' + String(data.get('plan') || 'course');
-          var body = [
-            'Нэр: ' + String(data.get('name') || ''),
-            'Имэйл: ' + String(data.get('email') || ''),
-            'Сонголт: ' + String(data.get('plan') || ''),
-            'Зурвас: ' + String(data.get('message') || '')
-          ].join('\n');
-          window.location.href = 'mailto:support@edupulse.mn?subject=' +
-            encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-          notify('Имэйл програмд хүсэлтийн ноорог нээгдэх бөгөөд илгээхийг та баталгаажуулна.');
+          var submit = form.querySelector('button[type="submit"]');
+          if (submit) submit.disabled = true;
+          try {
+            var response = await apiRequest('/api/contact', {
+              method: 'POST',
+              body: JSON.stringify({
+                name: String(data.get('name') || ''),
+                email: String(data.get('email') || ''),
+                plan: String(data.get('plan') || ''),
+                message: String(data.get('message') || '')
+              })
+            });
+            form.reset();
+            notify(response.message);
+          } catch (error) {
+            notify(error.message);
+          } finally {
+            if (submit) submit.disabled = false;
+          }
         });
       }
     },
     '29': {
       expose: [],
       init: function () {}
+    },
+    '30': {
+      expose: [],
+      init: function (document) {
+        var form = document.getElementById('forgot-password-form');
+        if (!form) return;
+        form.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          var email = document.getElementById('forgot-email');
+          var password = document.getElementById('forgot-password');
+          var confirmation = document.getElementById('forgot-password-confirm');
+          var alert = document.getElementById('forgot-alert');
+          var submit = form.querySelector('button[type="submit"]');
+          if (password.value !== confirmation.value) {
+            alert.textContent = 'Нууц үг таарахгүй байна.';
+            alert.classList.remove('hidden');
+            confirmation.focus();
+            return;
+          }
+          if (submit) submit.disabled = true;
+          try {
+            await apiRequest('/api/auth/forgot', {
+              method: 'POST',
+              body: JSON.stringify({
+                email: email.value.trim(),
+                password: password.value
+              })
+            });
+            window.sessionStorage.setItem('ep-reset-email', email.value.trim());
+            form.reset();
+            alert.textContent = 'Нууц үг амжилттай шинэчлэгдлээ. Нэвтрэх хуудас руу шилжиж байна...';
+            alert.classList.remove('hidden');
+            setTimeout(function () { window.location.href = 'p02.html'; }, 1200);
+          } catch (error) {
+            alert.textContent = error.message;
+            alert.classList.remove('hidden');
+          } finally {
+            if (submit) submit.disabled = false;
+          }
+        });
+      }
     }
   };
 
@@ -1400,9 +1818,122 @@
   var app = document.getElementById('ep-app');
   var pagePicker = document.getElementById('ep-page-picker');
   var current = null;   // { id, root, sandbox }
-  var currentLessonContext = null;
   var epDarkMode = window.localStorage.getItem('ep-theme') === 'dark';
   var CART_STORAGE_KEY = 'ep-cart-items';
+  var currentUser = null;
+  var cartSyncQueue = Promise.resolve();
+
+  async function apiRequest(path, options) {
+    var config = options || {};
+    var headers = Object.assign({}, config.headers || {});
+    if (config.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    var response = await fetch(path, Object.assign({
+      credentials: 'same-origin'
+    }, config, { headers: headers }));
+    var data = await response.json().catch(function () { return {}; });
+    if (!response.ok) throw new Error(data.error || 'Серверийн хүсэлт амжилтгүй боллоо.');
+    return data;
+  }
+
+  async function syncAuthHeader() {
+    var link = document.querySelector('#ep-site-header .ep-login');
+    try {
+      var data = await apiRequest('/api/auth/me');
+      currentUser = data.user;
+      if (!currentUser) {
+        if (link) {
+          link.textContent = 'Нэвтрэх';
+          link.href = 'p02.html';
+          link.removeAttribute('title');
+        }
+        return null;
+      }
+      if (link) {
+        link.textContent = 'Гарах';
+        link.href = '#';
+        link.title = currentUser.email || '';
+      }
+      return currentUser;
+    } catch (error) {
+      if (/Эхлээд нэвтэрнэ үү|Хэрэглэгч олдсонгүй|session|сесс/i.test(error.message)) {
+        currentUser = null;
+        if (link) {
+          link.textContent = 'Нэвтрэх';
+          link.href = 'p02.html';
+          link.removeAttribute('title');
+        }
+        return null;
+      }
+      console.error('Unable to verify the current user.', error);
+      return null;
+    }
+  }
+
+  async function replaceServerCart(items) {
+    if (!currentUser) throw new Error('Сагсаа серверт хадгалахын тулд нэвтэрнэ үү.');
+    var titles = items.map(function (item) { return item.title; }).filter(Boolean);
+    await apiRequest('/api/cart', {
+      method: 'PUT',
+      body: JSON.stringify({ items: titles })
+    });
+    var result = await apiRequest('/api/cart');
+    var saved = result.items.map(function (item) {
+      return {
+        id: item.title,
+        slug: item.slug,
+        title: item.title,
+        instructor: item.instructor || '',
+        price: Number(item.price),
+        originalPrice: Number(item.price),
+        image: ''
+      };
+    });
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(saved));
+    syncCartBadge();
+    return saved;
+  }
+
+  async function refreshServerCart(root) {
+    if (!currentUser) return;
+    try {
+      await cartSyncQueue.catch(function () {});
+      var result = await apiRequest('/api/cart');
+      var items = result.items.map(function (item) {
+        return {
+          id: item.title,
+          slug: item.slug,
+          title: item.title,
+          instructor: item.instructor || '',
+          price: Number(item.price),
+          originalPrice: Number(item.price),
+          image: ''
+        };
+      });
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      syncCartBadge();
+      if (root) {
+        renderCartPage(root);
+        syncAddedButtons(root);
+      }
+    } catch (error) {
+      console.error('Unable to load the server cart.', error);
+      notify(error.message);
+    }
+  }
+
+  async function signOutCurrentUser() {
+    await apiRequest('/api/auth/logout', { method: 'POST' });
+    currentUser = null;
+    window.localStorage.removeItem(CART_STORAGE_KEY);
+    var link = document.querySelector('#ep-site-header .ep-login');
+    if (link) {
+      link.textContent = 'Нэвтрэх';
+      link.href = 'p02.html';
+      link.removeAttribute('title');
+    }
+    syncCartBadge();
+    go('01', true);
+  }
 
   function readCart() {
     var stored = window.localStorage.getItem(CART_STORAGE_KEY);
@@ -1426,6 +1957,12 @@
     try {
       window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
       syncCartBadge();
+      if (currentUser) {
+        cartSyncQueue = cartSyncQueue
+          .catch(function () {})
+          .then(function () { return replaceServerCart(items); });
+        cartSyncQueue.catch(function (error) { notify(error.message); });
+      }
       return true;
     } catch (error) {
       console.error('Unable to save the cart.', error);
@@ -1436,6 +1973,20 @@
 
   function formatCartPrice(amount) {
     return new Intl.NumberFormat('mn-MN').format(amount) + '₮';
+  }
+
+  function downloadCsv(name, rows) {
+    const csv = rows.map(row => row.map(cell => {
+      let value = String(cell ?? '');
+      if (/^\s*[=+@-]/.test(value)) value = "'" + value;
+      return '"' + value.replace(/"/g, '""') + '"';
+    }).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function updateCartCount(root, count) {
@@ -1456,7 +2007,7 @@
       card.querySelector('img.rounded-full + span');
     var image = card.querySelector('img');
     var price = currentPrice ? Number(currentPrice.textContent.replace(/[^\d]/g, '')) : 0;
-    if (!title || !currentPrice || !price) return null;
+    if (!title || !currentPrice || !Number.isFinite(price)) return null;
 
     return {
       id: title.textContent.trim(),
@@ -1695,7 +2246,8 @@
     '26': 'Үйлчилгээний нөхцөл',
     '27': 'Нууцлалын бодлого',
     '28': 'Холбоо барих',
-    '29': 'Жишээ сертификат'
+    '29': 'Жишээ сертификат',
+    '30': 'Нууц үг сэргээх'
   };
 
   var referrerPageId = null;       // last "real" page before a legal/info page
@@ -1768,8 +2320,6 @@
     [['11'], /нэхэмжлэх|и-баримт/i, '14'],
     // analytics
     [['12'], /бүх шалгалтыг үзэх/i, '18'],
-    // billing -> payment methods
-    [['14'], /карт холбох/i, openSettingsTab('төлбөрийн хэрэгсэл')],
     // instructor side
     [['15'], /урьдчилан харах/i, '04'],
     [['17'], /үргэлжлүүлэн засварлах/i, '15'],
@@ -1824,47 +2374,12 @@
 
   /* The course shown on the detail page (04) -> a cart item */
   function cartItemFromDetail(root) {
-    var title = root.querySelector('h1');
-    var priceEl = Array.from(root.querySelectorAll('.text-display-hero-mobile')).find(function (el) {
-      return /₮/.test(el.textContent);
-    });
-    var price = priceEl ? Number(priceEl.textContent.replace(/[^\d]/g, '')) : 0;
-    if (!title || !price) return null;
-    var oldEl = priceEl.parentElement ? priceEl.parentElement.querySelector('.line-through') : null;
-    var heading = Array.from(root.querySelectorAll('h2')).find(function (h) {
-      return /багшийн танилцуулга/i.test(h.textContent);
-    });
-    var teacher = heading && heading.parentElement ? heading.parentElement.querySelector('h3') : null;
-    var image = root.querySelector('img.w-full.h-full.object-cover');
-    var text = title.textContent.replace(/\s+/g, ' ').trim();
-    return {
-      id: text,
-      title: text,
-      instructor: teacher ? teacher.textContent.replace(/\s+/g, ' ').replace(/^verified\s*/i, '').trim() : '',
-      price: price,
-      originalPrice: oldEl ? (Number(oldEl.textContent.replace(/[^\d]/g, '')) || price) : price,
-      image: image ? image.getAttribute('src') || '' : ''
-    };
+    const main = root.querySelector('main[data-course-title]');
+    if (!main?.dataset.courseTitle) return null;
+    const { courseTitle: title, instructor, price } = main.dataset;
+    return { id: title, title, instructor, price: Number(price), originalPrice: Number(price), image: '' };
   }
 
-  /* A membership plan chosen on the pricing page (13) -> a cart item */
-  function cartItemFromPlan(root, plan) {
-    var price = root.querySelector('#' + plan + 'Price');
-    var period = root.querySelector('#' + plan + 'Period');
-    var amount = price ? Number(price.textContent.replace(/[^\d]/g, '')) : 0;
-    if (!amount) return null;
-    var yearly = !!(period && /жил/i.test(period.textContent));
-    var name = plan === 'ultra' ? 'Ultra' : 'Premium';
-    return {
-      id: 'plan:' + plan,
-      kind: 'plan',
-      title: name + ' багц (' + (yearly ? 'жилээр' : 'сараар') + ')',
-      instructor: 'EduPulse гишүүнчлэл',
-      price: amount,
-      originalPrice: yearly ? amount / 0.8 : amount,
-      image: ''
-    };
-  }
 
   /* Once something is in the cart the button becomes "go to cart" */
   function markAdded(button) {
@@ -1924,6 +2439,13 @@
       if (!link) return;
       e.preventDefault();
       closeAccountMenu();
+      if (link.getAttribute('data-ep-menu-go') === '02' && currentUser) {
+        signOutCurrentUser().catch(function (error) {
+          console.error('Unable to sign out.', error);
+          notify(error.message);
+        });
+        return;
+      }
       go(link.getAttribute('data-ep-menu-go'), true);
     });
   }
@@ -1946,28 +2468,19 @@
   function runMountHooks(id, root) {
     syncCartBadge();
     syncAddedButtons(root);
-
-    // course cards open the course page, so they look clickable
+    if (id === '09') loadPublicProfilePage(root);
+    if (id === '07') {
+      const greeting = root.querySelector('#dashboard-greeting');
+      if (greeting && currentUser) {
+        const firstName = String(currentUser.fullName || '').trim().split(/\s+/)[0];
+        greeting.textContent = 'Тавтай морил' + (firstName ? ', ' + firstName : '') + '! 👋';
+      }
+    }
     if (id === '01' || id === '03') {
       root.querySelectorAll('.group').forEach(function (card) {
         if (isCourseCard(card)) card.style.cursor = 'pointer';
       });
     }
-
-    if (id === '04') {
-      var heading = Array.from(root.querySelectorAll('h2')).find(function (h) {
-        return /багшийн танилцуулга/i.test(h.textContent);
-      });
-      if (heading && heading.parentElement && !heading.parentElement.querySelector('[data-ep-teacher-link]')) {
-        var more = document.createElement('a');
-        more.href = '#p20';
-        more.setAttribute('data-ep-teacher-link', '');
-        more.className = 'mt-space-sm inline-flex items-center gap-1 font-label-md text-label-md text-primary';
-        more.innerHTML = 'Багшийн профайл үзэх <span class="material-symbols-outlined text-[18px]">arrow_forward</span>';
-        heading.parentElement.appendChild(more);
-      }
-    }
-
     if (id === '13') {
       root.querySelectorAll('.faq-content').forEach(function (answer) {
         if (/и-баримт/i.test(answer.textContent) && !answer.querySelector('[data-ep-invoice-link]')) {
@@ -1980,7 +2493,6 @@
         }
       });
     }
-
     if (id === '19' && pendingSettingsTab) {
       var wanted = pendingSettingsTab.toLowerCase();
       pendingSettingsTab = '';
@@ -1989,8 +2501,10 @@
       });
       if (tab) tab.click();
     }
-
     if (id === '28') {
+      const plan = new URLSearchParams(location.search).get('plan');
+      const select = root.querySelector('#contact-plan');
+      if (select && Array.from(select.options).some(option => option.value === plan)) select.value = plan;
       var intro = root.querySelector('.terms-content');
       if (intro && !intro.querySelector('[data-ep-faq-hint]')) {
         var hint = document.createElement('p');
@@ -2002,34 +2516,385 @@
         else intro.appendChild(hint);
       }
     }
-
-    // legal / contact pages: "back" goes to the page the visitor came from
     var back = root.querySelector('.terms-back-link');
     if (back && referrerPageId && referrerPageId !== id && PAGE_NAMES[referrerPageId]) {
       back.setAttribute('href', '#p' + referrerPageId);
       back.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> ' +
         PAGE_NAMES[referrerPageId] + ' руу буцах';
     }
+    if (id === '01' || id === '03') loadCoursePrices(root);
+    if (['04', '05', '18', '22'].includes(id)) loadLearningPage(id, root);
+    if (id === '10' && currentUser) refreshServerCart(root);
+    if (id === '11' && currentUser) renderPendingOrderPage(root);
+    if (id === '14' && currentUser) loadPaymentHistoryPage(root);
+    if (id === '19' && currentUser) loadProfilePage(root);
   }
 
-  /* Lesson rows on the lesson pages ("4.4 Custom Hooks ...") switch the lesson in place */
-  function lessonFromLabel(label) {
-    var match = /(\d+\.\d+)\s+([^\d].*?)(?:\s+\d{1,2}:\d{2}.*)?$/.exec(label.replace(/\s+/g, ' '));
-    if (!match) return null;
-    var title = match[2]
-      .replace(/\s+[a-z]+(?:_[a-z]+)+$/, '')          // trailing icon name, e.g. "chevron_right"
-      .replace(/\s+\d+\s*(мин|min).*$/i, '')
-      .replace(/\s*[✔✓]\s*$/, '')
-      .trim();
-    return { number: match[1], title: title };
+  async function loadCoursePrices(root) {
+    try {
+      const { courses } = await apiRequest('/api/courses');
+      const isCatalog = root.dataset.page === '03';
+      const grid = root.querySelector('[data-course-slug]')?.parentElement;
+      if (!grid) return;
+      for (const course of courses) {
+        let card = grid.querySelector('[data-course-slug="' + CSS.escape(course.slug) + '"]');
+        if (!card && isCatalog) {
+          card = grid.firstElementChild.cloneNode(true);
+          card.classList.remove('hidden');
+          card.removeAttribute('data-ep-original-hidden');
+          card.dataset.courseSlug = course.slug;
+          card.dataset.courseCategories = course.category;
+          card.dataset.courseLevels = course.level;
+          card.dataset.courseFormats = 'practical';
+          card.dataset.coursePrice = course.price ? 'paid' : 'free';
+          delete card.dataset.courseDuration;
+          delete card.dataset.courseRating;
+          const add = card.querySelector('[data-cart-add]');
+          add.removeAttribute('data-ep-added');
+          add.setAttribute('aria-label', 'Сагсанд нэмэх');
+          add.querySelector('span').textContent = 'add_shopping_cart';
+          card.querySelector('.absolute.top-3')?.remove();
+          card.querySelector('.absolute.bottom-3').textContent = 'Нээлттэй хичээлүүд';
+          card.querySelector('.text-amber-500')?.remove();
+          card.querySelector('.line-through')?.remove();
+          card.querySelector('.rounded-md.text-primary').textContent = 'Сургалт';
+          const author = card.querySelector('h3 + div');
+          author.querySelector('img')?.remove();
+          author.querySelector('.text-outline')?.remove();
+          grid.appendChild(card);
+        }
+        if (!card) continue;
+        const title = card.querySelector('h3');
+        const detail = document.createElement('a');
+        detail.href = 'p04.html?course=' + encodeURIComponent(course.slug);
+        detail.dataset.courseLink = '';
+        detail.textContent = course.title;
+        title.replaceChildren(detail);
+        const price = card.querySelector('.font-headline-sm.text-headline-sm.text-primary.font-bold');
+        if (price) price.textContent = formatCartPrice(course.price);
+        const teacher = card.querySelector('[data-teacher], h3 + div .font-medium, .font-label-md.text-label-md.text-on-surface.font-semibold');
+        if (teacher) teacher.textContent = course.instructor;
+        const description = card.querySelector('[data-description], h3 + p');
+        if (description) description.textContent = course.description;
+      }
+      if (isCatalog) {
+        const total = root.querySelector('#catalog-total');
+        if (total) total.textContent = String(courses.length);
+        applyCatalogFilters(root.querySelector('input[placeholder*="Хичээлийн нэр"]')?.value || '');
+      }
+      syncAddedButtons(root);
+    } catch (error) { notify(error.message); }
   }
 
-  function openLesson(lesson) {
-    var heading = current && current.root.querySelector('h1');
-    if (heading) heading.textContent = lesson.title;
-    window.scrollTo(0, 0);
-    notify('Хичээл ' + lesson.number + ' нээгдлээ.');
+  function loadLearningPage(id, root) {
+    import('./pages/learning.js').then(module => module.renderLearningPage(id, root, {
+      apiRequest, formatCartPrice, syncAddedButtons, notify, downloadCsv
+    })).catch(error => {
+      notify('Хичээлийн хэсгийг нээж чадсангүй. Хуудсаа дахин ачаална уу.');
+      console.error(error);
+    });
   }
+
+  async function renderPendingOrderPage(root) {
+    var main = root.querySelector('main');
+    if (!main) return;
+    var order = null;
+    var recentOrderId = null;
+    try {
+      var recentOrder = JSON.parse(window.sessionStorage.getItem('ep-last-order') || 'null');
+      recentOrderId = recentOrder && (recentOrder.orderId || recentOrder.id);
+    } catch (error) {
+      console.error('Unable to read the recent order.', error);
+    }
+    try {
+      var response = await apiRequest('/api/me/orders');
+      order = recentOrderId
+        ? response.orders.find(function (item) { return Number(item.id) === Number(recentOrderId); })
+        : null;
+      if (!order) order = response.orders[0] || null;
+    } catch (error) {
+      console.error('Unable to load order status.', error);
+      notify(error.message);
+    }
+
+    main.replaceChildren();
+    var section = document.createElement('section');
+    section.className = 'ep-order-status';
+    var status = document.createElement('p');
+    status.className = 'ep-order-status__label';
+    var paid = order && order.status === 'paid';
+    status.textContent = paid ? 'ТӨЛБӨР ТӨЛӨГДСӨН' : 'Төлбөр хүлээгдэж байна';
+    var heading = document.createElement('h1');
+    heading.textContent = paid
+      ? 'Төлбөр амжилттай'
+      : (order ? 'Захиалга бүртгэгдлээ' : 'Захиалгын мэдээлэл олдсонгүй');
+    var description = document.createElement('p');
+    description.textContent = paid
+      ? 'Таны захиалга баталгаажиж, сонгосон сургалтын эрх идэвхжлээ.'
+      : (order
+        ? 'Төлбөр баталгаажаагүй байна. Төлбөр баталгаажсаны дараа сургалтын эрх идэвхжинэ.'
+        : 'Захиалга харахын тулд нэвтэрч, сагснаасаа захиалга үүсгэнэ үү.');
+    section.append(status, heading, description);
+    if (order) {
+      var details = document.createElement('p');
+      details.textContent = 'Захиалгын дугаар: #' + (order.orderId || order.id) + ' · Нийт: ' +
+        formatCartPrice(Number(order.total)) + ' · Төлөв: ' + (order.status || 'pending') +
+        (order.courses ? ' · Сургалт: ' + order.courses : '');
+      section.appendChild(details);
+    }
+    var link = document.createElement('a');
+    link.href = paid ? 'p07.html' : 'p10.html';
+    link.textContent = paid ? 'Миний сургалтууд руу очих' : 'Сагс руу буцах';
+    section.appendChild(link);
+    main.appendChild(section);
+  }
+
+  async function loadPaymentHistoryPage(root) {
+    var tableBody = root.querySelector('#transactionTableBody');
+    if (!tableBody) return;
+
+    try {
+      var responses = await Promise.all([
+        apiRequest('/api/me/orders'),
+        apiRequest('/api/me/enrollments')
+      ]);
+      var orders = responses[0].orders || [];
+      var enrollments = responses[1].enrollments || [];
+      tableBody.replaceChildren();
+      tableBody.hidden = false;
+
+      if (!orders.length) {
+        var emptyRow = document.createElement('tr');
+        var emptyCell = document.createElement('td');
+        emptyCell.colSpan = 7;
+        emptyCell.className = 'py-8 px-4 text-center text-on-surface-variant';
+        emptyCell.textContent = 'Одоогоор захиалгын түүх алга.';
+        emptyRow.appendChild(emptyCell);
+        tableBody.appendChild(emptyRow);
+      }
+
+      var paidOrders = orders.filter(function (order) { return order.status === 'paid'; });
+      var totalPaid = paidOrders.reduce(function (sum, order) { return sum + Number(order.total || 0); }, 0);
+      var totalElement = root.querySelector('#payment-total-spent');
+      var countElement = root.querySelector('#payment-order-count');
+      var dateElement = root.querySelector('#payment-last-date');
+      var methodElement = root.querySelector('#payment-last-method');
+      var enrollmentCount = root.querySelector('#payment-enrollment-count');
+      var enrollmentTotal = root.querySelector('#payment-enrollment-total');
+      var enrollmentProgress = root.querySelector('#payment-enrollment-progress');
+
+      if (totalElement) totalElement.textContent = formatCartPrice(totalPaid);
+      if (countElement) countElement.textContent = String(paidOrders.length);
+      if (dateElement) {
+        dateElement.textContent = paidOrders.length
+          ? 'Сүүлийн гүйлгээ: ' + formatOrderDate(paidOrders[0].createdAt)
+          : 'Одоогоор амжилттай гүйлгээ алга';
+      }
+      if (methodElement) {
+        methodElement.textContent = orders.length
+          ? formatPaymentMethod(orders[0].paymentMethod)
+          : 'Сонголт хийгдээгүй';
+      }
+      if (enrollmentCount) enrollmentCount.textContent = enrollments.length + ' сургалт';
+      if (enrollmentTotal) enrollmentTotal.textContent = String(enrollments.length);
+      if (enrollmentProgress) enrollmentProgress.style.width = enrollments.length ? '100%' : '0%';
+
+      orders.forEach(function (order) {
+        var row = document.createElement('tr');
+        row.dataset.status = order.status;
+        row.className = 'hover:bg-surface-container/50 transition-colors';
+        var idCell = document.createElement('td');
+        idCell.className = 'py-4 px-4 whitespace-nowrap';
+        var idLabel = document.createElement('div');
+        idLabel.className = 'font-title-md text-[14px] font-bold text-primary font-mono';
+        idLabel.textContent = '#ORD-' + String(order.id).padStart(6, '0');
+        var dateLabel = document.createElement('div');
+        dateLabel.className = 'text-on-surface-variant font-label-md text-[11px] mt-0.5';
+        dateLabel.textContent = formatOrderDate(order.createdAt);
+        idCell.append(idLabel, dateLabel);
+
+        var courseCell = document.createElement('td');
+        courseCell.className = 'py-4 px-4';
+        var courseLabel = document.createElement('div');
+        courseLabel.className = 'font-medium text-primary line-clamp-1 max-w-[210px]';
+        courseLabel.textContent = order.courses || 'Сургалтын захиалга';
+        var courseMeta = document.createElement('div');
+        courseMeta.className = 'text-on-surface-variant font-label-md text-[11px]';
+        courseMeta.textContent = 'Захиалга #' + order.id;
+        courseCell.append(courseLabel, courseMeta);
+
+        var methodCell = document.createElement('td');
+        methodCell.className = 'py-4 px-4 whitespace-nowrap';
+        methodCell.textContent = formatPaymentMethod(order.paymentMethod);
+
+        var statusCell = document.createElement('td');
+        statusCell.className = 'py-4 px-4 whitespace-nowrap';
+        var statusLabel = document.createElement('span');
+        statusLabel.className = 'inline-flex items-center gap-1 bg-surface-container px-2 py-0.5 rounded text-primary font-label-caps text-[11px] font-semibold';
+        statusLabel.textContent = order.status === 'paid' ? 'Төлөгдсөн' : 'Хүлээгдэж байна';
+        statusCell.appendChild(statusLabel);
+
+        var totalCell = document.createElement('td');
+        totalCell.className = 'py-4 px-4 text-right whitespace-nowrap font-mono font-bold text-primary';
+        totalCell.textContent = formatCartPrice(Number(order.total || 0));
+
+        var receiptCell = document.createElement('td');
+        receiptCell.className = 'py-4 px-4 text-center whitespace-nowrap text-on-surface-variant';
+        receiptCell.textContent = '—';
+
+        var actionCell = document.createElement('td');
+        actionCell.className = 'py-4 px-4 text-right whitespace-nowrap text-on-surface-variant';
+        actionCell.textContent = '—';
+        row.append(idCell, courseCell, methodCell, statusCell, totalCell, receiptCell, actionCell);
+        tableBody.appendChild(row);
+      });
+    } catch (error) {
+      console.error('Unable to load payment history.', error);
+      notify(error.message);
+    }
+  }
+
+  function formatPaymentMethod(method) {
+    var labels = { qpay: 'QPay', card: 'Банкны карт', bnpl: 'StorePay / PocketZero', wire: 'Дансаар шилжүүлэх' };
+    return labels[method] || 'Тодорхойгүй';
+  }
+
+  function formatOrderDate(value) {
+    var date = new Date(String(value || '').replace(' ', 'T') + 'Z');
+    return Number.isNaN(date.getTime()) ? String(value || '') : new Intl.DateTimeFormat('mn-MN', {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    }).format(date);
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  async function loadPublicProfilePage(root) {
+    if (!currentUser) return;
+    try {
+      var response = await apiRequest('/api/profile');
+      var profile = response.profile;
+      var name = String(profile.fullName || currentUser.fullName || '').trim();
+      var statusName = root.querySelector('#public-profile-status-name');
+      var statusHelp = root.querySelector('#public-profile-status-help');
+      var profileName = root.querySelector('#public-profile-name');
+      var role = root.querySelector('#public-profile-role');
+      var bio = root.querySelector('#public-profile-bio');
+      var saveButton = root.querySelector('#public-profile-save');
+      var github = root.querySelector('#public-profile-github');
+      var linkedin = root.querySelector('#public-profile-linkedin');
+      var portfolio = root.querySelector('#public-profile-portfolio');
+
+      if (statusName) statusName.textContent = 'Таны профайл: ' + (name || 'Unknown');
+      document.title = name ? name + ' | EduPulse Public Student Portfolio' : 'EduPulse Public Student Portfolio';
+      if (statusHelp) statusHelp.textContent = 'Профайл нэвтрэлтийн бүртгэлтэй холбогдсон.';
+      if (profileName) profileName.textContent = name || 'Unknown';
+      if (role) {
+        role.innerHTML = '<span>' + escapeHtml(profile.title || 'EduPulse суралцагч') + '</span>' +
+          '<span class="text-outline">•</span>' +
+          '<span class="text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-xs">location_on</span>Улаанбаатар</span>';
+      }
+      if (bio) bio.textContent = profile.bio || 'EduPulse платформын сургалтын хөтөлбөрүүдийг идэвхитэй судалж буй суралцагч.';
+
+      function setProfileLink(link, value, label) {
+        if (!link) return;
+        if (value) {
+          link.href = value;
+          link.target = '_blank';
+          link.textContent = label ? label + ' ' + value.replace(/^https?:\/\//, '') : value.replace(/^https?:\/\//, '');
+        } else {
+          link.removeAttribute('target');
+          link.href = '#';
+        }
+      }
+      setProfileLink(github, profile.github, 'GitHub');
+      setProfileLink(linkedin, profile.linkedin, 'LinkedIn');
+      setProfileLink(portfolio, profile.portfolio, 'Portfolio');
+
+      if (saveButton) {
+        saveButton.removeAttribute('data-ep-auth-required');
+        saveButton.innerHTML = '<span class="material-symbols-outlined text-base" aria-hidden="true">edit</span>Профайл засах';
+        saveButton.addEventListener('click', function () { go('19', true); });
+      }
+    } catch (error) {
+      console.error('Unable to load the public profile.', error);
+    }
+  }
+
+  async function loadProfilePage(root) {
+    var form = root.querySelector('#profile-form');
+    if (!form || !currentUser) return;
+    try {
+      var response = await apiRequest('/api/profile');
+      var profile = response.profile;
+      var textInputs = form.querySelectorAll('input[type="text"]');
+      var emailInput = form.querySelector('input[type="email"]');
+      var phoneInput = form.querySelector('input[type="tel"]');
+      var bioInput = form.querySelector('textarea');
+      var languageInput = form.querySelector('select');
+      var names = String(profile.fullName || '').trim().split(/\s+/);
+      var sidebar = root.querySelector('aside');
+      var sidebarName = sidebar && sidebar.querySelector('h2');
+      var sidebarEmail = sidebar && sidebar.querySelector('p');
+      if (sidebarName) sidebarName.textContent = profile.fullName;
+      if (sidebarEmail) sidebarEmail.textContent = profile.email;
+      var headerName = root.querySelector('.text-xs.font-semibold.text-on-surface');
+      if (headerName) headerName.textContent = profile.fullName;
+      if (textInputs[0]) textInputs[0].value = names.shift() || '';
+      if (textInputs[1]) textInputs[1].value = names.join(' ');
+      if (emailInput) {
+        emailInput.value = profile.email || '';
+        emailInput.readOnly = true;
+      }
+
+      if (phoneInput) phoneInput.value = profile.phone || '';
+      if (textInputs[2]) textInputs[2].value = profile.title || '';
+      if (bioInput) bioInput.value = profile.bio || '';
+      if (textInputs[3]) textInputs[3].value = profile.github || '';
+      if (textInputs[4]) textInputs[4].value = profile.portfolio || '';
+      if (textInputs[5]) textInputs[5].value = profile.linkedin || '';
+      if (languageInput) languageInput.value = profile.language || 'mn';
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var saveButton = form.querySelector('button[type="submit"]');
+        if (saveButton) saveButton.disabled = true;
+        try {
+          var saved = await apiRequest('/api/profile', {
+            method: 'PATCH',
+            body: JSON.stringify({
+              fullName: [textInputs[0] && textInputs[0].value, textInputs[1] && textInputs[1].value]
+                .filter(Boolean).join(' ').trim(),
+              phone: phoneInput ? phoneInput.value : '',
+              title: textInputs[2] ? textInputs[2].value : '',
+              bio: bioInput ? bioInput.value : '',
+              github: textInputs[3] ? textInputs[3].value : '',
+              portfolio: textInputs[4] ? textInputs[4].value : '',
+              linkedin: textInputs[5] ? textInputs[5].value : '',
+              language: languageInput ? languageInput.value : 'mn'
+            })
+          });
+          currentUser.fullName = saved.profile.fullName;
+          notify('Профайлын мэдээлэл хадгалагдлаа.');
+        } catch (error) {
+          notify(error.message);
+        } finally {
+          if (saveButton) saveButton.disabled = false;
+        }
+      });
+    } catch (error) {
+      console.error('Unable to load the profile.', error);
+      notify(error.message);
+    }
+  }
+
 
   var PATHS = {
     nuur: '01',
@@ -2054,7 +2919,15 @@
   }
 
   function go(id, push) {
-    if (!templateFor(id)) return;
+    if (!templateFor(id)) {
+      const destination = new URL('p' + id + '.html', location.href);
+      if (id === '03' && current?.id === '01') {
+        if (selectedCourseQuery) destination.searchParams.set('q', selectedCourseQuery);
+        if (selectedCourseCategory) destination.searchParams.set('category', selectedCourseCategory);
+      }
+      window.location.href = destination.href;
+      return;
+    }
     if (current && current.id === id && push) window.scrollTo(0, 0);
     if (!current || current.id !== id) mount(id);
     var hash = '#p' + id;
@@ -2066,6 +2939,7 @@
 
   function updateNavigation(id) {
     document.querySelectorAll('[data-ep-nav]').forEach(function (link) {
+      if (!link.textContent.trim()) link.textContent = PAGE_NAMES[link.dataset.epNav];
       if (link.getAttribute('data-ep-nav') === id) {
         link.setAttribute('aria-current', 'page');
       } else {
@@ -2078,19 +2952,12 @@
   function initPagePicker() {
     if (!pagePicker) return;
 
-    var pageNames = PAGE_NAMES;
-
-    Array.from(document.querySelectorAll('template[data-page-id]'))
-      .sort(function (a, b) {
-        return Number(a.getAttribute('data-page-id')) - Number(b.getAttribute('data-page-id'));
-      })
-      .forEach(function (template) {
-        var id = template.getAttribute('data-page-id');
-        var option = document.createElement('option');
-        option.value = id;
-        option.textContent = id + ' · ' + (pageNames[id] || template.getAttribute('data-label') || 'Хуудас');
-        pagePicker.appendChild(option);
-      });
+    Object.keys(PAGE_NAMES).sort().forEach(function (id) {
+      const option = document.createElement('option');
+      option.value = id;
+      option.textContent = PAGE_NAMES[id];
+      pagePicker.appendChild(option);
+    });
 
     pagePicker.addEventListener('change', function () {
       if (this.value) go(this.value, true);
@@ -2156,9 +3023,13 @@
   }
 
   function buttonLabel(button) {
-    return (button.getAttribute('aria-label') || button.getAttribute('title') || button.textContent || '')
-      .replace(/\s+/g, ' ')
-      .trim();
+    var explicit = button.getAttribute('aria-label') || button.getAttribute('title');
+    if (explicit) return explicit.replace(/\s+/g, ' ').trim();
+    var clone = button.cloneNode(true);
+    clone.querySelectorAll('.material-symbols-outlined, svg').forEach(function (icon) { icon.remove(); });
+    var textSpan = clone.querySelector('.text-sm');
+    if (textSpan) return (textSpan.textContent || '').replace(/\s+/g, ' ').trim();
+    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
   function setPressed(button, pressed) {
@@ -2169,12 +3040,7 @@
   }
 
   function getCatalogCards(root) {
-    var detailButtons = Array.from(root.querySelectorAll('button')).filter(function (button) {
-      return /дэлгэрэнгүй/i.test(buttonLabel(button));
-    });
-    return Array.from(new Set(detailButtons.map(function (button) {
-      return button.closest('.group') || button.closest('article') || button.parentElement;
-    }).filter(Boolean)));
+    return Array.from(root.querySelectorAll('[data-course-slug]'));
   }
 
   function setCatalogPriceFilter(root, value) {
@@ -2188,7 +3054,7 @@
     });
   }
 
-  function applyCatalogFilters(query) {
+  function applyCatalogFilters(query, requestedPage = 1) {
     if (!current || current.id !== '03') return;
     var root = current.root;
     var categories = Array.from(root.querySelectorAll('input[name="course-category"]:checked')).map(function (input) { return input.value; });
@@ -2197,7 +3063,7 @@
     var duration = root.querySelector('input[name="duration"]:checked');
     var minimumRating = root.querySelector('input[name="rating_filter"]:checked');
     var priceFilter = root.querySelector('#filter-sidebar [data-price-filter][aria-pressed="true"]');
-    var visibleCount = 0;
+    const matchesFilter = [];
     var normalizedQuery = (query || '').trim().toLowerCase();
 
     getCatalogCards(root).forEach(function (card) {
@@ -2226,12 +3092,39 @@
         matchesPrice &&
         (!normalizedQuery || card.textContent.toLowerCase().includes(normalizedQuery));
       var originallyHidden = card.getAttribute('data-ep-original-hidden') === 'true';
-      card.classList.toggle('hidden', originallyHidden || !matches);
-      if (!originallyHidden && matches) visibleCount++;
+      card.classList.add('hidden');
+      if (!originallyHidden && matches) matchesFilter.push(card);
     });
 
     var visibleRange = root.querySelector('#catalog-visible-range');
-    if (visibleRange) visibleRange.textContent = visibleCount ? '1 - ' + visibleCount : '0';
+    const pages = Math.max(1, Math.ceil(matchesFilter.length / 9));
+    const page = Math.min(pages, Math.max(1, requestedPage));
+    const start = (page - 1) * 9;
+    matchesFilter.slice(start, start + 9).forEach(card => card.classList.remove('hidden'));
+    if (visibleRange) visibleRange.textContent = matchesFilter.length ? (start + 1) + ' - ' + Math.min(start + 9, matchesFilter.length) : '0';
+    const nav = root.querySelector('#catalog-pagination');
+    if (!nav) return;
+    function pageButton(n, label, icon) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.studyControl = '';
+      btn.className = 'w-9 h-9 flex items-center justify-center rounded-lg font-label-md text-label-md ' +
+        (n === page && !icon ? 'bg-primary-container text-on-primary font-bold shadow-sm' : 'text-on-surface hover:bg-surface-container transition-colors');
+      btn.setAttribute('aria-label', label);
+      if (!icon && n === page) btn.setAttribute('aria-current', 'page');
+      if (icon) {
+        const span = document.createElement('span');
+        span.className = 'material-symbols-outlined text-[18px]';
+        span.textContent = icon;
+        btn.append(span);
+      } else btn.textContent = String(n);
+      btn.disabled = n < 1 || n > pages;
+      btn.addEventListener('click', () => applyCatalogFilters(query, n));
+      return btn;
+    }
+    nav.replaceChildren(pageButton(page - 1, 'Өмнөх хуудас', 'chevron_left'),
+      ...Array.from({length: pages}, (_, i) => pageButton(i + 1, (i + 1) + '-р хуудас')),
+      pageButton(page + 1, 'Дараагийн хуудас', 'chevron_right'));
   }
 
   function filterVisibleItems(query) {
@@ -2312,6 +3205,96 @@
   function handleSearchInput(input) {
     var query = input.value.trim().toLowerCase();
     filterVisibleItems(query);
+  }
+
+  function activateSettingsTab(root, button) {
+    var section = button.getAttribute('data-settings-section');
+    var label = buttonLabel(button);
+    var sectionMap = {
+      profile: ['Хувийн мэдээлэл', 'Платформ дээр харагдах профайл болон сертификат дээр бичигдэх албан ёсны нэр'],
+      security: ['Аюулгүй байдал & Нууц үг', 'Нууц үг, нэвтрэх сесс болон аюулгүй байдлын сонголтууд'],
+      payments: ['Төлбөрийн хэрэгсэл & Түүх', 'Төлбөрийн хэлбэр, нэхэмжлэх болон захиалгын түүх'],
+      notifications: ['Мэдэгдлийн тохиргоо', 'Мэдэгдэл авах сувгууд болон давтамжийг удирдана'],
+      learning: ['Суралцах зорилго & Сонголт', 'Өдөр тутмын зорилго, сургалтын чиглэл болон хөтөлбөрийн сонголтууд'],
+      links: ['Холбогдсон хаягууд', 'GitHub, Portfolio болон LinkedIn холболтууд']
+    };
+    var settingsColumn = root.querySelector('section[class*="lg:col-span-8"], section[class*="lg:col-span"]');
+    if (!settingsColumn) return;
+    var profilePanel = settingsColumn.querySelector('[data-settings-panel="profile"]');
+    var dynamicPanel = settingsColumn.querySelector('[data-settings-dynamic-panel]');
+    if (section === 'profile') {
+      if (profilePanel) profilePanel.classList.remove('hidden');
+      if (dynamicPanel) dynamicPanel.classList.add('hidden');
+    } else {
+      if (profilePanel) profilePanel.classList.add('hidden');
+      if (!dynamicPanel) {
+        dynamicPanel = document.createElement('div');
+        dynamicPanel.setAttribute('data-settings-dynamic-panel', '');
+        dynamicPanel.className = 'bg-surface-container-low border border-outline-variant/40 rounded-xl p-6 sm:p-8 shadow-sm';
+        settingsColumn.appendChild(dynamicPanel);
+      }
+      dynamicPanel.classList.remove('hidden');
+      var copy = sectionMap[section] || [label, 'Тохиргооны хэсэг'];
+      dynamicPanel.innerHTML = '<div class="pb-6 border-b border-outline-variant/20">' +
+        '<h2 class="text-xl sm:text-2xl font-headline-sm font-bold text-primary">' + escapeHtml(copy[0]) + '</h2>' +
+        '<p class="text-outline text-sm mt-1">' + escapeHtml(copy[1]) + '</p>' +
+        '</div>';
+      if (section === 'security') {
+        dynamicPanel.innerHTML += '<div class="mt-6 grid gap-4">' +
+          '<div class="rounded-lg border border-outline-variant/20 p-5 bg-surface-container/60">' +
+          '<p class="text-sm font-semibold text-on-surface">Нууц үг шинэчлэх</p>' +
+          '<p class="mt-1 text-sm text-on-surface-variant">Нэвтрэлтийн нууц үгээ өөрийн бүртгэлтэй имэйлээр сэргээнэ.</p>' +
+          '<a class="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-surface-container-lowest" href="p30.html"><span class="material-symbols-outlined text-[18px]">lock_reset</span>Нууц үг сэргээх</a>' +
+          '</div>' +
+          '<button type="button" data-settings-action="logout" class="rounded-lg border border-red-500/30 px-4 py-3 text-sm font-semibold text-red-600 text-left">Бүх төхөөрөмжөөс гарах</button>' +
+          '</div>';
+      } else if (section === 'payments') {
+        dynamicPanel.innerHTML += '<div class="mt-6" data-settings-orders><p class="text-sm text-on-surface-variant">Захиалгын түүх уншиж байна...</p></div>' +
+          '<div class="mt-5"><button type="button" data-settings-action="add-card" class="rounded-lg border border-primary/30 px-4 py-2.5 text-sm font-semibold text-primary">Карт холбох</button></div>';
+        apiRequest('/api/me/orders').then(function (result) {
+          var host = dynamicPanel.querySelector('[data-settings-orders]');
+          if (!host) return;
+          if (!result.orders || !result.orders.length) {
+            host.innerHTML = '<div class="rounded-lg border border-outline-variant/20 p-5 text-sm text-on-surface-variant bg-surface-container/60">Захиалгын түүх хоосон байна.</div>';
+            return;
+          }
+          host.innerHTML = result.orders.map(function (order) {
+            return '<div class="mb-3 rounded-lg border border-outline-variant/20 p-4 bg-surface-container/60">' +
+              '<p class="font-semibold text-on-surface">Захиалга #' + order.id + '</p>' +
+              '<p class="mt-1 text-sm text-on-surface-variant">' + escapeHtml(order.courses || '') + '</p>' +
+              '<p class="mt-2 text-sm text-primary">' + Number(order.total).toLocaleString() + '₮ · ' + escapeHtml(order.status) + '</p>' +
+              '</div>';
+          }).join('');
+        }).catch(function (error) {
+          var host = dynamicPanel.querySelector('[data-settings-orders]');
+          if (host) host.innerHTML = '<p class="text-sm text-red-600">' + escapeHtml(error.message) + '</p>';
+        });
+      } else if (section === 'notifications') {
+        dynamicPanel.innerHTML += '<div class="mt-6 grid gap-3">' +
+          '<label class="flex items-center justify-between rounded-lg border border-outline-variant/20 p-4"><span><b class="text-sm text-on-surface">Сургалтын мэдэгдэл</b><small class="block mt-1 text-on-surface-variant">Даалгавар, хичээлийн шинэчлэл</small></span><input type="checkbox" data-setting-key="course" checked></label>' +
+          '<label class="flex items-center justify-between rounded-lg border border-outline-variant/20 p-4"><span><b class="text-sm text-on-surface">Захиалга & төлбөр</b><small class="block mt-1 text-on-surface-variant">Захиалга, төлбөрийн төлөв</small></span><input type="checkbox" data-setting-key="payment" checked></label>' +
+          '<button type="button" data-settings-action="save-notifications" class="mt-2 rounded-lg bg-primary px-5 py-3 text-sm font-bold text-surface-container-lowest">Хадгалах</button>' +
+          '</div>';
+      } else if (section === 'learning') {
+        dynamicPanel.innerHTML += '<div class="mt-6 grid gap-4">' +
+          '<label class="grid gap-2 text-sm font-semibold text-on-surface">Өдрийн сургалтын зорилго<input id="learning-daily" class="rounded-lg border border-outline-variant/40 bg-surface-container-lowest px-4 py-3" type="number" min="15" max="480" value="60"></label>' +
+          '<label class="grid gap-2 text-sm font-semibold text-on-surface">Сургалтын чиглэл<select id="learning-focus" class="rounded-lg border border-outline-variant/40 bg-surface-container-lowest px-4 py-3"><option value="development">Хөгжүүлэлт</option><option value="design">Дизайн</option><option value="data">Өгөгдлийн шинжилгээ</option><option value="business">Бизнес</option></select></label>' +
+          '<button type="button" data-settings-action="save-learning" class="rounded-lg bg-primary px-5 py-3 text-sm font-bold text-surface-container-lowest">Хадгалах</button>' +
+          '</div>';
+      } else if (section === 'links') {
+        dynamicPanel.innerHTML += '<div class="mt-6 grid gap-3">' +
+          '<a class="rounded-lg border border-outline-variant/20 p-4 text-on-surface" href="#profile-form" data-settings-action="edit-profile">GitHub, Portfolio, LinkedIn холбоосыг Хувийн мэдээлэл хэсэгт засах</a>' +
+          '</div>';
+      }
+    }
+    root.querySelectorAll('nav button[data-settings-section]').forEach(function (tab) {
+      var active = tab === button;
+      tab.classList.toggle('bg-primary', active);
+      tab.classList.toggle('text-surface-container-lowest', active);
+      tab.classList.toggle('text-on-surface-variant', !active);
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
   }
 
   function fallbackButton(button) {
@@ -2408,43 +3391,6 @@
       }
     }
 
-    if (pageId === '18') {
-      if (/түр завсарлах|pause/i.test(lower)) {
-        var paused = button.getAttribute('aria-pressed') !== 'true';
-        epQuizPaused = paused;
-        setPressed(button, paused);
-        button.setAttribute('aria-label', paused ? 'Шалгалтыг үргэлжлүүлэх' : 'Шалгалтыг түр завсарлах');
-        notify(paused ? 'Шалгалтын цаг түр зогслоо.' : 'Шалгалт үргэлжилж байна.');
-        return;
-      }
-      if (/шалгалт дуусгах/i.test(lower)) {
-        if (window.confirm('Та шалгалтаа дуусгахдаа итгэлтэй байна уу?')) go('07', true);
-        return;
-      }
-      if (/сонголтыг цэвэрлэх/i.test(lower)) {
-        current.root.querySelectorAll('input[type="radio"]:checked').forEach(function (input) { input.checked = false; });
-        current.root.querySelectorAll('#quiz-options label').forEach(function (option) { option.classList.remove('bg-surface-container-highest'); });
-        notify('Сонгосон хариултыг арилгалаа.');
-        return;
-      }
-      if (/^(1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24)$/i.test(label) ||
-          /өмнөх асуулт|дараагийн асуулт/i.test(lower)) {
-        var questionButtons = Array.from(current.root.querySelectorAll('button')).filter(function (candidate) {
-          return /^(1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24)$/.test(buttonLabel(candidate));
-        });
-        if (/өмнөх асуулт/i.test(lower)) epQuizQuestion = Math.max(1, epQuizQuestion - 1);
-        else if (/дараагийн асуулт/i.test(lower)) epQuizQuestion = Math.min(questionButtons.length || 24, epQuizQuestion + 1);
-        else epQuizQuestion = Number(label);
-        questionButtons.forEach(function (candidate) {
-          var active = Number(buttonLabel(candidate)) === epQuizQuestion;
-          candidate.classList.toggle('is-active', active);
-          if (active) candidate.setAttribute('aria-current', 'step');
-          else candidate.removeAttribute('aria-current');
-        });
-        notify('Асуулт ' + epQuizQuestion + ' сонгогдлоо.');
-        return;
-      }
-    }
 
     if (pageId === '19') {
       if (/системээс гарах|logout/i.test(lower)) {
@@ -2452,16 +3398,10 @@
         return;
       }
       if (/хадгалах|өөрчлөлтийг хадгалах/i.test(lower)) {
-        notify('Тохиргооны өөрчлөлтийг хадгаллаа.');
-        return;
+        return null;
       }
       if (/хувийн мэдээлэл|аюулгүй байдал|төлбөрийн хэрэгсэл|мэдэгдлийн тохиргоо|суралцах зорилго|холбогдсон хаягууд/i.test(lower)) {
-        current.root.querySelectorAll('[data-settings-panel]').forEach(function (panel) { panel.classList.add('hidden'); });
-        var section = button.getAttribute('data-settings-section') || lower;
-        var panel = current.root.querySelector('[data-settings-panel="' + section + '"]');
-        if (panel) panel.classList.remove('hidden');
-        current.root.querySelectorAll('button').forEach(function (tab) { tab.classList.toggle('is-active', tab === button); });
-        notify(label + ' хэсгийг нээлээ.');
+        activateSettingsTab(current.root, button);
         return;
       }
       if (/хар горим|цагаан/i.test(lower)) {
@@ -2489,10 +3429,6 @@
       return;
     }
 
-    if (pageId === '17' && /тайлан татах/i.test(lower)) {
-      notify('Багшийн тайланг татаж эхэллээ.');
-      return;
-    }
 
     if (/bookmark|favorite|хүслийн жагсаалт|хадгалах/i.test(lower)) {
       var pressed = button.getAttribute('aria-pressed') !== 'true';
@@ -2625,12 +3561,31 @@
       go(destination, true);
       return;
     }
+    if (current && current.id === '19' && button.type === 'submit') {
+      return;
+    }
     notify(label ? label + ' үйлдлийг хийлээ.' : 'Үйлдэл амжилттай.');
   }
 
   /* ---------------------------------------------------------------------
      5. Boot
      --------------------------------------------------------------------- */
+  function afterLogin() {
+    const returnTo = new URLSearchParams(location.search).get('returnTo');
+    if (returnTo) {
+      try {
+        const destination = new URL(returnTo, location.href);
+        const match = /\/p(\d{2})\.html$/.exec(destination.pathname);
+        if (match && PAGE_NAMES[match[1]] && match[1] !== '02' &&
+            destination.origin === location.origin && new URL('.', destination).href === new URL('.', location.href).href) {
+          location.replace(destination.href);
+          return;
+        }
+      } catch {}
+    }
+    go('07', true);
+  }
+
   function boot() {
     applyTheme(epDarkMode, false);
     buildAccountMenu();
@@ -2640,6 +3595,17 @@
       accountButton.addEventListener('click', function (e) {
         e.stopPropagation();
         toggleAccountMenu();
+      });
+    }
+    var loginLink = document.querySelector('#ep-site-header .ep-login');
+    if (loginLink) {
+      loginLink.addEventListener('click', function (event) {
+        if (!currentUser) return;
+        event.preventDefault();
+        signOutCurrentUser().catch(function (error) {
+          console.error('Unable to sign out.', error);
+          notify(error.message);
+        });
       });
     }
     document.addEventListener('click', function (e) {
@@ -2655,30 +3621,47 @@
     document.getElementById('ep-theme-toggle').addEventListener('click', function () {
       applyTheme(!epDarkMode, true);
     });
+    syncAuthHeader().then(function (user) {
+      if (!current) return;
+      if (!user && ['07', '08', '09', '11', '12', '14', '15', '17', '19', '24'].includes(current.id)) {
+        notify('Энэ хуудсыг үзэхийн тулд эхлээд нэвтэрнэ үү.');
+        location.replace('p02.html?returnTo=' + encodeURIComponent(location.pathname + location.search));
+        return;
+      }
+      if (!user) return;
+      if (current.id === '15' || current.id === '17') {
+        const id = current.id;
+        const main = current.root.querySelector('main') || current.root;
+        import('./pages/teaching.js').then(module => module.renderTeachingPage(id, main, {
+          apiRequest, formatCartPrice, downloadCsv, notify
+        })).catch(error => { notify(error.message); console.error(error); });
+      }
+      if (current.id === '02') {
+        afterLogin();
+        return;
+      }
+      if (current.id === '07' || current.id === '12') {
+        const greeting = current.root.querySelector('#dashboard-greeting');
+        if (greeting) greeting.textContent = 'Тавтай морил, ' + user.fullName + '!';
+        loadLearningPage(current.id, current.root);
+      }
+      if (current.id === '10') refreshServerCart(current.root);
+      if (current.id === '09') loadPublicProfilePage(current.root);
+      if (current.id === '19') loadProfilePage(current.root);
+      if (current.id === '11') renderPendingOrderPage(current.root);
+      if (current.id === '14') loadPaymentHistoryPage(current.root);
+    });
 
-    app.addEventListener('click', function (e) {
-      var planLink = e.target.closest ? e.target.closest('[data-contact-plan]') : null;
-      if (planLink) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        var planName = planLink.getAttribute('data-contact-plan');
-        if (planName === 'premium' || planName === 'ultra') {
-          var planItem = cartItemFromPlan(current.root, planName);
-          if (!planItem) {
-            notify('Багцын үнийг уншиж чадсангүй.');
-            return;
-          }
-          var cartWithPlan = readCart().filter(function (saved) { return saved.id.indexOf('plan:') !== 0; });
-          cartWithPlan.push(planItem);
-          if (!writeCart(cartWithPlan)) return;
-          notify(planItem.title + ' сагсанд нэмэгдлээ.');
-          go('10', true);
+    app.addEventListener('click', async function (e) {
+      const card = e.target.closest('[data-course-slug]');
+      if (card && !e.target.closest('a, [data-cart-add], input, select')) {
+        const control = e.target.closest('button');
+        if (!control || /дэлгэрэнгүй/i.test(control.textContent)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          location.href = 'p04.html?course=' + encodeURIComponent(card.dataset.courseSlug);
           return;
         }
-        go('28', true);
-        var planSelect = current && current.root.querySelector('#contact-plan');
-        if (planSelect) planSelect.value = planName;
-        return;
       }
 
       var detailButton = e.target.closest ? e.target.closest('[data-cart-detail]') : null;
@@ -2701,6 +3684,7 @@
           if (!writeCart(detailCart)) return;
         }
         if (detailButton.getAttribute('data-cart-detail') === 'now') {
+          try { await cartSyncQueue; } catch { return; }
           go('10', true);
         } else {
           markAdded(detailButton);
@@ -2718,21 +3702,6 @@
         return;
       }
 
-      var previewButton = e.target.closest ? e.target.closest('[data-lesson-preview]') : null;
-      if (previewButton) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        var previewRow = previewButton.closest('.flex.items-center.justify-between');
-        var previewCourse = current.root.querySelector('h1');
-        var previewLesson = previewRow && previewRow.querySelector('.font-body-sm');
-        currentLessonContext = {
-          course: previewCourse ? previewCourse.textContent.trim() : 'Сургалт',
-          lesson: previewLesson ? previewLesson.textContent.trim() : 'Хичээлийн урьдчилан үзэх'
-        };
-        notify('Энэ хичээлийн урьдчилан үзэх бичлэг хараахан ороогүй байна.');
-        go('22', true);
-        return;
-      }
 
       var addButton = e.target.closest ? e.target.closest('[data-cart-add]') : null;
       if (addButton) {
@@ -2795,14 +3764,34 @@
       if (checkoutButton) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        if (!writeCart([])) return;
-        notify('Демо төлбөр амжилттай баталгаажлаа.');
-        go('11', true);
+        if (!currentUser) {
+          notify('Захиалгаа баталгаажуулж, сургалтын эрхээ нээхийн тулд эхлээд нэвтэрнэ үү.');
+          location.href = 'p02.html?returnTo=' + encodeURIComponent(location.pathname + location.search);
+          return;
+        }
+        checkoutButton.disabled = true;
+        try {
+          await cartSyncQueue;
+          var selectedMethod = current.root.querySelector('input[name="payment_method"]:checked');
+          var order = await apiRequest('/api/orders', {
+            method: 'POST',
+            body: JSON.stringify({ paymentMethod: selectedMethod ? selectedMethod.value : 'qpay' })
+          });
+          window.sessionStorage.setItem('ep-last-order', JSON.stringify({ orderId: order.orderId }));
+          if (order.status === 'paid') writeCart([]);
+          notify(order.status === 'paid' ? 'Төлбөр амжилттай. Сургалтын эрх идэвхжлээ.' : 'Захиалга хадгалагдлаа. Төлбөр баталгаажихыг хүлээнэ үү.');
+          go('11', true);
+        } catch (error) {
+          notify(error.message);
+        } finally {
+          checkoutButton.disabled = false;
+        }
         return;
       }
     }, true);
 
     app.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.target.closest('[data-study-control], [data-course-link], [data-contact-plan]')) return;
       var avatar = e.target.closest ? e.target.closest('header img[alt="Profile"]') : null;
       if (avatar) {
         e.preventDefault();
@@ -2821,24 +3810,11 @@
 
       var target = e.target.closest ? e.target.closest('a, button') : null;
       if (!target) return;
-
-      if (current && (current.id === '05' || current.id === '22') && !target.closest('footer')) {
-        var lessonText = (target.textContent || '').trim();
-        var lesson = null;
-        if (target.tagName === 'A') {
-          lesson = lessonFromLabel(lessonText);
-        } else if (/^дараагийн хичээл$/i.test(plainLabel(lessonText))) {
-          var nextLink = Array.from(current.root.querySelectorAll('a')).find(function (link) {
-            return /^дараагийн сэдэв/i.test(plainLabel(link.textContent));
-          });
-          lesson = nextLink ? lessonFromLabel(nextLink.textContent) : null;
-        }
-        if (lesson) {
-          e.preventDefault();
-          openLesson(lesson);
-          return;
-        }
+      if (target.hasAttribute('data-settings-action')) {
+        e.preventDefault();
+        return;
       }
+
 
       var termsLink = target.closest('a[data-terms-nav]');
       if (termsLink && current && (current.id === '26' || current.id === '27')) {
@@ -2859,19 +3835,6 @@
         return;
       }
 
-      if (current && current.id === '07' && /үргэлжлүүлэн үзэх|үргэлжлүүлэх|хичээл эхлүүлэх/i.test(buttonLabel(target))) {
-        e.preventDefault();
-        var courseCard = target.closest('.bg-surface-container-lowest');
-        var courseTitle = courseCard && courseCard.querySelector('h4');
-        var nextLesson = courseCard && courseCard.querySelector('strong');
-        currentLessonContext = {
-          course: courseTitle ? courseTitle.textContent.trim() : 'Миний сургалт',
-          lesson: nextLesson ? nextLesson.textContent.trim() : 'Хичээлийн агуулга'
-        };
-        notify('Энэ хичээлийн бичлэг хараахан ороогүй байна.');
-        go(/хичээл эхлүүлэх/i.test(buttonLabel(target)) ? '05' : '22', true);
-        return;
-      }
 
       var path = target.getAttribute('data-path');
       if (path && PATHS[path]) {
@@ -2882,7 +3845,7 @@
 
       var href = target.getAttribute('href');
       var pageLink = href && /^#p(\d{2})$/.exec(href);
-      if (pageLink && templateFor(pageLink[1])) {
+      if (pageLink && PAGE_NAMES[pageLink[1]]) {
         e.preventDefault();
         go(pageLink[1], true);
         return;
@@ -2930,6 +3893,7 @@
               }
               return a.textContent.localeCompare(b.textContent, 'mn');
             }).forEach(function (card) { parent.appendChild(card); });
+            applyCatalogFilters(current.root.querySelector('input[placeholder*="Хичээлийн нэр"]')?.value || '');
           }
           notify('Сургалтуудыг сонгосон дарааллаар эрэмбэллээ.');
         } else {
