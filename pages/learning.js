@@ -156,7 +156,21 @@ function renderReader(main, id, data, services) {
   field(main, 'hint-title').textContent = 'Эх материал';
   field(main, 'hint').replaceChildren(makeLink(lesson.publisher + ' · Эх материалыг унших', lesson.source));
   const copy = main.querySelector('#tabContent-notes [onclick*="alert"]');
-  if (copy) action(copy, () => navigator.clipboard.writeText(lesson.example).then(() => services.notify('Жишээг хууллаа.')).catch(() => services.notify('Жишээг сонгож хуулна уу.')));
+  const copyFallback = text => {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+    area.remove();
+    return ok;
+  };
+  if (copy) action(copy, () => (navigator.clipboard ? navigator.clipboard.writeText(lesson.example) : Promise.reject(new Error('no clipboard')))
+    .then(() => services.notify('Жишээг хууллаа.'))
+    .catch(() => services.notify(copyFallback(lesson.example) ? 'Жишээг хууллаа.' : 'Жишээг сонгож хуулна уу.')));
   if (id === '22') {
     const title = field(main, 'preview-title');
     title.textContent = lesson.title;

@@ -114,12 +114,8 @@
         return;
       }
 
-      if (/bookmark_add|хадгалах/i.test(text)) {
-        const saved = this.getAttribute('aria-pressed') !== 'true';
-        setPressed(this, saved);
-        const icon = this.querySelector('.material-symbols-outlined');
-        if (icon) icon.textContent = saved ? 'bookmark' : 'bookmark_add';
-        notify(saved ? 'Сургалтыг хадгаллаа.' : 'Хадгалсан жагсаалтаас хаслаа.');
+      if (/bookmark|хадгалах/i.test(text + ' ' + iconText(this))) {
+        toggleSavedCourse(this);
         return;
       }
 
@@ -1037,6 +1033,7 @@
 
     function renderForumPost(post) {
       const card = document.createElement('article');
+      card.setAttribute('data-forum-post', String(post.id));
       card.className = 'bg-surface-container rounded-xl p-space-md shadow-sm';
       const heading = document.createElement('h2');
       heading.className = 'font-headline-sm text-headline-sm text-primary font-bold';
@@ -1054,16 +1051,13 @@
     async function loadForumPosts() {
       if (!topicList) return;
       const response = await apiRequest('/api/forum/posts');
-      topicList.querySelectorAll('article').forEach(article => article.remove());
-      if (!response.posts.length) {
-        const empty = document.createElement('p');
-        empty.className = 'p-space-md text-on-surface-variant';
-        empty.textContent = 'Одоогоор нийтлэл алга.';
-        topicList.appendChild(empty);
-        return;
-      }
-      response.posts.forEach(post => topicList.appendChild(renderForumPost(post)));
+      // Members' posts from the server go first; the example discussions stay below them.
+      topicList.querySelectorAll('article[data-forum-post]').forEach(article => article.remove());
+      const firstExample = topicList.querySelector('article');
+      response.posts.forEach(post => topicList.insertBefore(renderForumPost(post), firstExample));
+      if (forumRoot && typeof forumRoot.__epForumApply === 'function') forumRoot.__epForumApply();
     }
+    const forumRoot = current ? current.root : null;
 
     function openModal() {
       if (!modal) return;
@@ -1229,7 +1223,7 @@
           var actionName = action.getAttribute('data-settings-action');
           if (actionName === 'logout') {
             event.preventDefault();
-            logoutSession();
+            signOutCurrentUser().catch(function (error) { notify(error.message); });
             return;
           }
           if (actionName === 'add-card') {
@@ -2150,6 +2144,8 @@ window.switchTab = switchTab;
     sb.timers.forEach(function (t) { epRealClearTimeout(t); epRealClearInterval(t); });
     sb.exposed.forEach(function (name) { delete window[name]; });
     if (current.root.parentNode) current.root.parentNode.removeChild(current.root);
+    var infoDialog = document.getElementById('ep-info-dialog');
+    if (infoDialog) infoDialog.remove();
     epActive = null;
     current = null;
   }
@@ -2291,7 +2287,7 @@ window.switchTab = switchTab;
     [null, /^бүртгэл цуцлах$/i, '14'],
     [null, /ажлын байрны зуучлал|ажилд зуучлах/i, '21'],
     [null, /интерактив лаборатори|код шалгах автомат машин/i, '08'],
-    [null, /шуурхай чат/i, '24'],
+    [null, /шуурхай чат|шууд чат/i, '24'],
     [null, /discord/i, '16'],
     [null, /дэлгэрэнгүй журам/i, '26'],
     [null, /^гарах$/i, '02'],
@@ -2330,7 +2326,6 @@ window.switchTab = switchTab;
     [['16'], /бүрэн дүрэм журам/i, '26'],
     [['16'], /онооны самбар/i, '21'],
     [['21'], /тавигдах шаардлага унших/i, '23'],
-    [['21'], /төсөл илгээх/i, '08'],
     [['21'], /хуудас руу ор/i, '09'],
     // help center categories
     [['23'], /төлбөр, нэхэмжлэх/i, '14'],
@@ -2528,6 +2523,1410 @@ window.switchTab = switchTab;
     if (id === '11' && currentUser) renderPendingOrderPage(root);
     if (id === '14' && currentUser) loadPaymentHistoryPage(root);
     if (id === '19' && currentUser) loadProfilePage(root);
+    enhanceControls(id, root);
+  }
+
+  /* ---------------------------------------------------------------------
+     4c. Working controls
+         Real behaviour for the buttons and links that used to end in a
+         generic "done" toast: saved courses, the lesson player, catalog
+         filter chips, share/copy links, project details, forum filters,
+         the mentor calendar, chat tools, invoices and the code checker.
+     --------------------------------------------------------------------- */
+  var SAVED_COURSES_KEY = 'ep-saved-courses';
+  var LIKED_LESSONS_KEY = 'ep-liked-lessons';
+
+  function readJson(key, fallback) {
+    try {
+      var value = JSON.parse(window.localStorage.getItem(key));
+      return value == null ? fallback : value;
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, value) {
+    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (error) {}
+  }
+
+  function iconText(el) {
+    return Array.from(el.querySelectorAll('.material-symbols-outlined')).map(function (icon) {
+      return icon.textContent.trim();
+    }).join(' ');
+  }
+
+  function cleanText(el) {
+    return el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
+
+  /* Bind a handler that fully owns the click (no generic fallback after it). */
+  function bindAction(el, handler) {
+    if (!el || el.hasAttribute('data-ep-action')) return;
+    el.setAttribute('data-ep-action', '');
+    el.setAttribute('data-ep-bound', 'true');
+    epRealElementAdd.call(el, 'click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      handler.call(el, event);
+    });
+  }
+
+  /* Remember the original classes of an element and its descendants so a
+     "selected" look can be moved between siblings without new styling. */
+  function lookOf(el) {
+    return [el.className].concat(Array.from(el.querySelectorAll('*')).map(function (child) {
+      return child.getAttribute('class') || '';
+    }));
+  }
+
+  function applyLook(el, look) {
+    if (!look) return;
+    el.className = look[0];
+    Array.from(el.querySelectorAll('*')).forEach(function (child, i) {
+      if (look[i + 1] != null && look[i + 1] !== '') child.setAttribute('class', look[i + 1]);
+    });
+  }
+
+  function buttonsWithIcon(root, icon) {
+    return Array.from(root.querySelectorAll('button, a')).filter(function (el) {
+      return iconText(el).split(' ').indexOf(icon) !== -1;
+    });
+  }
+
+  function byLabel(root, selector, re) {
+    return Array.from(root.querySelectorAll(selector)).filter(function (el) {
+      return re.test(routeLabel(el)) || re.test(cleanText(el));
+    });
+  }
+
+  function pageUrl(page, params) {
+    var url = new URL('p' + page + '.html', location.href);
+    Object.keys(params || {}).forEach(function (key) {
+      if (params[key]) url.searchParams.set(key, params[key]);
+    });
+    return url.href;
+  }
+
+  function copyText(text, message) {
+    function legacyCopy() {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      var copied = false;
+      try { copied = document.execCommand('copy'); } catch (error) {}
+      area.remove();
+      notify(copied ? message : 'Холбоос: ' + text);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { notify(message); }, legacyCopy);
+    } else {
+      legacyCopy();
+    }
+  }
+
+  function openInNewTab(url) {
+    var a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function downloadFile(name, content, type) {
+    var url = URL.createObjectURL(new Blob([content], { type: type || 'text/plain;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    epRealSetTimeout.call(window, function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  /* A small modal used for project details and other read-only info. */
+  function openInfoDialog(title, bodyHtml, actions) {
+    var old = document.getElementById('ep-info-dialog');
+    if (old) old.remove();
+    var overlay = document.createElement('div');
+    overlay.id = 'ep-info-dialog';
+    overlay.className = 'ep-dialog-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'ep-info-dialog-title');
+    overlay.innerHTML = '<div class="ep-dialog-card">' +
+      '<div class="ep-dialog-head"><h2 id="ep-info-dialog-title"></h2>' +
+      '<button type="button" class="ep-dialog-close" aria-label="Хаах"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div>' +
+      '<div class="ep-dialog-body"></div><div class="ep-dialog-actions"></div></div>';
+    overlay.querySelector('h2').textContent = title;
+    overlay.querySelector('.ep-dialog-body').innerHTML = bodyHtml;
+    var actionBox = overlay.querySelector('.ep-dialog-actions');
+    (actions || []).forEach(function (action) {
+      var el = document.createElement(action.href ? 'a' : 'button');
+      el.className = action.primary ? 'ep-dialog-btn is-primary' : 'ep-dialog-btn';
+      el.textContent = action.label;
+      if (action.href) el.href = action.href;
+      else el.type = 'button';
+      el.addEventListener('click', function (event) {
+        if (action.onClick) {
+          event.preventDefault();
+          action.onClick();
+        }
+        close();
+      });
+      actionBox.appendChild(el);
+    });
+    function close() {
+      overlay.remove();
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(event) {
+      if (event.key === 'Escape') close();
+    }
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay || event.target.closest('.ep-dialog-close')) close();
+    });
+    epRealAdd.call(document, 'keydown', onKey);
+    document.body.appendChild(overlay);
+    var focusTarget = overlay.querySelector('.ep-dialog-close');
+    if (focusTarget) focusTarget.focus();
+    return overlay;
+  }
+
+  /* ---- saved courses (bookmark buttons on course cards) ---------------- */
+  function courseTitleFor(button) {
+    var card = button.closest('[data-course-slug], .group, article');
+    return cleanText(card && card.querySelector('h3, h4'));
+  }
+
+  function paintSavedCourse(button, saved) {
+    button.setAttribute('aria-pressed', String(saved));
+    var icon = button.querySelector('.material-symbols-outlined');
+    if (icon) {
+      icon.textContent = saved ? 'bookmark' : 'bookmark_add';
+      icon.style.fontVariationSettings = saved ? "'FILL' 1" : '';
+    }
+    button.setAttribute('aria-label', saved ? 'Хадгалснаас хасах' : 'Сургалтыг хадгалах');
+    button.title = saved ? 'Хадгалснаас хасах' : 'Сургалтыг хадгалах';
+  }
+
+  function toggleSavedCourse(button) {
+    var title = courseTitleFor(button);
+    if (!title) return;
+    var list = readJson(SAVED_COURSES_KEY, []);
+    var saved = list.indexOf(title) === -1;
+    list = saved ? list.concat(title) : list.filter(function (item) { return item !== title; });
+    writeJson(SAVED_COURSES_KEY, list);
+    paintSavedCourse(button, saved);
+    notify(saved ? 'Сургалтыг хадгаллаа. «Миний сургалт» хуудаснаас харна.' : 'Хадгалсан жагсаалтаас хаслаа.');
+  }
+
+  function setupSavedCourses(root) {
+    var list = readJson(SAVED_COURSES_KEY, []);
+    buttonsWithIcon(root, 'bookmark_add').concat(buttonsWithIcon(root, 'bookmark')).forEach(function (button) {
+      if (button.tagName !== 'BUTTON') return;
+      var title = courseTitleFor(button);
+      if (!title) return;
+      paintSavedCourse(button, list.indexOf(title) !== -1);
+      if (current && current.id === '01') return; // page 01 init already owns these clicks
+      bindAction(button, function () { toggleSavedCourse(button); });
+    });
+  }
+
+  /* "Миний сургалт" shows the courses saved with the bookmark buttons. */
+  function renderSavedCoursesPanel(root) {
+    var list = readJson(SAVED_COURSES_KEY, []);
+    var main = root.querySelector('main') || root;
+    var panel = root.querySelector('[data-ep-saved-courses]');
+    if (!list.length) {
+      if (panel) panel.remove();
+      return;
+    }
+    if (!panel) {
+      var courseList = root.querySelector('[data-study="courses"]');
+      panel = document.createElement('section');
+      panel.setAttribute('data-ep-saved-courses', '');
+      panel.className = 'bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-5 shadow-sm ep-saved-panel';
+      if (courseList && courseList.parentElement) courseList.parentElement.appendChild(panel);
+      else main.appendChild(panel);
+    }
+    panel.innerHTML = '<h3 class="text-xl font-bold font-headline-sm text-on-surface">Хадгалсан сургалтууд</h3><ul></ul>';
+    var ul = panel.querySelector('ul');
+    list.forEach(function (title) {
+      var li = document.createElement('li');
+      var link = document.createElement('a');
+      link.href = 'p03.html?q=' + encodeURIComponent(title);
+      link.textContent = title;
+      var remove = document.createElement('button');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', title + ' хадгалснаас хасах');
+      remove.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">close</span>';
+      bindAction(remove, function () {
+        writeJson(SAVED_COURSES_KEY, readJson(SAVED_COURSES_KEY, []).filter(function (item) { return item !== title; }));
+        renderSavedCoursesPanel(root);
+        notify('Хадгалсан жагсаалтаас хаслаа.');
+      });
+      li.append(link, remove);
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---- like buttons (favorite + counter) -------------------------------- */
+  function setupLikeButtons(root, pageId) {
+    var liked = readJson(LIKED_LESSONS_KEY, {});
+    buttonsWithIcon(root, 'favorite').forEach(function (button, index) {
+      var counter = Array.from(button.querySelectorAll('span')).find(function (span) {
+        return /^\d[\d,]*$/.test(span.textContent.trim());
+      });
+      if (!counter) return;
+      var key = pageId + (new URLSearchParams(location.search).get('lesson') || '') + ':' + index;
+      var base = Number(counter.textContent.replace(/,/g, ''));
+      function paint() {
+        var on = !!liked[key];
+        counter.textContent = String(base + (on ? 1 : 0));
+        button.setAttribute('aria-pressed', String(on));
+        button.setAttribute('aria-label', on ? 'Таалагдсанаа болих' : 'Таалагдлаа');
+      }
+      paint();
+      bindAction(button, function () {
+        liked = readJson(LIKED_LESSONS_KEY, {});
+        if (liked[key]) delete liked[key];
+        else liked[key] = true;
+        writeJson(LIKED_LESSONS_KEY, liked);
+        paint();
+        notify(liked[key] ? 'Хичээл таалагдсан жагсаалтад нэмэгдлээ.' : 'Таалагдсанаа буцаалаа.');
+      });
+    });
+  }
+
+  /* Q&A "thumb_up N" buttons on lesson pages: one vote per user, kept locally. */
+  var THUMB_VOTES_KEY = 'ep-thumb-votes';
+  function setupThumbVotes(root, pageId) {
+    var votes = readJson(THUMB_VOTES_KEY, {});
+    buttonsWithIcon(root, 'thumb_up').forEach(function (button, index) {
+      var icon = Array.from(button.querySelectorAll('.material-symbols-outlined')).find(function (span) {
+        return span.textContent.trim() === 'thumb_up';
+      });
+      var countNode = Array.from(button.childNodes).find(function (node) {
+        return node.nodeType === 3 && /\d/.test(node.textContent);
+      });
+      if (!icon || !countNode) return;
+      var base = Number(countNode.textContent.replace(/[^\d]/g, '')) || 0;
+      var key = pageId + (new URLSearchParams(location.search).get('lesson') || '') + ':' + index;
+      function paint() {
+        var on = !!votes[key];
+        var count = base + (on ? 1 : 0);
+        countNode.textContent = ' ' + count + ' ';
+        button.setAttribute('aria-pressed', String(on));
+        button.setAttribute('aria-label', (on ? 'Хэрэгтэй гэснээ болих' : 'Хэрэгтэй') + ' (' + count + ')');
+        icon.style.fontVariationSettings = on ? "'FILL' 1" : '';
+      }
+      paint();
+      bindAction(button, function () {
+        votes = readJson(THUMB_VOTES_KEY, {});
+        if (votes[key]) delete votes[key];
+        else votes[key] = true;
+        writeJson(THUMB_VOTES_KEY, votes);
+        paint();
+        notify(votes[key] ? 'Энэ асуултыг хэрэгтэй гэж тэмдэглэлээ.' : 'Тэмдэглэгээг буцаалаа.');
+      });
+    });
+  }
+
+  /* ---- lesson player (page 05) ------------------------------------------ */
+  function formatClock(seconds) {
+    seconds = Math.max(0, Math.round(seconds));
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  }
+
+  function setupLessonPlayer(root) {
+    var rewind = root.querySelector('button[aria-label="10 секунд ухраах"]');
+    if (!rewind) return;
+    var overlay = rewind.closest('.absolute');
+    var player = overlay && overlay.parentElement;
+    if (!player) return;
+    var scrubber = overlay.firstElementChild;
+    var progress = scrubber && scrubber.firstElementChild;
+    var buffered = scrubber && scrubber.children[1];
+    var clock = overlay.querySelector('.font-mono');
+    var playButton = overlay.querySelector('button[aria-label="Play/Pause"]');
+    var forward = overlay.querySelector('button[aria-label="10 секунд урагшлуулах"]');
+    var volume = overlay.querySelector('button[aria-label="Дуу хаах/нээх"]');
+    var speedButton = Array.from(overlay.querySelectorAll('button')).find(function (b) { return /^\d(\.\d+)?x$/.test(cleanText(b)); });
+    var qualityButton = buttonsWithIcon(overlay, 'settings')[0];
+    var subtitleButton = overlay.querySelector('button[title="Монгол хадмал"]');
+    var fullscreenButton = overlay.querySelector('button[aria-label="Бүтэн дэлгэц"]');
+    var bigPlay = Array.from(player.querySelectorAll('.pointer-events-none')).find(function (el) { return /play_arrow/.test(el.textContent); });
+
+    var times = (clock ? clock.textContent : '0:00 / 28:40').split('/').map(function (part) {
+      var bits = part.trim().split(':').map(Number);
+      return bits[0] * 60 + (bits[1] || 0);
+    });
+    var duration = times[1] || 1720;
+    var position = Math.min(times[0] || 0, duration);
+    var playing = false;
+    var speeds = [1, 1.25, 1.5, 2, 0.75];
+    var speed = Number((speedButton ? cleanText(speedButton) : '1x').replace('x', '')) || 1;
+    var qualities = ['1080p', '720p', '480p', 'Авто'];
+    var quality = qualityButton ? cleanText(qualityButton).replace('settings', '').trim() || '1080p' : '1080p';
+    var muted = false;
+    var caption = null;
+    player.style.position = player.style.position || 'relative';
+
+    function render() {
+      var pct = duration ? (position / duration) * 100 : 0;
+      if (progress) progress.style.width = pct.toFixed(1) + '%';
+      if (buffered) buffered.style.width = Math.min(100, pct + 20).toFixed(1) + '%';
+      if (clock) clock.textContent = formatClock(position) + ' / ' + formatClock(duration);
+      if (playButton) {
+        playButton.querySelector('.material-symbols-outlined').textContent = playing ? 'pause' : 'play_arrow';
+        playButton.setAttribute('aria-pressed', String(playing));
+        playButton.setAttribute('aria-label', playing ? 'Түр зогсоох' : 'Тоглуулах');
+      }
+      if (bigPlay) bigPlay.style.opacity = playing ? '0' : '1';
+      if (scrubber) {
+        scrubber.setAttribute('role', 'slider');
+        scrubber.setAttribute('aria-label', 'Видеоны байрлал');
+        scrubber.setAttribute('aria-valuemin', '0');
+        scrubber.setAttribute('aria-valuemax', String(duration));
+        scrubber.setAttribute('aria-valuenow', String(Math.round(position)));
+        scrubber.setAttribute('aria-valuetext', formatClock(position));
+      }
+    }
+
+    function seek(seconds) {
+      position = Math.max(0, Math.min(duration, seconds));
+      render();
+    }
+
+    function setPlaying(next) {
+      playing = next;
+      if (playing && position >= duration) position = 0;
+      render();
+    }
+
+    window.setInterval(function () {
+      if (!playing || !player.isConnected) return;
+      position = Math.min(duration, position + 0.5 * speed);
+      if (position >= duration) {
+        playing = false;
+        notify('Видео дууслаа. Хичээлээ «Дуусгасан» гэж тэмдэглэж болно.');
+      }
+      render();
+    }, 500);
+
+    if (playButton) bindAction(playButton, function () { setPlaying(!playing); });
+    bindAction(rewind, function () { seek(position - 10); notify('10 секунд ухраалаа.'); });
+    if (forward) bindAction(forward, function () { seek(position + 10); notify('10 секунд урагшлууллаа.'); });
+    if (volume) {
+      bindAction(volume, function () {
+        muted = !muted;
+        volume.querySelector('.material-symbols-outlined').textContent = muted ? 'volume_off' : 'volume_up';
+        volume.setAttribute('aria-pressed', String(muted));
+        var bar = volume.nextElementSibling && volume.nextElementSibling.firstElementChild;
+        if (bar) bar.style.width = muted ? '0%' : '';
+        notify(muted ? 'Дууг хаалаа.' : 'Дууг нээлээ.');
+      });
+    }
+    if (speedButton) {
+      speedButton.setAttribute('aria-label', 'Тоглуулах хурд ' + speed + 'x');
+      bindAction(speedButton, function () {
+        speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length];
+        speedButton.textContent = speed + 'x';
+        speedButton.setAttribute('aria-label', 'Тоглуулах хурд ' + speed + 'x');
+        notify('Тоглуулах хурд: ' + speed + 'x');
+      });
+    }
+    if (qualityButton) {
+      qualityButton.setAttribute('aria-label', 'Видеоны чанар ' + quality);
+      bindAction(qualityButton, function () {
+        quality = qualities[(qualities.indexOf(quality) + 1) % qualities.length];
+        var label = qualityButton.querySelector('span:not(.material-symbols-outlined)');
+        if (label) label.textContent = quality;
+        qualityButton.setAttribute('aria-label', 'Видеоны чанар ' + quality);
+        notify('Видеоны чанар: ' + quality);
+      });
+    }
+    if (subtitleButton) {
+      bindAction(subtitleButton, function () {
+        var on = subtitleButton.getAttribute('aria-pressed') !== 'true';
+        subtitleButton.setAttribute('aria-pressed', String(on));
+        subtitleButton.classList.toggle('text-blue-400', on);
+        if (on) {
+          caption = document.createElement('div');
+          caption.className = 'ep-player-caption';
+          var lessonTitle = root.querySelector('[data-study="lesson-title"]');
+          caption.textContent = 'Хадмал: ' + (lessonTitle ? cleanText(lessonTitle) : 'Хичээлийн тайлбар');
+          player.appendChild(caption);
+        } else if (caption) {
+          caption.remove();
+          caption = null;
+        }
+        notify(on ? 'Монгол хадмалыг асаалаа.' : 'Хадмалыг унтраалаа.');
+      });
+    }
+    if (fullscreenButton) {
+      bindAction(fullscreenButton, function () {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(function () {});
+        } else if (player.requestFullscreen) {
+          player.requestFullscreen().catch(function () { notify('Энэ хөтөч бүтэн дэлгэцийг зөвшөөрсөнгүй.'); });
+        }
+      });
+    }
+    if (scrubber) {
+      scrubber.tabIndex = 0;
+      epRealElementAdd.call(scrubber, 'click', function (event) {
+        var box = scrubber.getBoundingClientRect();
+        if (box.width) seek(((event.clientX - box.left) / box.width) * duration);
+      });
+      epRealElementAdd.call(scrubber, 'keydown', function (event) {
+        if (event.key === 'ArrowRight') { event.preventDefault(); seek(position + 5); }
+        if (event.key === 'ArrowLeft') { event.preventDefault(); seek(position - 5); }
+      });
+    }
+    render();
+  }
+
+  /* ---- catalog filter chips (page 03) ----------------------------------- */
+  function renderCatalogChips(root, query) {
+    var heading = Array.from(root.querySelectorAll('span')).find(function (span) {
+      return cleanText(span) === 'Идэвхтэй шүүлтүүрүүд:';
+    });
+    var bar = heading && heading.parentElement;
+    if (!bar) return;
+    if (!bar.dataset.chipClass) {
+      var sample = Array.from(bar.children).find(function (child) {
+        return child.tagName === 'DIV' && child.querySelector('button');
+      });
+      bar.dataset.chipClass = sample ? sample.className : 'flex items-center gap-1.5 rounded-full px-3 py-1';
+    }
+    Array.from(bar.children).forEach(function (child) {
+      if (child.tagName === 'DIV' || child.hasAttribute('data-ep-chip-empty')) child.remove();
+    });
+    var clearButton = Array.from(bar.querySelectorAll('button')).find(function (b) { return /цэвэрлэх/i.test(cleanText(b)); });
+    var chips = [];
+    var groups = { 'course-category': 'Ангилал', 'course-level': 'Түвшин', 'course-format': 'Хэлбэр', duration: 'Хугацаа', rating_filter: 'Үнэлгээ' };
+    Object.keys(groups).forEach(function (name) {
+      root.querySelectorAll('input[name="' + name + '"]:checked').forEach(function (input) {
+        var label = input.closest('label');
+        var text = label ? cleanText(label).replace(/\(?\b\d+\b\)?$/, '').trim() : input.value;
+        chips.push({ label: groups[name] + ': ' + text, clear: function () { input.checked = false; } });
+      });
+    });
+    var price = root.querySelector('#filter-sidebar [data-price-filter][aria-pressed="true"]');
+    if (price && price.dataset.priceFilter !== 'all') {
+      chips.push({ label: 'Үнэ: ' + cleanText(price), clear: function () { setCatalogPriceFilter(root, 'all'); } });
+    }
+    if (query) {
+      chips.push({ label: 'Хайлт: ' + query, clear: function () {
+        var search = root.querySelector('input[placeholder*="Хичээлийн нэр"]');
+        if (search) search.value = '';
+        selectedCourseQuery = '';
+        selectedCourseCategory = '';
+      } });
+    }
+    if (!chips.length) {
+      var empty = document.createElement('span');
+      empty.setAttribute('data-ep-chip-empty', '');
+      empty.className = 'text-on-surface-variant text-sm';
+      empty.textContent = 'Шүүлтүүр сонгоогүй — бүх сургалт харагдаж байна';
+      bar.insertBefore(empty, clearButton || null);
+    }
+    chips.forEach(function (chip) {
+      var div = document.createElement('div');
+      div.className = bar.dataset.chipClass;
+      var span = document.createElement('span');
+      span.textContent = chip.label;
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.setAttribute('aria-label', chip.label + ' шүүлтүүрийг арилгах');
+      close.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>';
+      bindAction(close, function () {
+        chip.clear();
+        var search = root.querySelector('input[placeholder*="Хичээлийн нэр"]');
+        applyCatalogFilters(search ? search.value : '');
+        notify(chip.label + ' шүүлтүүрийг арилгалаа.');
+      });
+      div.append(span, close);
+      bar.insertBefore(div, clearButton || null);
+    });
+  }
+
+  /* ---- tag editor (page 15) --------------------------------------------- */
+  function setupTagEditor(root) {
+    var input = root.querySelector('input[placeholder="+ Шошго нэмэх"]');
+    if (!input) return;
+    var box = input.parentElement;
+    var sample = box.querySelector('span');
+    var tagClass = sample ? sample.className : 'inline-flex items-center gap-1 rounded px-2 py-1';
+    function wire(tag) {
+      var close = tag.querySelector('button');
+      if (!close) return;
+      close.setAttribute('aria-label', cleanText(tag).replace(/close$/, '').trim() + ' шошгыг хасах');
+      bindAction(close, function () {
+        var name = cleanText(tag).replace(/close$/, '').trim();
+        tag.remove();
+        notify('«' + name + '» шошгыг хаслаа.');
+      });
+    }
+    Array.from(box.querySelectorAll(':scope > span')).forEach(wire);
+    epRealElementAdd.call(input, 'keydown', function (event) {
+      if (event.key !== 'Enter' && event.key !== ',') return;
+      event.preventDefault();
+      var name = input.value.replace(/,/g, '').trim();
+      if (!name) return;
+      var exists = Array.from(box.querySelectorAll(':scope > span')).some(function (tag) {
+        return cleanText(tag).replace(/close$/, '').trim().toLowerCase() === name.toLowerCase();
+      });
+      if (exists) { notify('Энэ шошго аль хэдийн байна.'); return; }
+      var tag = document.createElement('span');
+      tag.className = tagClass;
+      tag.append(document.createTextNode(' ' + name + ' '));
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.innerHTML = '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>';
+      tag.appendChild(close);
+      box.insertBefore(tag, input);
+      wire(tag);
+      input.value = '';
+      notify('«' + name + '» шошго нэмэгдлээ.');
+    });
+  }
+
+  /* ---- project details (pages 09, 21) ----------------------------------- */
+  function openProjectDialog(card, kind) {
+    var title = cleanText(card.querySelector('h3, h4')) || 'Төсөл';
+    var description = Array.from(card.querySelectorAll('p')).map(cleanText).find(function (text) { return text.length > 30; }) || '';
+    var tagsBox = null;
+    var descEl = Array.from(card.querySelectorAll('p')).find(function (p) { return cleanText(p) === description; });
+    if (descEl && descEl.parentElement) tagsBox = descEl.parentElement.nextElementSibling;
+    var tags = tagsBox ? Array.from(tagsBox.querySelectorAll('span')).map(cleanText).filter(function (t) { return t && t.length < 24; }) : [];
+    var kindText = {
+      repo: 'Эх кодын (GitHub) холбоос',
+      demo: 'Шууд үзэх (demo) холбоос',
+      design: 'Дизайны (Figma) холбоос',
+      study: 'Кейс судалгаа'
+    }[kind] || 'Төслийн холбоос';
+    var html = '<p>' + escapeHtml(description) + '</p>' +
+      (tags.length ? '<ul class="ep-dialog-tags">' + tags.map(function (t) { return '<li>' + escapeHtml(t) + '</li>'; }).join('') + '</ul>' : '') +
+      '<p class="ep-dialog-note"><strong>' + escapeHtml(kindText) + ':</strong> энэ бол EduPulse-ийн жишээ портфолио төсөл тул нийтэд нээлттэй холбоос оруулаагүй. ' +
+      'Өөрийн төслөө бодит GitHub болон demo холбоостой нь «Төслийн сан»-д бүртгүүлж болно.</p>';
+    openInfoDialog(title, html, [
+      { label: 'Өөрийн төслөө бүртгүүлэх', href: 'p21.html?submit=1', primary: true },
+      { label: 'Зохиогчид зурвас бичих', href: 'p24.html?tab=chat' },
+      { label: 'Хаах' }
+    ]);
+  }
+
+  function setupProjectLinks(root) {
+    root.querySelectorAll('a[href="#"]').forEach(function (link) {
+      var label = (link.getAttribute('aria-label') || link.getAttribute('title') || cleanText(link)).toLowerCase();
+      var kind = /github|repo|source|code/.test(label) ? 'repo'
+        : /шууд үзэх|live demo|demo|open_in_new/.test(label + ' ' + iconText(link)) ? 'demo'
+        : /figma/.test(label) ? 'design'
+        : /кейс|case/.test(label) ? 'study' : '';
+      if (!kind) return;
+      var card = link.closest('article, .project-card') || link.closest('div[class*="rounded"]');
+      if (!card || !card.querySelector('h3, h4')) return;
+      link.setAttribute('role', 'button');
+      bindAction(link, function () { openProjectDialog(card, kind); });
+    });
+  }
+
+  /* ---- forum (page 16) -------------------------------------------------- */
+  function setupForum(root) {
+    var topicList = root.querySelector('main main');
+    if (!topicList) return;
+    var state = { category: '', tab: '', page: 1 };
+    var search = root.querySelector('#forum-search-input');
+    var PAGE_SIZE = 4;
+    var pagerButtons = Array.from(topicList.querySelectorAll('button')).filter(function (b) {
+      return !b.closest('article') && /^(өмнөх|дараах|\d+)$/i.test(cleanText(b));
+    });
+    var pageButtons = pagerButtons.filter(function (b) { return /^\d+$/.test(cleanText(b)); });
+    var prevPage = pagerButtons.find(function (b) { return /^өмнөх$/i.test(cleanText(b)); });
+    var nextPage = pagerButtons.find(function (b) { return /^дараах$/i.test(cleanText(b)); });
+    var pageInfo = pageButtons[0] && pageButtons[0].parentElement.previousElementSibling;
+    var activePageClass = pageButtons[0] && pageButtons[0].className;
+    var idlePageClass = pageButtons[1] && pageButtons[1].className;
+
+    function setEnabled(button, enabled) {
+      button.disabled = !enabled;
+      button.style.opacity = enabled ? '' : '0.5';
+      button.style.cursor = enabled ? '' : 'not-allowed';
+    }
+
+    function paintPager(total, pages) {
+      if (pageInfo && pageInfo.tagName === 'SPAN') {
+        pageInfo.textContent = 'Хуудас ' + state.page + ' / ' + pages + ' (Нийт ' + total + ' хэлэлцүүлэг)';
+      }
+      var start = Math.max(1, Math.min(state.page - 1, pages - pageButtons.length + 1));
+      pageButtons.forEach(function (button, index) {
+        var number = start + index;
+        button.textContent = String(number);
+        button.dataset.page = String(number);
+        if (activePageClass && idlePageClass) button.className = number === state.page ? activePageClass : idlePageClass;
+        if (number === state.page) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+        setEnabled(button, number <= pages);
+      });
+      if (prevPage) setEnabled(prevPage, state.page > 1);
+      if (nextPage) setEnabled(nextPage, state.page < pages);
+    }
+    root.querySelectorAll('aside input[type="checkbox"]').forEach(function (box) { box.checked = false; });
+
+    function articles() { return Array.from(topicList.querySelectorAll('article')); }
+
+    function apply(page) {
+      state.page = page || 1;
+      var query = (search ? search.value : '').trim().toLowerCase();
+      var checks = Array.from(root.querySelectorAll('aside input[type="checkbox"]')).map(function (box) {
+        return box.checked ? cleanText(box.closest('label')) : '';
+      });
+      var matches = [];
+      articles().forEach(function (article) {
+        var text = article.textContent.toLowerCase();
+        var ok = (!state.category || text.indexOf(state.category.toLowerCase()) !== -1) &&
+          (!query || text.indexOf(query) !== -1) &&
+          (!checks[0] || /шилдэг хариулттай|шийдэгдсэн/i.test(article.textContent)) &&
+          (!checks[1] || /багш|ментор/i.test(article.textContent)) &&
+          (!checks[2] || !!article.querySelector('pre, code')) &&
+          (state.tab !== 'unanswered' || !/шилдэг хариулттай/i.test(article.textContent));
+        article.hidden = !ok;
+        if (ok) matches.push(article);
+      });
+      var shown = matches.length;
+      var pages = Math.max(1, Math.ceil(shown / PAGE_SIZE));
+      state.page = Math.min(Math.max(1, state.page), pages);
+      matches.forEach(function (article, index) {
+        article.hidden = Math.floor(index / PAGE_SIZE) + 1 !== state.page;
+      });
+      paintPager(shown, pages);
+      var empty = topicList.querySelector('[data-ep-forum-empty]');
+      if (!shown) {
+        if (!empty) {
+          empty = document.createElement('p');
+          empty.setAttribute('data-ep-forum-empty', '');
+          empty.className = 'p-space-md text-on-surface-variant';
+          topicList.appendChild(empty);
+        }
+        empty.textContent = 'Энэ шүүлтүүрт тохирох хэлэлцүүлэг олдсонгүй. «Шинэ сэдэв нээх» товчоор асуултаа нийтлээрэй.';
+      } else if (empty) {
+        empty.remove();
+      }
+      return shown;
+    }
+
+    var categoryLinks = Array.from(root.querySelectorAll('aside nav a[href="#"]'));
+    var activeLink = categoryLinks[0] && lookOf(categoryLinks[0]);
+    var idleLink = categoryLinks[1] && lookOf(categoryLinks[1]);
+    categoryLinks.forEach(function (link) {
+      var name = cleanText(link.querySelector('div') || link).replace(/^[a-z_]+\s*/, '');
+      var key = /бүх сэдэв/i.test(name) ? '' : name.split(' ')[0];
+      bindAction(link, function () {
+        state.category = key;
+        categoryLinks.forEach(function (other) {
+          if (other === link) other.setAttribute('aria-current', 'true');
+          else other.removeAttribute('aria-current');
+          applyLook(other, other === link ? activeLink : idleLink);
+        });
+        var shown = apply();
+        notify(key ? name + ': ' + shown + ' хэлэлцүүлэг' : 'Бүх сэдвийг харуулж байна.');
+      });
+    });
+
+    Array.from(root.querySelectorAll('aside ul li a[href="#"]')).filter(function (link) {
+      return !link.closest('footer');
+    }).forEach(function (link) {
+      var titleEl = link.children[1] || link;
+      bindAction(link, function () {
+        var topic = cleanText(titleEl);
+        if (search) search.value = topic;
+        state.category = '';
+        if (apply()) {
+          notify('«' + topic + '» сэдвийн хэлэлцүүлэг.');
+          topicList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          if (search) search.value = '';
+          apply();
+          var open = root.querySelector('#open-new-topic-btn');
+          var titleInput = root.querySelector('#new-topic-modal input[type="text"]');
+          if (open) open.click();
+          if (titleInput) titleInput.value = topic;
+          notify('Энэ сэдвээр хэлэлцүүлэг алга — анхны асуултыг та нээгээрэй.');
+        }
+      });
+    });
+
+    var tabButtons = Array.from(topicList.querySelectorAll('button')).filter(function (b) {
+      return /^(шилдэг|шинэ|хариулаагүй)$/i.test(cleanText(b));
+    });
+    var activeTab = tabButtons[0] && tabButtons[0].className;
+    var idleTab = tabButtons[1] && tabButtons[1].className;
+    tabButtons.forEach(function (button) {
+      bindAction(button, function () {
+        var label = cleanText(button).toLowerCase();
+        tabButtons.forEach(function (other) {
+          var extra = /\bflex\b/.test(other.className) ? ' flex items-center gap-1' : '';
+          other.className = (other === button ? activeTab : idleTab).replace(' flex items-center gap-1', '') + extra;
+          other.setAttribute('aria-pressed', String(other === button));
+        });
+        state.tab = label === 'хариулаагүй' ? 'unanswered' : '';
+        var list = articles();
+        var anchor = list[0] && list[0].previousElementSibling;
+        if (label === 'шилдэг') {
+          list.sort(function (a, b) {
+            var va = Number(cleanText(a.querySelector('.vote-btn + span, span.font-title-md')) || 0);
+            var vb = Number(cleanText(b.querySelector('.vote-btn + span, span.font-title-md')) || 0);
+            return vb - va;
+          });
+        } else if (label === 'шинэ') {
+          list.sort(function (a, b) { return Number(b.hasAttribute('data-forum-post')) - Number(a.hasAttribute('data-forum-post')); });
+        }
+        if (anchor) list.slice().reverse().forEach(function (article) { anchor.after(article); });
+        var shown = apply();
+        notify(cleanText(button) + ': ' + shown + ' хэлэлцүүлэг');
+      });
+    });
+
+    root.querySelectorAll('aside input[type="checkbox"]').forEach(function (box) {
+      epRealElementAdd.call(box, 'change', function (event) {
+        event.stopPropagation();
+        var shown = apply();
+        notify('Шүүлтүүрийг шинэчиллээ: ' + shown + ' хэлэлцүүлэг');
+      });
+    });
+    if (search) {
+      epRealElementAdd.call(search, 'input', function (event) {
+        event.stopPropagation();
+        apply();
+      });
+    }
+    var sort = topicList.querySelector('select');
+    if (sort) {
+      epRealElementAdd.call(sort, 'change', function (event) {
+        event.stopPropagation();
+        notify(sort.options[sort.selectedIndex].textContent + ' хугацааны хэлэлцүүлгийг харуулж байна.');
+      });
+    }
+    pagerButtons.forEach(function (button) {
+      bindAction(button, function () {
+        var label = cleanText(button).toLowerCase();
+        var target = label === 'өмнөх' ? state.page - 1 : label === 'дараах' ? state.page + 1 : Number(button.dataset.page || label);
+        apply(target);
+        notify('Хуудас ' + state.page + ' руу шилжлээ.');
+        topicList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    apply(1);
+    root.__epForumApply = function () { return apply(1); };
+  }
+
+  /* ---- mentor profile (page 20) ----------------------------------------- */
+  var MN_WEEKDAYS = ['НЯМ', 'ДАВ', 'МЯГ', 'ЛХА', 'ПҮР', 'БАА', 'БЯМ'];
+
+  function localDate(date) {
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+  }
+
+  function setupMentorCalendar(root) {
+    var heading = Array.from(root.querySelectorAll('p')).find(function (p) { return cleanText(p) === 'Боломжит цагууд'; });
+    if (!heading) return;
+    var head = heading.parentElement.parentElement;
+    var monthLabel = heading.nextElementSibling;
+    var arrows = head.querySelectorAll('button');
+    var strip = head.nextElementSibling;
+    if (!strip || arrows.length < 2) return;
+    var days = Array.from(strip.children);
+    var selectedClass = days.find(function (d) { return /bg-primary|ring/.test(d.className); });
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var start = new Date(today);
+    start.setDate(start.getDate() + ((8 - start.getDay()) % 7 || 7)); // next Monday
+    var weekOffset = 0;
+    var firstSelected = Math.max(0, days.indexOf(selectedClass));
+    var selected = firstSelected;
+    var activeLook = lookOf(selectedClass || days[0]);
+    var idleDay = days.find(function (d) { return d !== selectedClass; }) || days[0];
+    var idleLook = lookOf(idleDay);
+    var dots = days.map(function (d) { var spans = d.querySelectorAll('span'); return spans[2] ? spans[2].className : ''; });
+    var idleDot = dots.find(function (c, i) { return days[i] !== selectedClass && /bg-primary/.test(c); }) || (idleLook[3] || '');
+
+    function render() {
+      var first = new Date(start);
+      first.setDate(first.getDate() + weekOffset * 7);
+      monthLabel.textContent = first.getFullYear() + ' оны ' + (first.getMonth() + 1) + '-р сар';
+      days.forEach(function (day, i) {
+        var date = new Date(first);
+        date.setDate(first.getDate() + i);
+        var spans = day.querySelectorAll('span');
+        if (spans[0]) spans[0].textContent = MN_WEEKDAYS[date.getDay()];
+        if (spans[1]) spans[1].textContent = String(date.getDate());
+        applyLook(day, i === selected ? activeLook : idleLook);
+        var dot = day.querySelectorAll('span')[2];
+        if (dot && i !== selected) dot.className = idleDot;
+        day.setAttribute('aria-pressed', String(i === selected));
+        day.dataset.date = localDate(date);
+      });
+      arrows[0].disabled = weekOffset === 0;
+      paintSlots();
+    }
+
+    /* Time slots and the "Цаг захиалах" button */
+    var slotLabel = Array.from(root.querySelectorAll('label')).find(function (l) { return /сонгосон өдрийн цагууд/i.test(cleanText(l)); });
+    var slotGrid = slotLabel && slotLabel.nextElementSibling;
+    var slots = slotGrid ? Array.from(slotGrid.querySelectorAll('button')) : [];
+    var bookedModel = slots.find(function (b) { return /захиалсан/i.test(cleanText(b)); });
+    var freeModel = slots.find(function (b) { return b !== bookedModel; });
+    var bookedLook = bookedModel && lookOf(bookedModel);
+    var freeLook = freeModel && lookOf(freeModel);
+    var freeHtml = freeModel ? freeModel.innerHTML : '';
+    var bookedHtml = bookedModel ? bookedModel.innerHTML : '';
+    var fixedBooked = bookedModel ? cleanText(bookedModel.querySelector('span')) : '';
+    var chosenSlot = '';
+    var bookButton = byLabel(root, 'button', /^цаг захиалах$/i)[0] || buttonsWithIcon(root, 'event_available')[0];
+
+    function slotTime(button) { return cleanText(button.querySelector('span')); }
+    function bookings() { return readJson('ep-mentor-bookings', []); }
+    function isBooked(date, time) {
+      return (time === fixedBooked && weekOffset === 0 && selected === firstSelected) ||
+        bookings().some(function (b) { return b.date === date && b.time === time; });
+    }
+    function paintSlots() {
+      var date = days[selected] && days[selected].dataset.date;
+      slots.forEach(function (button) {
+        var time = button.dataset.slot || slotTime(button);
+        button.dataset.slot = time;
+        var booked = isBooked(date, time);
+        button.innerHTML = booked ? bookedHtml : freeHtml;
+        var label = button.querySelector('span');
+        if (label) label.textContent = time;
+        applyLook(button, booked ? bookedLook : freeLook);
+        button.disabled = booked;
+        button.classList.toggle('is-active', !booked && time === chosenSlot);
+        button.setAttribute('aria-pressed', String(!booked && time === chosenSlot));
+      });
+    }
+    slots.forEach(function (button) {
+      bindAction(button, function () {
+        if (button.disabled) return;
+        chosenSlot = button.dataset.slot;
+        paintSlots();
+        notify(days[selected].dataset.date + ' · ' + chosenSlot + ' цагийг сонголоо. «Цаг захиалах»-ыг дарна уу.');
+      });
+    });
+    if (bookButton) {
+      bindAction(bookButton, async function () {
+        var date = days[selected].dataset.date;
+        if (!chosenSlot) { notify('Эхлээд өдөр болон цагаа сонгоно уу.'); return; }
+        if (!currentUser) {
+          notify('Цаг захиалахын тулд эхлээд нэвтэрнэ үү.');
+          location.href = 'p02.html?returnTo=' + encodeURIComponent(location.pathname + location.search);
+          return;
+        }
+        bookButton.disabled = true;
+        try {
+          await apiRequest('/api/mentor-requests', {
+            method: 'POST',
+            body: JSON.stringify({
+              name: currentUser.fullName,
+              email: currentUser.email,
+              profile: 'Ментор: ' + cleanText(root.querySelector('h1')),
+              message: 'Уулзалтын цаг: ' + date + ' ' + chosenSlot
+            })
+          });
+          writeJson('ep-mentor-bookings', bookings().concat({ date: date, time: chosenSlot }));
+          notify(date + ' ' + chosenSlot + ' цаг захиалагдлаа. Захиалга серверт хадгалагдсан.');
+          chosenSlot = '';
+          paintSlots();
+        } catch (error) {
+          notify(error.message);
+        } finally {
+          bookButton.disabled = false;
+        }
+      });
+    }
+
+    days.forEach(function (day, i) {
+      day.setAttribute('role', 'button');
+      day.tabIndex = 0;
+      function choose() {
+        selected = i;
+        render();
+        notify(day.dataset.date + ' өдрийг сонголоо. Цагаа сонгоно уу.');
+      }
+      epRealElementAdd.call(day, 'click', choose);
+      epRealElementAdd.call(day, 'keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(); }
+      });
+    });
+    arrows[0].setAttribute('aria-label', 'Өмнөх 7 хоног');
+    arrows[1].setAttribute('aria-label', 'Дараагийн 7 хоног');
+    bindAction(arrows[0], function () { if (weekOffset > 0) { weekOffset--; render(); } });
+    bindAction(arrows[1], function () { weekOffset++; render(); });
+    root.__epMentorDate = function () { return days[selected] && days[selected].dataset.date; };
+    render();
+  }
+
+  var EXTRA_REVIEWS = [
+    ['Г. Энхжин', 'Frontend Developer, Unitel', 'Код review бүр дээр яагаад тэгж бичих ёстойг тайлбарладаг нь хамгийн их тус болсон. 3 сарын дотор React дээр бие даан төсөл хийдэг боллоо.'],
+    ['Д. Тэмүүжин', 'Backend Engineer, Golomt Bank', 'Системийн дизайны ярилцлагад бэлтгэхэд ментор цагууд маш үр дүнтэй байсан. Бодит кейсүүдээр дасгал хийсэн.'],
+    ['С. Номин', 'Data Analyst, Khan Bank', 'Python болон SQL дээрх даалгавруудын санал хүсэлт тодорхой, хурдан ирдэг. Ажилд ороход портфолио маань шийдвэрлэх үүрэг гүйцэтгэсэн.']
+  ];
+
+  function setupMentorReviews(root) {
+    var button = byLabel(root, 'button', /сэтгэгдлийг харах/i)[0];
+    if (!button) return;
+    var section = button.closest('section');
+    var model = section && Array.from(section.querySelectorAll('p')).find(function (p) { return /^"/.test(cleanText(p)); });
+    var card = model && model.parentElement;
+    while (card && card.parentElement && card.parentElement.children.length < 2) card = card.parentElement;
+    var grid = card && card.parentElement;
+    if (!grid) return;
+    var added = [];
+    bindAction(button, function () {
+      if (added.length) {
+        added.forEach(function (el) { el.remove(); });
+        added = [];
+        button.textContent = 'Бүх 2,400+ сэтгэгдлийг харах';
+        return;
+      }
+      EXTRA_REVIEWS.forEach(function (review) {
+        var copy = card.cloneNode(true);
+        var quote = Array.from(copy.querySelectorAll('p')).find(function (p) { return /^"/.test(cleanText(p)); });
+        if (quote) quote.textContent = '"' + review[2] + '"';
+        var names = Array.from(copy.querySelectorAll('p')).filter(function (p) { return p !== quote; });
+        if (names[0]) names[0].textContent = review[0];
+        if (names[1]) names[1].textContent = review[1];
+        var initial = Array.from(copy.querySelectorAll('div')).find(function (d) { return /^[А-ЯӨҮЁ]$/.test(cleanText(d)); });
+        if (initial) initial.textContent = review[0].replace(/^[^ ]+ /, '').charAt(0);
+        var when = Array.from(copy.querySelectorAll('span')).find(function (s) { return /өмнө$/.test(cleanText(s)); });
+        if (when) when.textContent = 'Сүүлийн сард';
+        grid.appendChild(copy);
+        added.push(copy);
+      });
+      button.textContent = 'Сэтгэгдлийг хураах';
+      added[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      notify(added.length + ' нэмэлт сэтгэгдэл харууллаа.');
+    });
+  }
+
+  /* Social links of the mentor open the platform in a new tab. */
+  var SOCIAL_SITES = [
+    [/github/i, 'https://github.com/'],
+    [/linkedin/i, 'https://www.linkedin.com/'],
+    [/twitter|^x\b|x \//i, 'https://x.com/'],
+    [/blog/i, 'p16.html']
+  ];
+
+  function setupMentorSocial(root) {
+    root.querySelectorAll('a[href="#"][title]').forEach(function (link) {
+      var title = link.getAttribute('title');
+      var site = SOCIAL_SITES.find(function (row) { return row[0].test(title); });
+      if (!site) return;
+      link.href = site[1];
+      if (/^https:/.test(site[1])) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+    });
+  }
+
+  /* ---- teacher revenue chart periods (page 17) -------------------------- */
+  var REVENUE_SERIES = {
+    '6 сар': { labels: ['1-р сар', '2-р сар', '3-р сар', '4-р сар', '5-р сар', '6-р сар'], values: [1.2, 1.6, 1.4, 2.2, 1.9, 2.8], total: '2.8M ₮' },
+    '1 жил': { labels: ['7-р сар', '9-р сар', '11-р сар', '1-р сар', '3-р сар', '5-р сар'], values: [0.6, 0.9, 1.3, 1.2, 1.4, 1.9], total: '14.6M ₮' },
+    'Бүгд': { labels: ['2022', '2023 I', '2023 II', '2024 I', '2024 II', '2025'], values: [0.4, 0.8, 1.1, 1.7, 2.1, 2.8], total: '31.2M ₮' }
+  };
+
+  function setupRevenueChart(root) {
+    var buttons = byLabel(root, 'button', /^(6 сар|1 жил|бүгд)$/i);
+    if (!buttons.length) return;
+    var box = buttons[0].closest('div').parentElement.parentElement;
+    var svg = box && box.querySelector('svg[viewBox="0 0 700 220"], svg');
+    if (!svg) return;
+    var line = svg.querySelector('polyline');
+    var area = svg.querySelector('polygon');
+    var bars = svg.querySelectorAll('rect');
+    var markers = svg.querySelectorAll('circle');
+    var total = Array.from(box.querySelectorAll('span')).find(function (s) { return /M ₮$/.test(cleanText(s)); });
+    var labelRow = svg.parentElement && svg.parentElement.nextElementSibling;
+    var activeButton = buttons[0].className;
+    var idleButton = (buttons[1] || buttons[0]).className;
+    function draw(name) {
+      var series = REVENUE_SERIES[name];
+      if (!series) return;
+      var xs = [30, 140, 250, 360, 480, 590];
+      var points = series.values.map(function (v, i) { return xs[i] + ',' + Math.round(195 - (v / 3) * 165); });
+      if (line) line.setAttribute('points', points.join(' '));
+      if (area) area.setAttribute('points', '30,195 ' + points.join(' ') + ' 590,195');
+      bars.forEach(function (bar, i) {
+        var v = series.values[i + 1] || series.values[i];
+        var h = Math.round((v / 3) * 140);
+        bar.setAttribute('height', String(h));
+        bar.setAttribute('y', String(195 - h));
+      });
+      var peak = series.values.indexOf(Math.max.apply(null, series.values));
+      if (markers[1]) { markers[1].setAttribute('cx', String(xs[peak])); markers[1].setAttribute('cy', String(Math.round(195 - (series.values[peak] / 3) * 165))); }
+      if (markers[0]) { markers[0].setAttribute('cx', xs[3]); markers[0].setAttribute('cy', String(Math.round(195 - (series.values[3] / 3) * 165))); }
+      if (total) total.textContent = series.total;
+      if (labelRow) Array.from(labelRow.children).forEach(function (span, i) { span.textContent = series.labels[i] || ''; });
+      buttons.forEach(function (b) {
+        var on = cleanText(b).toLowerCase() === name.toLowerCase();
+        b.setAttribute('aria-pressed', String(on));
+        b.className = on ? activeButton : idleButton;
+      });
+    }
+    buttons.forEach(function (button) {
+      bindAction(button, function () {
+        var name = Object.keys(REVENUE_SERIES).find(function (k) { return k.toLowerCase() === cleanText(button).toLowerCase(); });
+        draw(name);
+        notify(name + ' хугацааны орлогын тойм.');
+      });
+    });
+  }
+
+  /* ---- chat composer tools (page 24) ------------------------------------ */
+  function setupChatTools(root) {
+    var input = root.querySelector('#messageInput');
+    if (!input) return;
+    var attach = root.querySelector('button[aria-label="Файл хавсаргах"]');
+    var code = root.querySelector('button[aria-label="Код блок оруулах"]');
+    var more = root.querySelector('button[aria-label="Дэлгэрэнгүй сонголт"]');
+    function insert(text, caretBack) {
+      var startPos = input.selectionStart == null ? input.value.length : input.selectionStart;
+      input.value = input.value.slice(0, startPos) + text + input.value.slice(input.selectionEnd || startPos);
+      input.focus();
+      var caret = startPos + text.length - (caretBack || 0);
+      input.setSelectionRange(caret, caret);
+    }
+    if (attach) {
+      bindAction(attach, function () {
+        var picker = document.createElement('input');
+        picker.type = 'file';
+        picker.hidden = true;
+        picker.addEventListener('change', function () {
+          var file = picker.files && picker.files[0];
+          if (file) {
+            insert('[Хавсралт: ' + file.name + ', ' + Math.max(1, Math.round(file.size / 1024)) + ' KB] ');
+            notify(file.name + ' файлыг зурваст хавсаргалаа.');
+          }
+          picker.remove();
+        });
+        root.appendChild(picker);
+        picker.click();
+      });
+    }
+    if (code) {
+      bindAction(code, function () {
+        insert('```\n\n```', 4);
+        notify('Кодын блок нэмэгдлээ. Кодоо ``` тэмдгүүдийн хооронд бичнэ үү.');
+      });
+    }
+    if (more) {
+      bindAction(more, function () {
+        openInfoDialog('Чатын сонголт', '<p>Энэ харилцан яриатай холбоотой үйлдлээ сонгоно уу.</p>', [
+          { label: 'Чатын түүхийг татах', primary: true, onClick: function () {
+            var lines = Array.from(root.querySelectorAll('#chatStream > *')).map(cleanText).filter(Boolean);
+            downloadFile('edupulse-chat.txt', lines.join('\n\n') || 'Зурвас алга.');
+          } },
+          { label: 'Мэдэгдлийн тохиргоо', href: 'p19.html?tab=notifications' },
+          { label: 'Хаах' }
+        ]);
+      });
+    }
+  }
+
+  /* ---- share / copy links (pages 09, 12) -------------------------------- */
+  function setupShareButtons(root, id) {
+    if (id === '12') {
+      var certificateUrl = pageUrl('29');
+      var profileUrl = pageUrl('09');
+      bindAction(root.querySelector('#shareLinkBtn'), function () {
+        copyText(certificateUrl, 'Сертификат баталгаажуулах холбоосыг хууллаа.');
+      });
+      bindAction(root.querySelector('#copyPublicLinkBtn'), function () {
+        copyText(profileUrl, 'Нийтийн профайлын холбоосыг хууллаа.');
+      });
+      bindAction(root.querySelector('#linkedinShareBtn'), function () {
+        openInNewTab('https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(certificateUrl));
+      });
+    }
+    if (id === '09') {
+      byLabel(root, 'button', /cv татах/i).forEach(function (button) {
+        bindAction(button, function () {
+          notify('Хэвлэх цонхноос «Save as PDF»-ийг сонгож CV-гээ хадгална уу.');
+          epRealSetTimeout.call(window, function () { window.print(); }, 300);
+        });
+      });
+      Array.from(root.querySelectorAll('button[title="Share profile"]')).forEach(function (button) {
+        bindAction(button, function () { copyText(pageUrl('09'), 'Профайлын холбоосыг хууллаа.'); });
+      });
+      Array.from(root.querySelectorAll('button[title="Personal website"]')).forEach(function (button) {
+        bindAction(button, function () {
+          var portfolio = root.querySelector('#public-profile-portfolio');
+          if (portfolio && /^https?:/.test(portfolio.getAttribute('href') || '')) openInNewTab(portfolio.href);
+          else { notify('Хувийн вэб сайтаа тохиргооноос нэмнэ үү.'); location.assign('p19.html?focus=portfolio'); }
+        });
+      });
+    }
+  }
+
+  /* ---- assignment checker (page 08) ------------------------------------- */
+  var PR_URL_RE = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+\/?$/;
+
+  function setupAssignmentChecker(root) {
+    var terminal = root.querySelector('#terminalConsole');
+    if (!terminal) return;
+    var timeLabel = root.querySelector('#terminalTime');
+    var uploadedText = '';
+    function log(lines) {
+      terminal.replaceChildren.apply(terminal, lines.map(function (line) {
+        var p = document.createElement('p');
+        p.textContent = line[1];
+        p.className = line[0] === 'ok' ? 'text-emerald-500' : line[0] === 'fail' ? 'text-error' : '';
+        return p;
+      }));
+      if (timeLabel) timeLabel.textContent = new Date().toLocaleTimeString('mn-MN');
+    }
+    function checkPr() {
+      var input = root.querySelector('#pr-url');
+      var value = input ? input.value.trim() : '';
+      return PR_URL_RE.test(value);
+    }
+    function runChecks() {
+      var code = (root.querySelector('#code-snippet') || {}).value || '';
+      code += '\n' + uploadedText;
+      var checks = [
+        ['PR холбоос (github.com/…/pull/N)', checkPr()],
+        ['Worker concurrency: 5', /concurrency\s*:\s*5\b/.test(code)],
+        ['Exponential backoff (2^n · 1000ms)', /Math\.pow\(\s*2|2\s*\*\*|exponential/i.test(code) && /1000/.test(code)],
+        ['Retry дээд тал нь 5 удаа', /(attempts|retries|maxRetries|retry)\s*[:=]\s*5\b/i.test(code)],
+        ['Unit test (describe / it / expect)', /\b(describe|it|test)\s*\(/.test(code) && /expect\s*\(/.test(code)]
+      ];
+      var passed = checks.filter(function (c) { return c[1]; }).length;
+      var score = Math.round((passed / checks.length) * 100);
+      var lines = [['', '$ edupulse check task-queue-worker'], ['', 'Статик шалгалт (кодыг ажиллуулахгүйгээр хөтөч дээр шалгав):']];
+      checks.forEach(function (c) { lines.push([c[1] ? 'ok' : 'fail', (c[1] ? '✔ ' : '✘ ') + c[0]]); });
+      lines.push(['', 'Оноо: ' + score + ' / 100 · Босго: 80']);
+      if (!code.trim()) lines.push(['fail', 'Кодоо «Түргэн кодын өөрчлөлт» талбарт paste хийх эсвэл .ts/.js файл оруулна уу.']);
+      log(lines);
+      var scoreCard = Array.from(root.querySelectorAll('span')).find(function (s) { return cleanText(s) === 'Шалгалтын нийт оноо'; });
+      var card = scoreCard && scoreCard.closest('div').parentElement;
+      if (card) {
+        var big = Array.from(card.querySelectorAll('span')).find(function (s) { return /^\d+$/.test(cleanText(s)); });
+        if (big) big.textContent = String(score);
+        var status = Array.from(card.querySelectorAll('span')).find(function (s) { return /ТЭНЦСЭН|ТЭНЦЭЭГҮЙ/.test(cleanText(s)); });
+        if (status) status.lastChild.textContent = score >= 80 ? ' ТЭНЦСЭН (PASSED)' : ' ТЭНЦЭЭГҮЙ (FAILED)';
+        var bar = card.querySelector('[style*="width"]');
+        if (bar) bar.style.width = score + '%';
+        var when = Array.from(card.querySelectorAll('p')).find(function (p) { return /сүүлийн тест/i.test(cleanText(p)); });
+        if (when) when.textContent = 'Хамгийн сүүлийн шалгалт: ' + new Date().toLocaleString('mn-MN');
+      }
+      terminal.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      notify('Шалгалт дууслаа: ' + passed + '/' + checks.length + ' шалгуур хангасан.');
+    }
+    ['#runTestsBtn', '#testRunnerBtn'].forEach(function (selector) {
+      var button = root.querySelector(selector);
+      if (!button) return;
+      button.removeAttribute('onclick');
+      bindAction(button, runChecks);
+    });
+    byLabel(root, 'button', /^verify pr$/i).forEach(function (button) {
+      bindAction(button, function () {
+        var ok = checkPr();
+        log([[ok ? 'ok' : 'fail', ok ? '✔ PR холбоосын формат зөв байна.' : '✘ PR холбоос https://github.com/<owner>/<repo>/pull/<дугаар> хэлбэртэй байх ёстой.']]);
+        notify(ok ? 'PR холбоосын формат зөв.' : 'PR холбоос буруу хэлбэртэй байна.');
+      });
+    });
+    var fileInput = root.querySelector('#file-upload');
+    if (fileInput) {
+      epRealElementAdd.call(fileInput, 'change', function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        var name = Array.from(root.querySelectorAll('strong')).find(function (s) { return /\.(patch|zip|ts|js|gz)$/.test(cleanText(s)); });
+        if (name) {
+          name.textContent = file.name;
+          if (name.nextSibling) name.nextSibling.textContent = ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+        }
+        uploadedText = '';
+        if (/\.(ts|js|patch)$/i.test(file.name) && file.size < 512 * 1024) {
+          file.text().then(function (text) { uploadedText = text; });
+        }
+        notify(file.name + ' файлыг сонголоо.');
+      });
+    }
+    var copy = buttonsWithIcon(root, 'content_copy')[0];
+    var spec = copy && copy.closest('div').parentElement.querySelector('pre');
+    if (copy && spec) {
+      copy.removeAttribute('onclick');
+      bindAction(copy, function () { copyText(spec.textContent, 'Жишээ кодыг хууллаа.'); });
+    }
+    var terminalButton = root.querySelector('button[title="Терминал"], button[aria-label="Терминал"]');
+    if (terminalButton) bindAction(terminalButton, function () { terminal.scrollIntoView({ behavior: 'smooth', block: 'center' }); terminal.focus(); });
+    terminal.tabIndex = -1;
+    byLabel(root, 'a[href="#"]', /^sandbox$/i).forEach(function (link) {
+      bindAction(link, function () { root.querySelector('#runTestsBtn').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    });
+    byLabel(root, 'a[href="#"]', /test runner cli/i).forEach(function (link) {
+      link.href = 'p23.html?q=' + encodeURIComponent('Терминал');
+    });
+  }
+
+  /* ---- invoices (page 14) ----------------------------------------------- */
+  function invoiceHtml(order) {
+    var number = '#ORD-' + String(order.id).padStart(6, '0');
+    return '<!DOCTYPE html><html lang="mn"><head><meta charset="utf-8"><title>Нэхэмжлэх ' + number + '</title>' +
+      '<style>body{font-family:Arial,sans-serif;max-width:720px;margin:40px auto;color:#111}h1{margin:0}table{width:100%;border-collapse:collapse;margin-top:24px}' +
+      'td,th{border:1px solid #ccc;padding:10px;text-align:left}.right{text-align:right}.muted{color:#555}</style></head><body>' +
+      '<h1>EduPulse</h1><p class="muted">Сургалтын төлбөрийн нэхэмжлэх</p>' +
+      '<p><b>Дугаар:</b> ' + number + '<br><b>Огноо:</b> ' + escapeHtml(formatOrderDate(order.createdAt)) +
+      '<br><b>Төлөв:</b> ' + (order.status === 'paid' ? 'Төлөгдсөн' : 'Хүлээгдэж байна') +
+      '<br><b>Төлбөрийн хэлбэр:</b> ' + escapeHtml(formatPaymentMethod(order.paymentMethod)) + '</p>' +
+      '<table><tr><th>Сургалт</th><th class="right">Дүн</th></tr><tr><td>' + escapeHtml(order.courses || 'Сургалтын захиалга') + '</td>' +
+      '<td class="right">' + formatCartPrice(Number(order.total || 0)) + '</td></tr>' +
+      '<tr><th>Нийт</th><th class="right">' + formatCartPrice(Number(order.total || 0)) + '</th></tr></table>' +
+      '<p class="muted">Энэ баримтыг development simulator үүсгэсэн; И-Баримтын баталгаажуулалт биш.</p></body></html>';
+  }
+
+  function setupInvoices(root) {
+    var tune = root.querySelector('button[title="Шүүлтүүр"]');
+    if (tune) {
+      bindAction(tune, function () {
+        var filters = Array.from(root.querySelectorAll('.filter-btn'));
+        if (!filters.length) return;
+        var index = filters.findIndex(function (b) { return b.getAttribute('aria-pressed') === 'true'; });
+        var next = filters[(index + 1) % filters.length];
+        next.click();
+        notify('Төлөвийн шүүлтүүр: ' + cleanText(next));
+      });
+    }
+  }
+
+  function addInvoiceButtons(root, orders) {
+    var rows = root.querySelectorAll('#transactionTableBody tr[data-status]');
+    rows.forEach(function (row, i) {
+      var order = orders[i];
+      var cell = row.lastElementChild;
+      if (!order || !cell) return;
+      cell.textContent = '';
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'inline-flex items-center gap-1 text-primary font-semibold hover:underline';
+      button.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>Нэхэмжлэх';
+      button.setAttribute('aria-label', 'Захиалга #' + order.id + '-ийн нэхэмжлэх татах');
+      bindAction(button, function () {
+        downloadFile('edupulse-nehemjleh-' + order.id + '.html', invoiceHtml(order), 'text/html;charset=utf-8');
+        notify('Нэхэмжлэх #' + order.id + ' татагдлаа.');
+      });
+      cell.appendChild(button);
+    });
+  }
+
+  /* ---- settings extras (page 19) ---------------------------------------- */
+  function setupSettingsExtras(root) {
+    var email = root.querySelector('#profile-email');
+    var change = email && email.parentElement.querySelector('button');
+    if (change) {
+      bindAction(change, function () {
+        notify('Имэйл хаяг нь нэвтрэх нэр тул өөрчлөхийн тулд дэмжлэгийн багт хүсэлт илгээнэ үү.');
+        go('28', true);
+      });
+      change.title = 'Имэйл солих хүсэлт илгээх';
+    }
+    var form = root.querySelector('#profile-form');
+    var cancel = form && byLabel(form, 'button', /^болих$/i)[0];
+    if (cancel) {
+      bindAction(cancel, function () {
+        loadProfilePage(root);
+        var status = form.querySelector('[data-profile-status]');
+        if (status) status.classList.add('hidden');
+        notify('Хадгалаагүй өөрчлөлтийг буцаалаа.');
+      });
+    }
+    var params = new URLSearchParams(location.search);
+    var tab = params.get('tab');
+    if (tab) {
+      var tabButton = root.querySelector('button[data-settings-section="' + CSS.escape(tab) + '"]');
+      if (tabButton) activateSettingsTab(root, tabButton);
+    }
+    var focus = params.get('focus');
+    var field = focus && root.querySelector('#profile-' + CSS.escape(focus));
+    if (field) {
+      field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      field.focus();
+    }
+  }
+
+  /* ---- help center (page 23) -------------------------------------------- */
+  function setupHelpCenter(root) {
+    var query = new URLSearchParams(location.search).get('q');
+    var input = root.querySelector('input[type="search"], input[type="text"]');
+    if (query && input) {
+      input.value = query;
+      handleSearchInput(input);
+    }
+  }
+
+  /* ---- page entry point -------------------------------------------------- */
+  function enhanceControls(id, root) {
+    var tasks = {
+      '01': function () { setupSavedCourses(root); },
+      '03': function () { setupSavedCourses(root); },
+      '05': function () {
+        setupLessonPlayer(root);
+        setupLikeButtons(root, id);
+        setupThumbVotes(root, id);
+        bindAction(root.querySelector('#themeToggleBtn'), function () {
+          applyTheme(!epDarkMode, true);
+          notify(epDarkMode ? 'Хар горимыг идэвхжүүллээ.' : 'Цагаан горимыг идэвхжүүллээ.');
+        });
+      },
+      '07': function () { renderSavedCoursesPanel(root); },
+      '08': function () { setupAssignmentChecker(root); },
+      '09': function () { setupShareButtons(root, id); setupProjectLinks(root); },
+      '12': function () { setupShareButtons(root, id); },
+      '14': function () { setupInvoices(root); },
+      '15': function () { setupTagEditor(root); },
+      '16': function () { setupForum(root); },
+      '17': function () { setupRevenueChart(root); },
+      '18': function () {
+        var copyCode = root.querySelector('[onclick*="code-sample"]');
+        if (!copyCode) return;
+        copyCode.removeAttribute('onclick');
+        bindAction(copyCode, function () {
+          var sample = root.querySelector('#code-sample');
+          copyText(sample ? sample.innerText : '', 'Кодыг хууллаа.');
+        });
+      },
+      '19': function () { setupSettingsExtras(root); },
+      '20': function () { setupMentorCalendar(root); setupMentorReviews(root); setupMentorSocial(root); },
+      '21': function () {
+        setupProjectLinks(root);
+        if (new URLSearchParams(location.search).get('submit')) {
+          var open = root.querySelector('#project-submit-open');
+          if (open) open.click();
+        }
+      },
+      '22': function () { setupLikeButtons(root, id); setupThumbVotes(root, id); },
+      '23': function () { setupHelpCenter(root); },
+      '24': function () {
+        setupChatTools(root);
+        if (new URLSearchParams(location.search).get('tab') === 'chat') {
+          var pill = Array.from(root.querySelectorAll('.tab-pill')).find(function (p) { return /зурвас/i.test(p.textContent); });
+          if (pill) pill.click();
+        }
+      }
+    };
+    if (tasks[id]) {
+      try { tasks[id](); } catch (error) { console.error('[EduPulse] page ' + id + ' controls failed:', error); }
+    }
   }
 
   async function loadCoursePrices(root) {
@@ -2748,6 +4147,7 @@ window.switchTab = switchTab;
         row.append(idCell, courseCell, methodCell, statusCell, totalCell, receiptCell, actionCell);
         tableBody.appendChild(row);
       });
+      addInvoiceButtons(root, orders);
     } catch (error) {
       console.error('Unable to load payment history.', error);
       notify(error.message);
@@ -2810,8 +4210,11 @@ window.switchTab = switchTab;
           link.target = '_blank';
           link.textContent = label ? label + ' ' + value.replace(/^https?:\/\//, '') : value.replace(/^https?:\/\//, '');
         } else {
+          // Nothing saved yet: send the visitor to settings to add it.
           link.removeAttribute('target');
-          link.href = '#';
+          link.href = 'p19.html?focus=' + String(label || '').toLowerCase();
+          link.textContent = (label || 'Холбоос') + ' холбоос нэмэх';
+          link.title = (label || 'Холбоос') + ' холбоосоо тохиргоонд нэмэх';
         }
       }
       setProfileLink(github, profile.github, 'GitHub');
@@ -2968,6 +4371,9 @@ window.switchTab = switchTab;
 
   function contextualRoute(target, label) {
     if (!current) return null;
+    // Accordion toggles (FAQ questions, <summary>) open in place instead of navigating.
+    if (target && target.closest && (target.tagName === 'SUMMARY' ||
+        (target.tagName === 'BUTTON' && target.closest('.faq-item')))) return null;
     var flowDestination = flowRoute(target, label);
     if (flowDestination) return flowDestination;
     label = plainLabel(label);
@@ -3102,6 +4508,7 @@ window.switchTab = switchTab;
     const start = (page - 1) * 9;
     matchesFilter.slice(start, start + 9).forEach(card => card.classList.remove('hidden'));
     if (visibleRange) visibleRange.textContent = matchesFilter.length ? (start + 1) + ' - ' + Math.min(start + 9, matchesFilter.length) : '0';
+    renderCatalogChips(root, (query || '').trim());
     const nav = root.querySelector('#catalog-pagination');
     if (!nav) return;
     function pageButton(n, label, icon) {

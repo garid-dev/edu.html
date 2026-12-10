@@ -35655,3 +35655,72 @@ body.ep-dark-mode #add-card-dialog {
   -webkit-text-fill-color: currentColor !important;
 }
 
+
+/* Info dialog, lesson captions and saved-course list (same look as #add-card-dialog) */
+.ep-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(15 23 42 / 42%);
+}
+.ep-dialog-card {
+  width: min(32rem, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: clamp(18px, 4vw, 28px);
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  background: #fff;
+  color: #172554;
+  box-shadow: 0 20px 64px rgb(15 23 42 / 18%);
+  font: 1rem/1.5 Inter, system-ui, sans-serif;
+}
+.ep-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ep-dialog-head h2 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+.ep-dialog-close {
+  flex: 0 0 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #cbd5e1; border-radius: 10px; background: transparent; color: inherit; cursor: pointer;
+}
+.ep-dialog-body { margin-top: 14px; color: #475569; font-size: .9375rem; }
+.ep-dialog-body p { margin: 0 0 12px; }
+.ep-dialog-note { padding: 12px; border-radius: 10px; background: #f1f5f9; }
+.ep-dialog-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.ep-dialog-tags li { padding: 2px 10px; border: 1px solid #cbd5e1; border-radius: 999px; font-size: .8125rem; }
+.ep-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.ep-dialog-btn {
+  min-height: 44px; padding: 8px 16px; display: inline-flex; align-items: center;
+  border: 1px solid #cbd5e1; border-radius: 9px; background: transparent; color: inherit;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.ep-dialog-btn.is-primary { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
+body.ep-dark-mode .ep-dialog-card { border-color: #64748b; background: #111827; color: #f8fafc; }
+body.ep-dark-mode .ep-dialog-body { color: #cbd5e1; }
+body.ep-dark-mode .ep-dialog-note { background: #1f2937; }
+body.ep-dark-mode .ep-dialog-close,
+body.ep-dark-mode .ep-dialog-btn,
+body.ep-dark-mode .ep-dialog-tags li { border-color: #64748b; }
+
+.ep-player-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  z-index: 31;
+  max-width: 90%;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: rgb(2 6 23 / 80%);
+  color: #fff;
+  font-size: .875rem;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.ep-saved-panel ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.ep-saved-panel li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ep-saved-panel li a { font-weight: 600; color: inherit; }
+.ep-saved-panel li a:hover { text-decoration: underline; }
+.ep-saved-panel li button { display: inline-flex; border: 0; background: transparent; color: inherit; cursor: pointer; opacity: .7; }

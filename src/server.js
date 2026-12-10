@@ -59,6 +59,10 @@ app.use('/pages', (req, res, next) => {
 
 // Error handler: JSON body errors return 400, everything else 500 with no internal details.
 app.use((err, req, res, next) => {
+  // The browser left before the response finished (e.g. the user clicked another page): nothing to answer.
+  if (err.code === 'ECONNABORTED') return;
+  // Part of the response is already sent, so let Express close the connection.
+  if (res.headersSent) return next(err);
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'JSON буруу байна' });
   if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Хүсэлтийн хэмжээ хэтэрсэн байна' });
   console.error(`[500] ${req.method} ${req.originalUrl}`, err);
